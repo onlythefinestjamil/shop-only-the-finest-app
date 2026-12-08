@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
@@ -13,7 +13,8 @@ import { useAuth } from '../../lib/authContext';
 import { getBase44Client } from '../../lib/base44';
 import { Button } from '../../components/Button';
 import { SectionHeader } from '../../components/SectionHeader';
-import { CATALOG_URL } from '../../lib/config';
+import { authErrorMessage } from '../../lib/authSession';
+import { CATALOG_URL, config } from '../../lib/config';
 
 type Mode = 'login' | 'register' | 'otp' | 'reset';
 
@@ -37,78 +38,132 @@ export default function ProfileScreen() {
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [busy, setBusy] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
 
+  const shownError = localError || auth.error;
+
   const handleLogin = async () => {
-    if (!email || !password) return;
+    setNotice(null);
+    if (!email.trim() || !password) {
+      setLocalError('Enter your email and password.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.login(email, password);
-    } catch {
-      /* error surfaced in auth.error */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleRegister = async () => {
-    if (!email || !password) return;
+    setNotice(null);
+    if (!email.trim() || !password) {
+      setLocalError('Enter an email and password to create an account.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.register(email, password);
+      setNotice('Account created. Enter the verification code sent to your email.');
       setMode('otp');
-    } catch {
-      /* error surfaced */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleVerify = async () => {
-    if (!email || !otp || !password) return;
+    setNotice(null);
+    if (!email.trim() || !otp.trim() || !password) {
+      setLocalError('Enter your email, the verification code, and your password.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.verifyOtp(email, otp, password);
-    } catch {
-      /* error surfaced */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleResend = async () => {
-    if (!email) return;
+    setNotice(null);
+    if (!email.trim()) {
+      setLocalError('Enter your email to resend the code.');
+      return;
+    }
+    setLocalError(null);
     try {
       await auth.resendOtp(email);
-    } catch {
-      /* ignore */
+      setNotice('A new verification code was sent.');
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     }
   };
 
   const handleSocial = async (provider: 'google' | 'apple' | 'facebook') => {
     if (busy) return;
+    setNotice(null);
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.loginSocial(provider);
-    } catch {
-      /* error surfaced via auth.error */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleReset = async () => {
-    if (!email) return;
+    setNotice(null);
+    if (!email.trim()) {
+      setLocalError('Enter the email on your account.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.requestPasswordReset(email);
-      setMode('login');
-    } catch {
-      /* ignore */
+      setNotice(`If an account exists for ${email.trim()}, a reset link is on its way.`);
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleDeleteAccount = () => {
+    setLocalError(null);
+    Alert.alert(
+      'Delete account',
+      'This permanently deletes your Only The Finest account. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: () => {
+            setBusy(true);
+            auth.deleteAccount()
+              .catch((error) => setLocalError(authErrorMessage(error)))
+              .finally(() => setBusy(false));
+          },
+        },
+      ],
+    );
   };
 
   const handleLogout = async () => {
@@ -119,13 +174,10 @@ export default function ProfileScreen() {
 
   // Fetch order history once signed in.
   React.useEffect(() => {
-    if (auth.status !== 'signed_in') {
-      setOrders([]);
-      return;
-    }
+    if (auth.status !== 'signed_in') return;
     let active = true;
-    setOrdersLoading(true);
     (async () => {
+      setOrdersLoading(true);
       const client = getBase44Client();
       try {
         const list = await client.entities.Orders.list('-created_date', 20);
@@ -220,8 +272,18 @@ export default function ProfileScreen() {
             )}
           </View>
 
-          <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
+          <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 10 }}>
+            <Pressable onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>
+              <Text style={s.privacyLink}>Privacy Policy</Text>
+            </Pressable>
+            {shownError ? (
+              <View style={s.errorBox}>
+                <Ionicons name="alert-circle" size={14} color={theme.error} />
+                <Text style={s.errorText}>{shownError}</Text>
+              </View>
+            ) : null}
             <Button label="Sign Out" icon="log-out-outline" variant="ghost" onPress={handleLogout} />
+            <Button label="Delete Account" icon="trash-outline" variant="ghost" onPress={handleDeleteAccount} loading={busy} />
           </View>
         </ScrollView>
       </View>
@@ -277,22 +339,23 @@ export default function ProfileScreen() {
             </>
           )}
 
-          {auth.error ? (
+          {shownError ? (
             <View style={s.errorBox}>
               <Ionicons name="alert-circle" size={14} color={theme.error} />
-              <Text style={s.errorText}>{auth.error}</Text>
+              <Text style={s.errorText}>{shownError}</Text>
             </View>
           ) : null}
+          {notice ? <Text style={s.noticeText}>{notice}</Text> : null}
 
           {(mode === 'login' || mode === 'register') && (
             <View style={s.socialRow}>
-              <Pressable style={s.socialBtn} onPress={() => handleSocial('google')} disabled={busy}>
+              <Pressable style={s.socialBtn} accessibilityLabel="Sign in with Google" onPress={() => handleSocial('google')} disabled={busy}>
                 <Ionicons name="logo-google" size={19} color={theme.text} />
               </Pressable>
-              <Pressable style={s.socialBtn} onPress={() => handleSocial('google')} disabled={busy}>
+              <Pressable style={s.socialBtn} accessibilityLabel="Sign in with Apple" onPress={() => handleSocial('apple')} disabled={busy}>
                 <Ionicons name="logo-apple" size={20} color={theme.text} />
               </Pressable>
-              <Pressable style={s.socialBtn} onPress={() => handleSocial('google')} disabled={busy}>
+              <Pressable style={s.socialBtn} accessibilityLabel="Sign in with Facebook" onPress={() => handleSocial('facebook')} disabled={busy}>
                 <Ionicons name="logo-facebook" size={19} color={theme.text} />
               </Pressable>
             </View>
@@ -333,7 +396,12 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <Text style={s.authFooter}>By continuing you agree to the Only The Finest Terms & Privacy Policy.</Text>
+        <Text style={s.authFooter}>
+          By continuing you agree to the Only The Finest{' '}
+          <Text style={s.footerLink} onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>Terms</Text>
+          {' '}and{' '}
+          <Text style={s.footerLink} onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>Privacy Policy</Text>.
+        </Text>
       </ScrollView>
     </View>
   );
@@ -398,6 +466,9 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     input: { backgroundColor: t.surfaceMuted, borderColor: t.border, borderWidth: 1, borderRadius: t.buttonRadius, paddingHorizontal: 14, paddingVertical: 13, color: t.text, fontSize: 15, fontWeight: '600' },
     errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${t.error}18`, borderColor: `${t.error}44`, borderWidth: 1, borderRadius: t.buttonRadius, paddingHorizontal: 12, paddingVertical: 10, marginTop: 14 },
     errorText: { color: t.error, fontSize: 12, fontWeight: '600', flex: 1 },
+    noticeText: { color: t.textSecondary, fontSize: 13, fontWeight: '600', marginTop: 14, lineHeight: 18 },
+    privacyLink: { color: t.secondary, fontSize: 14, fontWeight: '700', textAlign: 'center', paddingVertical: 8 },
+    footerLink: { color: t.secondary, fontSize: 11, fontWeight: '700', textDecorationLine: 'underline' },
     socialRow: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 14 },
   socialBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' },
   authSwitchRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14, paddingHorizontal: 4 },

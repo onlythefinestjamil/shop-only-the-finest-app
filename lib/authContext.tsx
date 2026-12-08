@@ -8,6 +8,7 @@ import type { User } from '@base44/sdk';
 import {
   authErrorMessage,
   clearSession,
+  deleteAccount as deleteAccountBase44,
   socialLogin,
   login as loginBase44,
   register as registerBase44,
@@ -26,6 +27,7 @@ interface AuthContextValue extends AuthSessionState {
   requestPasswordReset: (email: string) => Promise<void>;
   loginSocial: (provider: 'google' | 'apple' | 'facebook') => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -105,6 +107,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout: async () => {
         await clearSession();
         setState({ status: 'signed_out', user: null, error: null });
+      },
+      deleteAccount: async () => {
+        try {
+          await deleteAccountBase44();
+          setState({ status: 'signed_out', user: null, error: null });
+        } catch (error) {
+          setState((current) => ({ ...current, error: authErrorMessage(error) }));
+          throw error;
+        }
       },
     }),
     [state],

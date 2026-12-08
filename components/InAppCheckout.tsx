@@ -4,11 +4,12 @@
  * clears the cart when Shopify lands on the thank-you page.
  */
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isCheckoutComplete } from '../lib/checkoutComplete';
 import { useTheme } from '../lib/theme';
 
 type Props = {
@@ -22,20 +23,20 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
   const insets = useSafeAreaInsets();
   const completedRef = useRef(false);
 
+  useEffect(() => {
+    completedRef.current = false;
+  }, [url]);
+
   if (!url) return null;
 
   const handleNav = (target: { url: string }): boolean => {
-    const u = target.url || '';
-    // Shopify order confirmation / thank-you pages
-    if (/thank_you|thank-you|orders?\/|\/complete/i.test(u)) {
-      if (!completedRef.current) {
-        completedRef.current = true;
-        onComplete();
-        onClose(true);
-      }
-      return false;
+    if (!isCheckoutComplete(target.url || '')) return true;
+    if (!completedRef.current) {
+      completedRef.current = true;
+      onComplete();
+      onClose(true);
     }
-    return true;
+    return false;
   };
 
   return (

@@ -29,16 +29,14 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_BASE44_APP_ID": "69ddebfc0f7c323042ac3a0c"
+        "EAS_BUILD_PROFILE": "standalone"
       }
     }
   },
   "submit": {
     "production": {
-      "ios": {
-        "appleId": "jukethemovement@icloud.com",
-        "appleTeamId": "W2SX6LJGC5",
-        "ascAppId": "6829373419"
+      "android": {
+        "track": "internal"
       }
     }
   }

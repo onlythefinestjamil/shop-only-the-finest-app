@@ -1,7 +1,7 @@
 /**
  * Catalog context — shared product catalog for Shop + Product Detail screens.
- * Loads from the Base44 server function (getShopifyProducts) and falls back to
- * the seeded catalog so the app renders instantly and stays usable offline.
+ * Loads from the Base44 server function (getShopifyProducts). When that is
+ * unavailable the sample catalog is shown and labeled; it is not sold as live stock.
  */
 
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from 'react';

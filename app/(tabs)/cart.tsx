@@ -28,7 +28,7 @@ export default function CartScreen() {
     const lineItems = lines
       .filter((l) => l.variantId)
       .map((l) => ({ variantId: l.variantId, quantity: l.quantity }));
-    const url = await createCheckoutUrl(lineItems);
+    const url = await createCheckoutUrl(lineItems).catch(() => null);
     setCheckingOut(false);
     if (url) {
       setCheckoutUrl(url);

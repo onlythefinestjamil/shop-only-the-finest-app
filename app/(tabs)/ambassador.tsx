@@ -27,7 +27,7 @@ const SECTIONS = [
   {
     icon: 'card',
     title: 'Membership',
-    sub: 'The Inner Circle — five tiers from Free to the Elite Vault.',
+    sub: 'Membership tiers are described in the app. Paid subscriptions are not sold here.',
     route: '/membership',
   },
   {

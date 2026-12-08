@@ -16,6 +16,14 @@
  */
 
 import { getBase44Client } from './base44';
+import {
+  hydrateProduct,
+  includeInStorefront,
+  isAdminCatalogProduct,
+  mapAdminProduct,
+  variantAvailable,
+  type SelectedOption,
+} from './catalogMapping';
 import { SHOP_DOMAIN } from './config';
 
 // ---------------------------------------------------------------------------
@@ -77,7 +85,7 @@ const BRAND = 'Only The Finest';
 
 const img = (u: string): ShopifyImage => ({ url: u, altText: null });
 
-export const SEED_PRODUCTS: ShopifyProduct[] = [
+const RAW_SEED_PRODUCTS: ShopifyProduct[] = [
   {"id": "15392021119126", "handle": "athos-peak-mens-momentum-kit-bundle", "title": "Athos Peak Men's Momentum Kit Bundle", "description": "Athos Peak Men's Momentum Kit Bundle Train with intent. Move with momentum. Athos Peak Men's Momentum Kit Bundle belongs to Athos Peak / Momentum Labs, where performance design meets a clean technical aesthetic built for training, recovery ", "price": 109.99, "compareAtPrice": null, "image": "https://cdn.shopify.com/s/files/1/0551/3868/0982/files/athos-peak-mens-momentum-kit.jpg?v=1791350459", "images": [{"url": "https://cdn.shopify.com/s/files/1/0551/3868/0982/files/athos-peak-mens-momentum-kit.jpg?v=1791350459", "altText": "Athos Peak Men's Momentum Kit Bundle"}], "variants": [{
       "id": "67578232242326", "title": "XS / Black / Volt", "price": 109.99, "available": true, "selectedOptions": []
     }, {
@@ -2441,41 +2449,63 @@ export const SEED_PRODUCTS: ShopifyProduct[] = [
     }], "options": [{"name": "color", "values": ["Black", "White", "Light Yellow", "Light Green", "Sky Blue", "Pink", "Pink Orange", "Greyish Green", "Gray Apricot", "Apricot", "Paris Purple", "Forest Green", "Navy Blue"]}, {"name": "size", "values": ["S", "M", "L", "XL", "XXL"]}], "productType": "T-Shirt", "tags": [], "vendor": "ODMPOD", "available": true, "url": "https://www.shoponlythefinest.com/products/we-sow-you-harvest", "collection": "T-Shirt"},
 ];
 
+/** Seed rows ship with empty selectedOptions. Recover them from titles before any screen can match a variant. */
+export const SEED_PRODUCTS: ShopifyProduct[] = RAW_SEED_PRODUCTS.map((product) => hydrateProduct(product));
+
 // ---------------------------------------------------------------------------
 // Server function wrappers
 // ---------------------------------------------------------------------------
 
+function readSelectedOptions(value: unknown): SelectedOption[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== 'object') return [];
+    const record = item as Record<string, unknown>;
+    const name = typeof record.name === 'string' ? record.name : '';
+    const optionValue = typeof record.value === 'string' ? record.value : '';
+    return name && optionValue ? [{ name, value: optionValue }] : [];
+  });
+}
+
 function mapServerProduct(p: Record<string, unknown>): ShopifyProduct {
+  if (isAdminCatalogProduct(p)) {
+    return hydrateProduct(mapAdminProduct(p, SHOP_DOMAIN, BRAND));
+  }
   const handle = typeof p.handle === 'string' ? p.handle : '';
-  const variants = Array.isArray(p.variants)
-    ? (p.variants as Record<string, unknown>[]).map((v) => ({
-        id: String(v.id ?? ''),
-        title: String(v.title ?? ''),
-        available: Boolean(v.available ?? true),
-        price: typeof v.price === 'number' ? v.price : 0,
-        selectedOptions: Array.isArray(v.selectedOptions) ? v.selectedOptions : [],
-      }))
-    : [];
   const options = Array.isArray(p.options)
     ? (p.options as Record<string, unknown>[]).map((o) => ({
         name: String(o.name ?? ''),
         values: Array.isArray(o.values) ? o.values.map(String) : [],
       }))
     : [];
+  const variants = Array.isArray(p.variants)
+    ? (p.variants as Record<string, unknown>[]).map((v) => ({
+        id: String(v.id ?? ''),
+        title: String(v.title ?? ''),
+        available: variantAvailable(v),
+        price: typeof v.price === 'number' ? v.price : Number.parseFloat(String(v.price ?? '0')) || 0,
+        selectedOptions: readSelectedOptions(v.selectedOptions),
+      }))
+    : [];
   const images = Array.isArray(p.images)
     ? (p.images as Record<string, unknown>[]).map((i) => ({
-        url: String(i.url ?? ''),
-        altText: (i.altText as string | null) ?? null,
+        url: String(i.url ?? i.src ?? ''),
+        altText: (i.altText as string | null) ?? (i.alt as string | null) ?? null,
       }))
     : [];
   const image = typeof p.image === 'string' ? p.image : images[0]?.url ?? null;
-  return {
+  const compareAt = typeof p.compareAtPrice === 'number'
+    ? p.compareAtPrice
+    : typeof p.compare_at_price === 'string' || typeof p.compare_at_price === 'number'
+      ? Number.parseFloat(String(p.compare_at_price))
+      : null;
+  return hydrateProduct({
     id: String(p.id ?? ''),
     handle,
     title: String(p.title ?? ''),
     description: String(p.description ?? ''),
-    price: typeof p.price === 'number' ? p.price : 0,
-    compareAtPrice: typeof p.compareAtPrice === 'number' ? p.compareAtPrice : null,
+    price: typeof p.price === 'number' ? p.price : variants[0]?.price ?? 0,
+    compareAtPrice: compareAt != null && Number.isFinite(compareAt) ? compareAt : null,
     image,
     images,
     variants,
@@ -2483,120 +2513,18 @@ function mapServerProduct(p: Record<string, unknown>): ShopifyProduct {
     productType: String(p.productType ?? p.type ?? ''),
     tags: Array.isArray(p.tags) ? p.tags.map(String) : [],
     vendor: String(p.vendor ?? BRAND),
-    available: Boolean(p.available ?? true),
+    available: variants.some((variant) => variant.available),
     url: handle ? `${SHOP_DOMAIN}/products/${handle}` : String(p.url ?? SHOP_DOMAIN),
     collection: typeof p.collection === 'string' ? p.collection : '',
-  };
+  });
 }
+
 
 /**
  * Fetch the product catalog from the Base44 server function getShopifyProducts.
- * Returns null on any failure so the caller falls back to the seed catalog.
- *
- * When the Base44 function is unavailable or returns an empty list, the live
- * catalog is fetched from the OTF Shopify assistant proxy (Render), which
- * holds the Shopify Admin token server-side and serves the full product
- * catalog. This keeps the entire store catalog visible in the app at all
- * times.
+ * Returns null on failure so the caller can show the labeled sample catalog.
+ * The public Shopify Admin proxy is not called from the app.
  */
-const CATALOG_PROXY = 'https://otf-shopify-assistant.onrender.com/products?limit=250';
-const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000;
-
-let proxyCatalog: { at: number; products: ShopifyProduct[] } | null = null;
-
-function stripHtml(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&#39;|&rsquo;/g, "'")
-    .replace(/&quot;|&ldquo;|&rdquo;/g, '"')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** Map a raw Shopify Admin API product onto the app's ShopifyProduct shape. */
-function mapAdminProduct(p: Record<string, unknown>): ShopifyProduct {
-  const handle = typeof p.handle === 'string' ? p.handle : '';
-  const rawVariants = (Array.isArray(p.variants) ? p.variants : []) as Record<string, unknown>[];
-  const rawOptions = (Array.isArray(p.options) ? p.options : []) as Record<string, unknown>[];
-  const rawImages = (Array.isArray(p.images) ? p.images : []) as Record<string, unknown>[];
-
-  const optionNames = rawOptions.map((o) => String(o.name ?? ''));
-  const images: ShopifyImage[] = rawImages.map((i) => ({
-    url: String(i.src ?? ''),
-    altText: (i.alt as string | null) ?? null,
-    width: typeof i.width === 'number' ? i.width : undefined,
-    height: typeof i.height === 'number' ? i.height : undefined,
-  }));
-
-  const variants: ShopifyVariant[] = rawVariants.map((v) => {
-    const optionValues = [v.option1, v.option2, v.option3].map((o) => (o == null ? null : String(o)));
-    const selectedOptions = optionNames.map((name, idx) => ({ name, value: optionValues[idx] ?? '' })).filter((so) => so.value);
-    const compareAt = v.compare_at_price != null && v.compare_at_price !== '' ? parseFloat(String(v.compare_at_price)) : null;
-    const inventoryQty = typeof v.inventory_quantity === 'number' ? v.inventory_quantity : 0;
-    const sellAnyway = String(v.inventory_policy ?? '') === 'continue';
-    return {
-      id: String(v.id ?? ''),
-      title: String(v.title ?? ''),
-      available: sellAnyway || inventoryQty > 0,
-      price: parseFloat(String(v.price ?? '0')) || 0,
-      selectedOptions,
-      ...(compareAt != null ? {} : {}),
-    };
-  });
-
-  const rawTags = p.tags;
-  const tags = Array.isArray(rawTags) ? rawTags.map(String) : typeof rawTags === 'string' && rawTags ? rawTags.split(',').map((t) => t.trim()).filter(Boolean) : [];
-
-  const firstAvailable = variants.find((v) => v.available) ?? variants[0];
-  const bodyHtml = typeof p.body_html === 'string' ? p.body_html : '';
-  const productType = typeof p.product_type === 'string' ? p.product_type : '';
-
-  return {
-    id: String(p.id ?? ''),
-    handle,
-    title: String(p.title ?? ''),
-    description: bodyHtml ? stripHtml(bodyHtml) : '',
-    price: firstAvailable?.price ?? 0,
-    compareAtPrice: null,
-    image: images[0]?.url ?? null,
-    images,
-    variants,
-    options: optionNames.map((name, idx) => ({
-      name,
-      values: Array.isArray(rawOptions[idx]?.values) ? (rawOptions[idx]!.values as unknown[]).map(String) : [],
-    })),
-    productType,
-    tags,
-    vendor: typeof p.vendor === 'string' && p.vendor ? p.vendor : BRAND,
-    available: variants.some((v) => v.available),
-    url: handle ? `${SHOP_DOMAIN}/products/${handle}` : SHOP_DOMAIN,
-    collection: productType,
-  };
-}
-
-/** Fetch the full catalog from the OTF Shopify assistant proxy (Render). */
-async function fetchProxyCatalog(): Promise<ShopifyProduct[] | null> {
-  if (proxyCatalog && Date.now() - proxyCatalog.at < CATALOG_CACHE_TTL_MS) {
-    return proxyCatalog.products;
-  }
-  try {
-    const response = await fetch(CATALOG_PROXY, { headers: { Accept: 'application/json' } });
-    if (!response.ok) return null;
-    const data = (await response.json()) as { products?: Record<string, unknown>[] };
-    const list = Array.isArray(data?.products) ? data!.products! : [];
-    // Only published products make it to the storefront.
-    const published = list.filter((p) => p.published_at != null && p.status !== 'draft');
-    if (published.length === 0) return null;
-    const mapped = published.map(mapAdminProduct);
-    proxyCatalog = { at: Date.now(), products: mapped };
-    return mapped;
-  } catch {
-    return null;
-  }
-}
-
 function filterCatalog(catalog: ShopifyProduct[], query?: string, collection?: string): ShopifyProduct[] {
   let list = catalog;
   const q = (query ?? '').trim().toLowerCase();
@@ -2626,86 +2554,34 @@ export async function fetchProducts(query?: string, collection?: string): Promis
     });
     const list = (result as Record<string, unknown>)?.products;
     if (Array.isArray(list) && list.length > 0) {
-      return (list as Record<string, unknown>[]).map(mapServerProduct);
+      const visible = (list as Record<string, unknown>[]).filter(includeInStorefront);
+      if (visible.length === 0) return null;
+      return filterCatalog(visible.map(mapServerProduct), query, collection);
     }
   } catch {
-    // fall through to the live proxy catalog
+    return null;
   }
-  // Base44 unavailable or empty — serve the full live catalog from the proxy.
-  const catalog = await fetchProxyCatalog();
-  if (!catalog) return null;
-  return filterCatalog(catalog, query, collection);
-}
-
-/** Fetch Shopify collections. Returns null on failure. */
-export async function fetchCollections(): Promise<ShopifyCollection[] | null> {
-  const client = getBase44Client();
-  try {
-    const result = await client.functions.invoke('getShopifyCollections', {});
-    const list = (result as Record<string, unknown>)?.collections;
-    if (Array.isArray(list) && list.length > 0) {
-      return (list as Record<string, unknown>[]).map((c) => ({
-        id: String(c.id ?? ''),
-        handle: String(c.handle ?? ''),
-        title: String(c.title ?? ''),
-        description: String(c.description ?? ''),
-        image: typeof c.image === 'string' ? c.image : null,
-        productCount: typeof c.productCount === 'number' ? c.productCount : 0,
-        url: c.handle ? `${SHOP_DOMAIN}/collections/${c.handle}` : SHOP_DOMAIN,
-      }));
-    }
-  } catch {
-    // fall through to derived collections
-  }
-  // Base44 unavailable or empty — derive collections from the live catalog's
-  // product types (each type becomes a collection with its product count).
-  const catalog = await fetchProxyCatalog();
-  if (!catalog) return null;
-  const byType = new Map<string, number>();
-  for (const p of catalog) {
-    const key = p.productType || 'Other';
-    byType.set(key, (byType.get(key) ?? 0) + 1);
-  }
-  if (byType.size === 0) return null;
-  return Array.from(byType.entries())
-    .map(([title, productCount]) => {
-      const handle = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      return {
-        id: `type-${handle}`,
-        handle,
-        title,
-        description: `${title} from Only The Finest.`,
-        image: catalog.find((p) => (p.productType || 'Other') === title)?.image ?? null,
-        productCount,
-        url: `${SHOP_DOMAIN}/collections/${handle}`,
-      };
-    })
-    .sort((a, b) => b.productCount - a.productCount);
+  return null;
 }
 
 /**
- * Create a Shopify checkout URL via the Base44 server function and open it in
- * the system browser. The server function holds the Storefront token and
- * builds the checkout with the selected line items.
- *
- * Falls back to the storefront cart URL if the server function is unavailable.
+ * Create a Shopify checkout URL via the Base44 server function.
+ * Returns null when checkout cannot be started. A storefront cart permalink is
+ * used only when real variant ids are present. The bare shop homepage is not
+ * reported as a checkout.
  */
-export async function createCheckoutUrl(lineItems: { variantId: string; quantity: number }[]): Promise<string> {
-  if (lineItems.length === 0) return SHOP_DOMAIN;
+export async function createCheckoutUrl(lineItems: { variantId: string; quantity: number }[]): Promise<string | null> {
+  const items = lineItems.filter((line) => line.variantId && line.quantity > 0);
+  if (items.length === 0) return null;
   const client = getBase44Client();
   try {
-    const result = await client.functions.invoke('createCheckout', { lineItems });
+    const result = await client.functions.invoke('createCheckout', { lineItems: items });
     const url = (result as Record<string, unknown>)?.checkoutUrl ?? (result as Record<string, unknown>)?.url;
     if (typeof url === 'string' && url.startsWith('http')) return url;
   } catch {
-    // fall through
+    // fall through to the cart permalink
   }
-  // Fallback: build a Shopify cart permalink from variant IDs (best-effort).
-  const ids = lineItems.map((li) => li.variantId).filter(Boolean);
-  if (ids.length > 0) {
-    return `${SHOP_DOMAIN}/cart/${ids.map((id, i) => `${id}:${lineItems[i].quantity}`).join(',')}`;
-  }
-  return SHOP_DOMAIN;
+  return `${SHOP_DOMAIN}/cart/${items.map((line) => `${line.variantId}:${line.quantity}`).join(',')}`;
 }
 
 export const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
