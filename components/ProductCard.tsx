@@ -12,10 +12,9 @@ import { formatPrice, type ShopifyProduct } from '../lib/shopify';
 export interface ProductCardProps {
   product: ShopifyProduct;
   onPress: () => void;
-  onAdd: () => void;
 }
 
-export function ProductCard({ product, onPress, onAdd }: ProductCardProps) {
+export function ProductCard({ product, onPress }: ProductCardProps) {
   const theme = useTheme();
   const s = styles(theme);
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
@@ -42,7 +41,7 @@ export function ProductCard({ product, onPress, onAdd }: ProductCardProps) {
           <Text style={s.price}>{formatPrice(product.price)}</Text>
           {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
         </View>
-        <Pressable style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={onAdd}>
+        <Pressable style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={onPress}>
           <Text style={s.quickViewText}>Quick View</Text>
         </Pressable>
       </View>

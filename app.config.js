@@ -1,33 +1,28 @@
 /**
- * Dynamic app config — swaps the app icon / bundle id by EAS build profile.
- *   production  → main storefront build (App Store / Play Store)
- *   preview     → standalone internal-testing build
- *   development → dev client build
+ * Dynamic app config — swaps the bundle id by EAS build profile.
+ *   production / unset → store build (com.onlythefinest.shop)
+ *   preview, standalone → internal testing (.standalone suffix)
+ *   development         → dev client build (expo-dev-client linked by the EAS hook)
+ *
+ * Splash is configured only by the expo-splash-screen plugin in app.json.
+ * Do not set the legacy top-level `splash` key; Expo SDK 57 rejects it.
  */
 export default ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
-  const isStandalone = profile === 'preview';
-  const isProduction = profile === 'production';
-
-  const icon = isProduction
-    ? './assets/icon.png'
-    : isStandalone
-      ? './assets/adaptive-icon.png'
-      : './assets/icon.png';
+  const isInternal = profile === 'preview' || profile === 'standalone';
 
   return {
     ...config,
-    icon,
-    splash: { ...config.splash, image: icon },
+    icon: './assets/icon.png',
     ios: {
       ...config.ios,
-      bundleIdentifier: isStandalone
+      bundleIdentifier: isInternal
         ? 'com.onlythefinest.shop.standalone'
         : 'com.onlythefinest.shop',
     },
     android: {
       ...config.android,
-      package: isStandalone
+      package: isInternal
         ? 'com.onlythefinest.shop.standalone'
         : 'com.onlythefinest.shop',
     },

@@ -6,6 +6,7 @@
 import { useRouter, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../lib/theme';
 import { useCart } from '../lib/cartContext';
 
@@ -29,10 +30,11 @@ export function TabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const { count } = useCart();
+  const insets = useSafeAreaInsets();
   const s = styles(theme);
 
   return (
-    <View style={s.container}>
+    <View style={[s.container, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       {tabs.map((tab) => {
         const active = pathname === tab.href || (tab.href === '/shop' && pathname === '/');
         const showBadge = tab.href === '/cart' && count > 0;
@@ -76,7 +78,6 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       borderTopWidth: 1,
       paddingHorizontal: 8,
       paddingTop: 8,
-      paddingBottom: 20,
     },
     tab: {
       flex: 1,

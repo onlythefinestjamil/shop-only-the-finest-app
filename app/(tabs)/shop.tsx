@@ -19,7 +19,7 @@ export default function ShopScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { products, loading, live, search } = useCatalog();
-  const { addItem, count } = useCart();
+  const { count } = useCart();
   const s = styles(theme);
 
   const [query, setQuery] = useState('');
@@ -84,7 +84,7 @@ export default function ShopScreen() {
         {/* Status row */}
         <View style={s.statusRow}>
           <View style={[s.statusDot, { backgroundColor: live ? theme.success : theme.textTertiary }]} />
-          <Text style={s.statusText}>{live ? 'LIVE · Shopify Storefront' : 'Seeded catalog'}</Text>
+          <Text style={s.statusText}>{live ? 'Live inventory' : 'Sample catalog — not live inventory'}</Text>
           <Text style={s.statusCount}>· {filtered.length} items</Text>
         </View>
 
@@ -119,10 +119,6 @@ export default function ShopScreen() {
                 <ProductCard
                   product={p}
                   onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } })}
-                  onAdd={() => {
-                    const variant = p.variants[0];
-                    if (variant) addItem(p, variant, 1);
-                  }}
                 />
               </View>
             ))}
@@ -135,7 +131,7 @@ export default function ShopScreen() {
           {[
             { label: 'Lookbook', icon: 'book', url: 'https://www.shoponlythefinest.com/lookbook' },
             { label: 'Inner Circle', icon: 'diamond', url: 'https://www.shoponlythefinest.com/inner-circle' },
-            { label: 'Membership', icon: 'card', url: 'https://www.shoponlythefinest.com/membership' },
+            { label: 'Membership', icon: 'card', route: '/membership' },
             { label: 'Ambassador', icon: 'ribbon', url: 'https://www.shoponlythefinest.com/ambassador' },
             { label: 'Favorites', icon: 'heart', url: 'https://www.shoponlythefinest.com/favorites' },
             { label: 'Track Order', icon: 'locate', url: 'https://www.shoponlythefinest.com/track' },
@@ -147,7 +143,7 @@ export default function ShopScreen() {
             <Pressable
               key={item.label}
               style={s.discoverCard}
-              onPress={() => Linking.openURL(item.url)}
+              onPress={() => ('route' in item && item.route ? router.push(item.route as never) : Linking.openURL(item.url!))}
             >
               <Ionicons name={item.icon as any} size={19} color={theme.secondary} />
               <Text style={s.discoverLabel}>{item.label}</Text>

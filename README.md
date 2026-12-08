@@ -33,7 +33,7 @@ lib/
 ├── config.ts                # Production app ID + storefront URLs
 ├── shopify.ts               # Shopify via Base44 server functions (+ seed catalog)
 ├── authContext.tsx          # Customer accounts (Base44 auth)
-├── authSession.ts           # Token persistence (AsyncStorage)
+├── authSession.ts           # Token persistence (expo-secure-store)
 ├── cartContext.tsx          # Cart state with AsyncStorage persistence
 └── catalogContext.tsx       # Shared product catalog (live + seed fallback)
 ```
@@ -52,7 +52,8 @@ holds the token and proxies to the Shopify Storefront API:
 
 The app calls `base44.functions.invoke(name, payload)`; the server returns
 mapped product/checkout data. If the server functions are unavailable, the app
-falls back to a seeded catalog so it remains fully usable.
+shows a labeled sample catalog that cannot be purchased. The app does not call
+a public Shopify Admin proxy.
 
 ## Configuration
 
@@ -104,5 +105,6 @@ eas submit --platform android --profile production
 ## Security
 
 - Shopify Storefront API token: **server-side only** (Base44 function env)
-- Customer auth tokens: persisted in AsyncStorage, never logged
+- Customer auth tokens: platform keychain via `expo-secure-store`, never logged
+- Apple submit credentials are not in the repo. Set them in EAS before `eas submit`
 - No secrets in source control — `.env.*` is gitignored

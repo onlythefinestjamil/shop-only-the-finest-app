@@ -12,10 +12,14 @@
 
 const APP_ID = process.env.EXPO_PUBLIC_BASE44_APP_ID || '69ddebfc0f7c323042ac3a0c';
 const APP_BASE_URL = process.env.EXPO_PUBLIC_APP_BASE_URL || 'https://www.shoponlythefinest.com';
+const PRIVACY_POLICY_URL = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL || 'https://www.shoponlythefinest.com/privacy-policy';
+const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || 'https://www.shoponlythefinest.com/terms-of-service';
 
 export const config = {
   appId: APP_ID,
   appBaseUrl: APP_BASE_URL,
+  privacyPolicyUrl: PRIVACY_POLICY_URL,
+  termsUrl: TERMS_URL,
   // The SDK defaults serverUrl to https://base44.app — no need to override.
   serverUrl: 'https://base44.app',
   configured: Boolean(APP_ID),

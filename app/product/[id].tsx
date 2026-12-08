@@ -3,7 +3,7 @@
  * price, description, add-to-cart, and buy-now (opens storefront product page).
  */
 
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
 import { useCart } from '../../lib/cartContext';
+import { findVariantForSelection } from '../../lib/catalogMapping';
 import { formatPrice, createCheckoutUrl } from '../../lib/shopify';
 import { Button } from '../../components/Button';
 
@@ -20,34 +21,40 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getById } = useCatalog();
+  const { getById, live } = useCatalog();
   const { addItem } = useCart();
   const s = styles(theme);
 
   const product = getById(id);
 
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<{ productId: string; options: Record<string, string> } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // Initialize selected options from the first variant values.
-  React.useEffect(() => {
-    if (product && product.options.length > 0) {
-      const init: Record<string, string> = {};
-      product.options.forEach((o) => {
-        init[o.name] = o.values[0];
+  const defaultSelection = useMemo(() => {
+    if (!product) return {};
+    const withOptions = product.variants.find((variant) => variant.selectedOptions.length > 0);
+    const init: Record<string, string> = {};
+    if (withOptions) {
+      withOptions.selectedOptions.forEach((option) => {
+        init[option.name] = option.value;
       });
-      setSelectedOptions(init);
+      return init;
     }
-  }, [product?.id]);
+    product.options.forEach((option) => {
+      if (option.values[0]) init[option.name] = option.values[0];
+    });
+    return init;
+  }, [product]);
 
-  // Resolve the matching variant from selected options.
+  const selectedOptions = picked && product && picked.productId === product.id ? picked.options : defaultSelection;
+
   const selectedVariant = useMemo(() => {
-    if (!product || product.variants.length === 0) return null;
-    if (product.variants.length === 1) return product.variants[0];
-    const match = product.variants.find((v) =>
-      v.selectedOptions.every((o) => selectedOptions[o.name] === o.value),
+    if (!product) return null;
+    return findVariantForSelection(
+      product.variants,
+      product.options.map((option) => option.name),
+      selectedOptions,
     );
-    return match ?? product.variants[0];
   }, [product, selectedOptions]);
 
   if (!product) {
@@ -61,11 +68,14 @@ export default function ProductDetailScreen() {
   }
 
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
-  const available = selectedVariant ? selectedVariant.available : product.available;
+  const available = Boolean(live && selectedVariant?.available);
 
   const handleAdd = () => {
-    if (!selectedVariant) return;
-    if (!available) {
+    if (!live) {
+      Alert.alert('Sample catalog', 'Live inventory is unavailable, so this sample product cannot be purchased.');
+      return;
+    }
+    if (!selectedVariant || !selectedVariant.available) {
       Alert.alert('Out of stock', 'This variant is currently unavailable.');
       return;
     }
@@ -74,15 +84,27 @@ export default function ProductDetailScreen() {
   };
 
   const handleBuyNow = async () => {
-    if (!selectedVariant) return;
+    if (!live) {
+      Alert.alert('Sample catalog', 'Live inventory is unavailable, so checkout is disabled.');
+      return;
+    }
+    if (!selectedVariant || !selectedVariant.available) {
+      Alert.alert('Out of stock', 'This variant is currently unavailable.');
+      return;
+    }
     setBusy(true);
     const url = await createCheckoutUrl([{ variantId: selectedVariant.id, quantity: 1 }]);
     setBusy(false);
-    Linking.openURL(url).catch(() => Alert.alert('Unable to open', `Could not open ${url}.`));
+    if (!url) {
+      Alert.alert('Checkout', 'Could not start checkout. Try again in a moment.');
+      return;
+    }
+    Linking.openURL(url).catch(() => Alert.alert('Unable to open', 'Could not open checkout.'));
   };
 
   const setOption = (name: string, value: string) => {
-    setSelectedOptions((prev) => ({ ...prev, [name]: value }));
+    if (!product) return;
+    setPicked({ productId: product.id, options: { ...selectedOptions, [name]: value } });
   };
 
   return (
@@ -122,6 +144,7 @@ export default function ProductDetailScreen() {
           {/* Title + price */}
           <Text style={s.eyebrow}>{product.productType || product.collection || 'PREMIUM'}</Text>
           <Text style={s.title}>{product.title}</Text>
+          {!live ? <Text style={s.sampleBanner}>Sample product — not live inventory, and not for sale.</Text> : null}
           <View style={s.priceRow}>
             <Text style={s.price}>{formatPrice(selectedVariant?.price ?? product.price)}</Text>
             {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
@@ -228,6 +251,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     content: { padding: 20, paddingTop: 22 },
     eyebrow: { color: t.textMuted, letterSpacing: 2, fontWeight: '700', fontSize: 11 },
     title: { color: t.text, fontSize: 26, fontWeight: '900', letterSpacing: -0.5, marginTop: 6 },
+    sampleBanner: { color: t.warning, fontSize: 13, fontWeight: '700', marginTop: 8 },
     priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
     price: { color: t.text, fontSize: 28, fontWeight: '800' },
     compareAt: { color: t.textMuted, fontSize: 16, fontWeight: '500', textDecorationLine: 'line-through' },
