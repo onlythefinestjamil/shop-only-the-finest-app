@@ -3,8 +3,8 @@
  * price, description, add-to-cart, and buy-now (opens storefront product page).
  */
 
-import { useMemo, useState } from 'react';
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
+import { useFavorites } from '../../lib/favoritesContext';
+import { track } from '../../lib/analytics';
+import { maybePromptForDropAlerts } from '../../lib/pushNotifications';
+import { config } from '../../lib/config';
 import { useCart } from '../../lib/cartContext';
 import { catalogStockLabel, findVariantForSelection } from '../../lib/catalogMapping';
 import { formatPrice, createCheckoutUrl } from '../../lib/shopify';
@@ -23,13 +27,19 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getById, live, refresh, loading } = useCatalog();
+  const { getById, getByHandle, live, refresh, loading } = useCatalog();
+  const favorites = useFavorites();
   const { addItem } = useCart();
   const s = styles(theme);
 
-  const product = getById(id);
+  const product = (id ? getById(id) ?? getByHandle(id) : undefined);
 
   const [picked, setPicked] = useState<{ productId: string; options: Record<string, string> } | null>(null);
+
+  useEffect(() => {
+    if (!product) return;
+    track('view_item', { item_id: product.id, item_name: product.title, price: product.price });
+  }, [product]);
   const [busy, setBusy] = useState(false);
 
   const defaultSelection = useMemo(() => {
@@ -91,7 +101,9 @@ export default function ProductDetailScreen() {
       return;
     }
     addItem(product, selectedVariant, 1);
+    track('add_to_cart', { item_id: product.id, item_name: product.title, price: selectedVariant.price });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    maybePromptForDropAlerts('add_to_cart').catch(() => {});
     Alert.alert('Added to cart', `${product.title} added to your cart.`);
   };
 
@@ -127,9 +139,29 @@ export default function ProductDetailScreen() {
           <Ionicons name="chevron-back" size={26} color={theme.text} />
         </Pressable>
         <Text style={s.topBarTitle} numberOfLines={1}>{product.collection || product.vendor}</Text>
-        <Pressable style={s.backBtn} onPress={() => router.push('/cart')} hitSlop={10}>
-          <Ionicons name="cart-outline" size={24} color={theme.text} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={favorites.has(product.id) ? 'Remove from favorites' : 'Save to favorites'}
+            style={s.backBtn}
+            onPress={() => favorites.toggle(product.id)}
+            hitSlop={10}
+          >
+            <Ionicons name={favorites.has(product.id) ? 'heart' : 'heart-outline'} size={22} color={theme.secondary} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Share product"
+            style={s.backBtn}
+            onPress={() => Share.share({ message: product.title, url: `${config.appBaseUrl}/product/${product.handle}` }).catch(() => {})}
+            hitSlop={10}
+          >
+            <Ionicons name="share-outline" size={22} color={theme.text} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open cart" style={s.backBtn} onPress={() => router.push('/cart')} hitSlop={10}>
+            <Ionicons name="cart-outline" size={24} color={theme.text} />
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView

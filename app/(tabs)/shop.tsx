@@ -5,12 +5,14 @@
 
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
-import { config } from '../../lib/config';
+import { config, SHOP_COLLECTIONS } from '../../lib/config';
+import { filterByCollection, heroProducts, sortProducts, type SortKey } from '../../lib/catalogBrowse';
 import { useCart } from '../../lib/cartContext';
 import { SectionHeader } from '../../components/SectionHeader';
 import { ProductCard } from '../../components/ProductCard';
@@ -24,30 +26,26 @@ export default function ShopScreen() {
   const s = styles(theme);
 
   const [query, setQuery] = useState('');
-  const [activeCollection, setActiveCollection] = useState<string>('All');
-
-  const collections = useMemo(() => {
-    const set = new Set<string>();
-    products.forEach((p) => p.collection && set.add(p.collection));
-    return ['All', ...Array.from(set)];
-  }, [products]);
+  const [activeCollection, setActiveCollection] = useState<string>('all');
+  const [sort, setSort] = useState<SortKey>('featured');
 
   const filtered = useMemo(() => {
-    let list = search(query);
-    if (activeCollection !== 'All') {
-      list = list.filter((p) => p.collection === activeCollection);
-    }
-    return list;
-  }, [search, query, activeCollection]);
+    const searched = search(query);
+    return sortProducts(filterByCollection(searched, activeCollection), sort);
+  }, [search, query, activeCollection, sort]);
+
+  const hero = useMemo(() => heroProducts(products), [products]);
 
   return (
     <View style={s.screen}>
-      <ScrollView
-        style={{ flex: 1 }}
+      <FlashList
+        data={filtered}
+        numColumns={2}
+        keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.text} />}
-      >
+        ListHeaderComponent={
+          <>
         {/* Brand header */}
         <View style={s.header}>
           <Text style={s.eyebrow}>ONLY THE FINEST</Text>
@@ -59,6 +57,7 @@ export default function ShopScreen() {
         <View style={s.searchWrap}>
           <Ionicons name="search" size={18} color={theme.textMuted} style={s.searchIcon} />
           <TextInput
+            accessibilityLabel="Search products"
             style={s.searchInput}
             placeholder="Search the finest…"
             placeholderTextColor={theme.textMuted}
@@ -76,13 +75,40 @@ export default function ShopScreen() {
 
         {/* Collection filter chips */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
-          {collections.map((col) => (
+          <Pressable accessibilityRole="button" accessibilityLabel="All collections" style={[s.chip, activeCollection === 'all' && s.chipActive]} onPress={() => setActiveCollection('all')}>
+            <Text style={[s.chipText, activeCollection === 'all' && s.chipTextActive]}>All</Text>
+          </Pressable>
+          {SHOP_COLLECTIONS.map((col) => (
             <Pressable
-              key={col}
-              style={[s.chip, activeCollection === col && s.chipActive]}
-              onPress={() => setActiveCollection(col)}
+              key={col.handle}
+              accessibilityRole="button"
+              accessibilityLabel={col.title}
+              accessibilityState={{ selected: activeCollection === col.handle }}
+              style={[s.chip, activeCollection === col.handle && s.chipActive]}
+              onPress={() => setActiveCollection(col.handle)}
             >
-              <Text style={[s.chipText, activeCollection === col && s.chipTextActive]}>{col}</Text>
+              <Text style={[s.chipText, activeCollection === col.handle && s.chipTextActive]}>{col.title}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
+          {(['featured', 'price-asc', 'price-desc', 'name'] as SortKey[]).map((key) => (
+            <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: sort === key }} style={[s.chip, sort === key && s.chipActive]} onPress={() => setSort(key)}>
+              <Text style={[s.chipText, sort === key && s.chipTextActive]}>{key === 'featured' ? 'Featured' : key === 'price-asc' ? 'Price ↑' : key === 'price-desc' ? 'Price ↓' : 'Name'}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.heroRow}>
+          {hero.products.map((product) => (
+            <Pressable
+              key={product.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Featured ${product.title}`}
+              style={s.heroCard}
+              onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.handle } })}
+            >
+              <Text style={s.heroKicker}>{hero.fallback ? 'From the catalog' : 'Hero'}</Text>
+              <Text style={s.heroTitle} numberOfLines={2}>{product.title}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -102,7 +128,7 @@ export default function ShopScreen() {
         {error ? <Text style={s.errorBanner}>{error}</Text> : null}
 
         {/* Design Studio — make your own designs (site feature) */}
-        <Pressable style={s.studioCard} onPress={() => { Linking.openURL('https://www.shoponlythefinest.com/design-studio'); }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open Design Studio" style={s.studioCard} onPress={() => router.push('/design-studio')}>
           <View style={s.studioIconWrap}>
             <Ionicons name="color-palette" size={22} color={theme.secondary} />
           </View>
@@ -113,31 +139,32 @@ export default function ShopScreen() {
           <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
         </Pressable>
 
-        {/* Product grid */}
-        {loading && products.length === 0 ? (
-          <View style={s.loadingWrap}>
-            <ActivityIndicator size="large" color={theme.text} />
-            <Text style={s.loadingText}>Loading the finest…</Text>
-          </View>
-        ) : filtered.length === 0 ? (
-          <View style={s.emptyWrap}>
-            <Ionicons name="search-outline" size={48} color={theme.textMuted} />
-            <Text style={s.emptyText}>No products found</Text>
-            <Text style={s.emptySub}>Try a different search or collection.</Text>
-          </View>
-        ) : (
-          <View style={s.grid}>
-            {filtered.map((p) => (
-              <View key={p.id} style={s.gridCell}>
-                <ProductCard
-                  product={p}
-                  onPress={() => router.push({ pathname: '/product/[id]', params: { id: p.id } })}
-                />
-              </View>
-            ))}
+          </>
+        }
+        renderItem={({ item }) => (
+          <View style={s.gridCell}>
+            <ProductCard
+              product={item}
+              onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.handle } })}
+            />
           </View>
         )}
-
+        ListEmptyComponent={
+          loading ? (
+            <View style={s.loadingWrap}>
+              <ActivityIndicator size="large" color={theme.text} />
+              <Text style={s.loadingText}>Loading the finest…</Text>
+            </View>
+          ) : (
+            <View style={s.emptyWrap}>
+              <Ionicons name="search-outline" size={48} color={theme.textMuted} />
+              <Text style={s.emptyText}>No products found</Text>
+              <Text style={s.emptySub}>Try a different search or collection.</Text>
+            </View>
+          )
+        }
+        ListFooterComponent={
+          <>
         {/* Discover — every other section of shoponlythefinest.com */}
         <SectionHeader title="Discover" eyebrow="The World of OTF" style={{ marginTop: 28, paddingHorizontal: 20 }} />
         <View style={s.discoverGrid}>
@@ -146,8 +173,8 @@ export default function ShopScreen() {
             { label: 'Inner Circle', icon: 'diamond', route: '/membership' },
             { label: 'Membership', icon: 'card', route: '/membership' },
             { label: 'Ambassador', icon: 'ribbon', route: '/ambassador' },
-            { label: 'Favorites', icon: 'heart', url: 'https://www.shoponlythefinest.com/favorites' },
-            { label: 'Track Order', icon: 'locate', url: 'https://www.shoponlythefinest.com/track' },
+            { label: 'Favorites', icon: 'heart', route: '/favorites' },
+            { label: 'Track Order', icon: 'locate', route: '/orders' },
             { label: 'Affiliate', icon: 'trending-up', url: 'https://www.shoponlythefinest.com/affiliate-dashboard' },
             { label: 'About', icon: 'information-circle', route: '/about' },
             { label: 'Contact', icon: 'mail', route: '/contact' },
@@ -165,7 +192,9 @@ export default function ShopScreen() {
         </View>
 
         <Text style={s.footer}>Only The Finest · Crafted For The Chosen</Text>
-      </ScrollView>
+          </>
+        }
+      />
 
       {/* Floating cart FAB */}
       {count > 0 && (
@@ -210,8 +239,11 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     statusText: { color: t.textTertiary, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },
     statusCount: { color: t.textTertiary, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },
     errorBanner: { color: t.warning, fontSize: 13, lineHeight: 18, paddingHorizontal: 20, marginBottom: 12, fontFamily: t.fontBody },
-    grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, gap: 12 },
-    gridCell: { width: '47%', flexGrow: 1 },
+    gridCell: { flex: 1, paddingHorizontal: 6, paddingBottom: 12 },
+    heroRow: { paddingHorizontal: 20, gap: 12 },
+    heroCard: { width: 240, backgroundColor: t.surface, borderColor: t.border, borderWidth: 1, borderRadius: t.cardRadius, padding: 16, minHeight: 120 },
+    heroKicker: { color: t.secondary, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', fontFamily: t.fontBodyBold, marginBottom: 8 },
+    heroTitle: { color: t.text, fontSize: 18, fontFamily: t.fontHeadingMedium },
     studioCard: {
       flexDirection: 'row', alignItems: 'center', gap: 12,
       marginHorizontal: 20, marginBottom: 16,

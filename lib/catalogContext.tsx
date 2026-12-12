@@ -16,6 +16,7 @@ interface CatalogContextValue {
   error: string | null;
   refresh: () => void;
   getById: (id: string) => ShopifyProduct | undefined;
+  getByHandle: (handle: string) => ShopifyProduct | undefined;
   search: (query: string) => ShopifyProduct[];
 }
 
@@ -68,6 +69,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       error,
       refresh,
       getById: (id) => products.find((p) => p.id === id),
+      getByHandle: (handle) => products.find((p) => p.handle === handle),
       search: (query) => {
         const q = query.trim().toLowerCase();
         if (!q) return products;

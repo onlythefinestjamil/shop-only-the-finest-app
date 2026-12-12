@@ -14,6 +14,8 @@ import { ThemeProvider, appFonts } from '../lib/theme';
 import { AuthProvider } from '../lib/authContext';
 import { CartProvider } from '../lib/cartContext';
 import { CatalogProvider } from '../lib/catalogContext';
+import { FavoritesProvider } from '../lib/favoritesContext';
+import { startupElapsedMs } from '../lib/startup';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => { /* already hidden — fine */ });
@@ -24,6 +26,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (fontsLoaded || fontError) {
       SplashScreen.hideAsync().catch(() => { /* no-op */ });
+      if (__DEV__) console.log(`startup ${startupElapsedMs()}ms`);
     }
   }, [fontsLoaded, fontError]);
 
@@ -37,6 +40,7 @@ export default function RootLayout() {
       <AuthProvider>
         <CartProvider>
           <CatalogProvider>
+          <FavoritesProvider>
             <StatusBar style="light" />
             <Stack
               screenOptions={{
@@ -46,6 +50,7 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: '#0a0a0a' },
               }}
             />
+          </FavoritesProvider>
           </CatalogProvider>
         </CartProvider>
       </AuthProvider>

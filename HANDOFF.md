@@ -52,10 +52,13 @@ Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plug
 ## Blockers
 
 - Preview EAS build from `39875e7` failed to queue: there are no ad-hoc iOS credentials. Jamil has to set those up interactively (`eas credentials`, or provisioning devices with `eas device:create`).
+- Google sign-in returns `400 redirect_uri_mismatch` on the app and on shoponlythefinest.com. The Dec 12 scan confirmed Base44 app `69ddebfc0f7c323042ac3a0c` uses the custom Google client that starts `52310832602-6eg7` (the same client as Juke). In Google Cloud Console, on that OAuth client, add this authorized redirect URI: `https://app.base44.com/api/apps/auth/callback`. If the error page shows a different `redirect_uri`, add that exact value too. This is not an app-code change.
+- The site file `https://shoponlythefinest.com/.well-known/apple-app-site-association` is `{"applinks":{"apps":[],"details":[]}}`. `www` answers that path with a 301, which Apple does not follow. Publish the files in `docs/site-files/` on both hosts with no redirect. Android `assetlinks.json` still needs the Play signing SHA-256 (`REPLACE_WITH_APP_SIGNING_SHA256`). Until then, social sign-in cannot return to the app. Email and password still work, and the app says so when the browser session does not come back.
+- 2027 iOS builds need the UIScene life cycle (`UIApplicationSceneManifest` / Expo's scene delegate). The store binary from commit `9beeef0` does not have it. That lands when Forge regenerates the iOS project from a current Expo SDK on the Mac. No prebuild was run here.
 
 ## Open
 
-- Host `apple-app-site-association` and `assetlinks.json` for `www.shoponlythefinest.com` and `shoponlythefinest.com` (`/auth`), and enable Associated Domains on the App ID. Base44 still puts `access_token` in the query string; a fragment or one-time code is safer.
+- Associated Domains on the App ID still have to be enabled, and the files in `docs/site-files/` have to be published. Base44 still puts `access_token` in the query string; a fragment or one-time code is safer.
 - Confirm Google, Apple, and Facebook are enabled on the Base44 app. The buttons use Base44's web OAuth. There is no native Sign in with Apple identity-token exchange.
 - Confirm `entities.User.delete` succeeds for the signed-in user. Base44 documents user deletion as service-role, so the button can 403 until a self-delete function exists.
 - Rotate the Apple submit identity that used to be in `eas.json` (it remains in git history): Apple ID `jukethemovement@icloud.com`, Team ID `W2SX6LJGC5`, ASC app id `6829373419`. Put replacements in EAS. Add the Play service-account key in EAS (submit track is `internal`).
@@ -66,6 +69,16 @@ Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plug
   - `react-native-svg` 10.0.0 (moderate, `css-what`). Risk: SDK 57 depends on svg 15.
   - `uuid` under `@expo/ngrok` (moderate). No fix is published. Risk is limited to the dev tunnel, not store builds.
 - Hermes on Jamil's Windows PC is not paired yet.
+
+## Accessibility checklist
+
+- Shop search, collection chips, sort chips, featured cards, product cards, cart quantity, remove, and undo expose labels.
+- Profile social buttons are labeled Sign in with Google, Apple, and Facebook, and each calls that provider.
+- Legal, orders, favorites, lookbook shots, and the zoom viewer have back or close labels.
+- Body text uses `#b5b5b5` on `#0a0a0a` so muted copy stays above the small-text contrast line. Gold `#F3D068` stays the accent.
+- Dynamic type is left on. Large titles set `maxFontSizeMultiplier` at 1.6 where a line would collide with the header.
+- Focus order follows the visual order: header, search, filters, carousel, products, then discover.
+- Still to verify on a device with VoiceOver: the FlashList grid, the zoom viewer pinch target, and the checkout WebView.
 
 ## Decisions pending Jamil
 
@@ -85,3 +98,5 @@ Inner Circle and Membership in the app open the in-app tier list. They do not st
 - Privacy Policy and Terms open from Profile while signed out, and from the in-app Legal screen. Account deletion is on that screen after sign-in. Store listing drafts are in `store/`. The privacy manifest stays in `app.json` `ios.privacyManifests` and is written to PrivacyInfo.xcprivacy at prebuild. The app does not request camera, location, photo, microphone, or tracking permission.
 - Shop, product, and lookbook: pull to refresh, catalog error copy, cached images, haptics on add to cart, stronger muted-text contrast, and button labels. About, FAQ, and contact are in-app. Design Studio, favorites, order tracking, affiliate, and the full lookbook gallery still open the website. Membership purchase stays off.
 - Catalog and checkout calls retry with backoff. A root error boundary and `reportCrash` are in place. `EXPO_PUBLIC_CRASH_REPORTING_DSN` is optional and unset. Cart math, social login URLs, retries, and adaptive icons have tests. GitHub Actions uses `actions/checkout@v5` and `actions/setup-node@v5`. README matches the five-tab app.
+- Batch 2: collection filters and hero carousel are driven by `SHOP_COLLECTIONS` in `lib/config.ts`. FlashList grids the shop. Favorites are local. Lookbook is an in-app gallery with a zoom viewer. Design Studio is an in-app WebView. Deep links cover `/product/{handle}`, `/collections/{handle}`, and `/cart`, with a share button. Cart removal can be undone, and checkout checks stock. Push stays off (`docs/drop-alerts.md`). Analytics events no-op. Maestro flows are in `.maestro/` and are not in CI. Audit upgrade order is `docs/SDK-UPGRADE.md`.
+- Simulator scan of store build `61603326` (commit `9beeef0`): Apple and Facebook buttons on this branch call those providers, not Google. Empty sign-in fields already show an error; the form now avoids the keyboard. Order history no longer calls the missing `Orders` entity (live probe was 404), so it no longer pretends the list is empty. Social return fails with a plain explanation while `docs/site-files/` is unpublished. Google `redirect_uri_mismatch` is documented for Jamil's Cloud Console.

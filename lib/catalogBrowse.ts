@@ -1,0 +1,43 @@
+import { SHOP_COLLECTIONS, type ShopCollection } from './config';
+import type { ShopifyProduct } from './shopify';
+
+export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name';
+
+export function productHaystack(product: Pick<ShopifyProduct, 'productType' | 'collection' | 'title' | 'tags'>): string {
+  return [product.productType, product.collection ?? '', product.title, ...product.tags].join(' ').toLowerCase();
+}
+
+export function productMatchesCollection(
+  product: Pick<ShopifyProduct, 'productType' | 'collection' | 'title' | 'tags'>,
+  collection: ShopCollection,
+): boolean {
+  if (collection.match.length === 0) return false;
+  const haystack = productHaystack(product);
+  return collection.match.some((needle) => haystack.includes(needle.toLowerCase()));
+}
+
+export function filterByCollection(
+  products: ShopifyProduct[],
+  handle: string | null,
+  collections: ShopCollection[] = SHOP_COLLECTIONS,
+): ShopifyProduct[] {
+  if (!handle || handle === 'all') return products;
+  const collection = collections.find((item) => item.handle === handle);
+  if (!collection) return [];
+  return products.filter((product) => productMatchesCollection(product, collection));
+}
+
+export function sortProducts(products: ShopifyProduct[], sort: SortKey): ShopifyProduct[] {
+  const next = [...products];
+  if (sort === 'price-asc') next.sort((a, b) => a.price - b.price);
+  if (sort === 'price-desc') next.sort((a, b) => b.price - a.price);
+  if (sort === 'name') next.sort((a, b) => a.title.localeCompare(b.title));
+  return next;
+}
+
+/** Hero carousel uses the hero collection. Until that tag exists, the first image products stand in. */
+export function heroProducts(products: ShopifyProduct[], limit = 5): { products: ShopifyProduct[]; fallback: boolean } {
+  const hero = filterByCollection(products, 'hero').filter((product) => product.image);
+  if (hero.length > 0) return { products: hero.slice(0, limit), fallback: false };
+  return { products: products.filter((product) => product.image).slice(0, limit), fallback: true };
+}

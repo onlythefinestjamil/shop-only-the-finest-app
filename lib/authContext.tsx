@@ -5,6 +5,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { User } from '@base44/sdk';
+import { track } from './analytics';
 import {
   authErrorMessage,
   clearSession,
@@ -73,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       verifyOtp: async (email, otp, password) => {
         try {
           const user = await verifyOtpBase44(email, otp, password);
+          track('sign_up', { method: 'email' });
           setState({ status: 'signed_in', user, error: null });
         } catch (error) {
           setState((current) => ({ ...current, error: authErrorMessage(error) }));

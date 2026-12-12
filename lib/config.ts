@@ -48,3 +48,21 @@ export const config = resolveRuntimeConfig();
 
 export const SHOP_DOMAIN = 'https://www.shoponlythefinest.com';
 export const CATALOG_URL = `${SHOP_DOMAIN}/catalog`;
+
+/**
+ * Shop filters. Change handles and match strings here when the catalog trim lands.
+ * `match` is matched against product type, collection, title, and tags.
+ * `hero` stays empty until products carry a hero tag; the carousel falls back until then.
+ */
+export type ShopCollection = {
+  handle: string;
+  title: string;
+  match: string[];
+};
+
+export const SHOP_COLLECTIONS: ShopCollection[] = [
+  { handle: 'signature-graphics', title: 'Signature Graphics', match: ['t-shirt', 'tee', 'polo', 'crop top', 'graphic'] },
+  { handle: 'sets', title: 'Sets', match: ['set', 'tracksuit', 'sweatsuit', 'bundle'] },
+  { handle: 'essentials', title: 'Essentials', match: ['hoodie', 'jogger', 'sweatpants', 'shorts', 'tank'] },
+  { handle: 'hero', title: 'Hero', match: ['hero'] },
+];

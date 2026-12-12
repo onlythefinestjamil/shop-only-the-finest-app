@@ -15,7 +15,7 @@ export interface ProductCardProps {
   onPress: () => void;
 }
 
-export function ProductCard({ product, onPress }: ProductCardProps) {
+export const ProductCard = React.memo(function ProductCard({ product, onPress }: ProductCardProps) {
   const theme = useTheme();
   const s = styles(theme);
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
@@ -29,7 +29,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
     >
       <View style={s.imageWrap}>
         {product.image ? (
-          <CachedImage uri={product.image} style={s.image} accessibilityLabel={product.title} />
+          <CachedImage uri={product.image} style={s.image} width={480} accessibilityLabel={product.title} />
         ) : (
           <LinearGradient colors={['#1a1a1a', '#0f0f0f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.image} />
         )}
@@ -53,7 +53,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
       </View>
     </Pressable>
   );
-}
+});
 
 const styles = (t: ReturnType<typeof useTheme>) =>
   StyleSheet.create({

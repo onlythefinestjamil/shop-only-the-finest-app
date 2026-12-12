@@ -65,6 +65,36 @@
               "scheme": "https",
               "host": "shoponlythefinest.com",
               "pathPrefix": "/auth"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/product"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/product"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/collections"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/collections"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/cart"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/cart"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

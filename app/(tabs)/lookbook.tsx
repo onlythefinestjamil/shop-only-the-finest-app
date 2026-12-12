@@ -3,25 +3,20 @@
  * Opens the live site sections (Lookbook, About) in the browser.
  */
 
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
+import { useCatalog } from '../../lib/catalogContext';
+import { CachedImage } from '../../components/CachedImage';
 
 const SECTIONS = [
   {
-    icon: 'book',
-    title: 'The Lookbook',
-    sub: 'Seasonal editorials and campaigns. The full gallery stays on the website.',
-    url: 'https://www.shoponlythefinest.com/lookbook',
-    featured: true,
-  },
-  {
     icon: 'images',
     title: 'Design Studio',
-    sub: 'Make your own designs — AI tools, custom merch, community gallery.',
-    url: 'https://www.shoponlythefinest.com/design-studio',
+    sub: 'Opens in the app with a native header. The studio itself stays on the website.',
+    route: '/design-studio',
   },
   {
     icon: 'information-circle',
@@ -46,24 +41,39 @@ const SECTIONS = [
 export default function LookbookScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const { products } = useCatalog();
   const s = styles(theme);
+  const shots = products.filter((product) => product.image).slice(0, 24);
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        <Text style={s.headerTitle}>Lookbook</Text>
-        <Text style={s.headerSub}>Campaigns, editorials & the world of Only The Finest.</Text>
+        <Text style={s.headerTitle} maxFontSizeMultiplier={1.6}>Lookbook</Text>
+        <Text style={s.headerSub}>Pinch a photo to zoom. Campaign films stay on the website until an editorial feed exists.</Text>
+        <View style={s.gallery}>
+          {shots.map((product) => (
+            <Pressable
+              key={product.id}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={`Open ${product.title}`}
+              style={s.shot}
+              onPress={() => router.push({ pathname: '/viewer', params: { uri: product.image ?? '', title: product.title } })}
+            >
+              <CachedImage uri={product.image} width={480} accessibilityLabel={product.title} />
+            </Pressable>
+          ))}
+        </View>
 
         {SECTIONS.map((section) => (
           <Pressable
             key={section.title}
-            style={[s.card, section.featured && s.cardFeatured]}
+            style={s.card}
             accessibilityRole="button"
             accessibilityLabel={section.title}
-            onPress={() => ('route' in section && section.route ? router.push(section.route as never) : Linking.openURL(section.url!))}
+            onPress={() => router.push(section.route as never)}
           >
-            <View style={[s.iconWrap, section.featured && s.iconWrapFeatured]}>
-              <Ionicons name={section.icon as never} size={section.featured ? 24 : 20} color={theme.secondary} />
+            <View style={s.iconWrap}>
+              <Ionicons name={section.icon as never} size={20} color={theme.secondary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.cardTitle}>{section.title}</Text>
@@ -90,7 +100,9 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginHorizontal: 20,
       marginBottom: 4,
     },
-    headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 24 },
+    headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 16 },
+    gallery: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, gap: 8, marginBottom: 18 },
+    shot: { width: '31%', aspectRatio: 0.8, borderRadius: 10, overflow: 'hidden', backgroundColor: t.surface },
     card: {
       flexDirection: 'row',
       alignItems: 'center',

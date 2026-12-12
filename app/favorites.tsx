@@ -1,0 +1,68 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useTheme } from '../lib/theme';
+import { useCatalog } from '../lib/catalogContext';
+import { useFavorites } from '../lib/favoritesContext';
+import { ProductCard } from '../components/ProductCard';
+import { favoritesSyncEnabled } from '../lib/launchFlags';
+
+export default function FavoritesScreen() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { products } = useCatalog();
+  const favorites = useFavorites();
+  const s = styles(theme);
+  const saved = products.filter((product) => favorites.ids.includes(product.id));
+
+  return (
+    <SafeAreaView style={s.safe} edges={['top']}>
+      <View style={s.headerRow}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12}>
+          <Ionicons name="chevron-back" size={24} color={theme.text} />
+        </Pressable>
+        <Text style={s.eyebrow}>Saved</Text>
+        <View style={{ width: 24 }} />
+      </View>
+      <ScrollView contentContainerStyle={s.content}>
+        <Text style={s.title}>Favorites</Text>
+        <Text style={s.body}>
+          {favoritesSyncEnabled()
+            ? 'Saved on this device and on your account.'
+            : 'Saved on this device. Account sync needs a Base44 Favorite entity, which this app does not have yet.'}
+        </Text>
+        {saved.length === 0 ? (
+          <View style={s.empty}>
+            <Ionicons name="heart-outline" size={42} color={theme.textMuted} />
+            <Text style={s.emptyTitle}>No favorites yet</Text>
+            <Text style={s.emptyBody}>Tap the heart on a product to keep it here.</Text>
+          </View>
+        ) : (
+          <View style={s.grid}>
+            {saved.map((product) => (
+              <View key={product.id} style={s.cell}>
+                <ProductCard product={product} onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.id } })} />
+              </View>
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = (t: ReturnType<typeof useTheme>) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: t.abyss },
+    headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
+    eyebrow: { color: t.textMuted, fontSize: 11, letterSpacing: 2.5, textTransform: 'uppercase', fontFamily: t.fontBodyMedium },
+    content: { padding: 20, paddingBottom: 100 },
+    title: { color: t.text, fontSize: 36, fontFamily: t.fontHeading, marginBottom: 8 },
+    body: { color: t.textSecondary, fontSize: 14, lineHeight: 21, fontFamily: t.fontBody, marginBottom: 18 },
+    empty: { alignItems: 'center', paddingVertical: 36, gap: 8 },
+    emptyTitle: { color: t.text, fontSize: 18, fontFamily: t.fontBodySemiBold },
+    emptyBody: { color: t.textMuted, fontSize: 14, textAlign: 'center', fontFamily: t.fontBody },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+    cell: { width: '47%', flexGrow: 1 },
+  });

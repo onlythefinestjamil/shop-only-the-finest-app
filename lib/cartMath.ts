@@ -27,6 +27,20 @@ export function removeCartLine<T extends { key: string }>(lines: T[], key: strin
   return lines.filter((item) => item.key !== key);
 }
 
+export function unavailableLineKeys(
+  lines: { key: string; productId: string; variantId: string }[],
+  products: { id: string; variants: { id: string; available: boolean }[] }[],
+  live: boolean,
+): string[] {
+  return lines.flatMap((line) => {
+    const product = products.find((item) => item.id === line.productId);
+    if (!product) return live ? [line.key] : [];
+    const variant = product.variants.find((item) => item.id === line.variantId);
+    if (!variant || !variant.available) return [line.key];
+    return [];
+  });
+}
+
 export function cartCount(lines: { quantity: number }[]): number {
   return lines.reduce((sum, line) => sum + line.quantity, 0);
 }

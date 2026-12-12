@@ -5,9 +5,15 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   ADMIN_CATALOG_PROXY,
+  FAVORITES_SYNC,
   MEMBERSHIP_CHECKOUT,
+  ORDER_TRACKING,
+  PUSH_NOTIFICATIONS,
   adminCatalogProxyEnabled,
+  favoritesSyncEnabled,
   membershipPurchaseEnabled,
+  orderTrackingReady,
+  pushNotificationsEnabled,
 } from '../lib/launchFlags';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,6 +33,12 @@ test('membership purchase and the admin catalog proxy stay undecided', () => {
   assert.equal(ADMIN_CATALOG_PROXY, 'undecided');
   assert.equal(membershipPurchaseEnabled(), false);
   assert.equal(adminCatalogProxyEnabled(), false);
+  assert.equal(FAVORITES_SYNC, 'local');
+  assert.equal(ORDER_TRACKING, 'scaffold');
+  assert.equal(PUSH_NOTIFICATIONS, 'off');
+  assert.equal(favoritesSyncEnabled(), false);
+  assert.equal(orderTrackingReady(), false);
+  assert.equal(pushNotificationsEnabled(), false);
 });
 
 test('app code does not reference the public admin catalog proxy', () => {

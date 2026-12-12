@@ -32,6 +32,7 @@ interface CartContextValue {
   addItem: (product: ShopifyProduct, variant: ShopifyVariant, quantity?: number) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
+  restoreLine: (line: CartLine) => void;
   clear: () => void;
 }
 
@@ -107,14 +108,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const restoreLine = useCallback((line: CartLine) => {
+    setLines((prev) => {
+      const next = addCartLine(prev, line);
+      AsyncStorage.setItem(CART_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
+
   const clear = useCallback(() => persist([]), [persist]);
 
   const count = useMemo(() => countLines(lines), [lines]);
   const subtotal = useMemo(() => cartSubtotal(lines), [lines]);
 
   const value = useMemo<CartContextValue>(
-    () => ({ lines, count, subtotal, addItem, updateQuantity, removeItem, clear }),
-    [lines, count, subtotal, addItem, updateQuantity, removeItem, clear],
+    () => ({ lines, count, subtotal, addItem, updateQuantity, removeItem, restoreLine, clear }),
+    [lines, count, subtotal, addItem, updateQuantity, removeItem, restoreLine, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

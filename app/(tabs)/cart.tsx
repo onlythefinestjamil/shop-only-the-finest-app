@@ -12,19 +12,37 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCart } from '../../lib/cartContext';
 import { createCheckoutUrl, formatPrice } from '../../lib/shopify';
+import { unavailableLineKeys } from '../../lib/cartMath';
+import { useCatalog } from '../../lib/catalogContext';
+import { track } from '../../lib/analytics';
+import type { CartLine } from '../../lib/cartContext';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 
 export default function CartScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { lines, subtotal, count, updateQuantity, removeItem, clear } = useCart();
+  const { lines, subtotal, count, updateQuantity, removeItem, restoreLine, clear } = useCart();
+  const { products, live } = useCatalog();
   const s = styles(theme);
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [undo, setUndo] = useState<CartLine | null>(null);
+
+  const handleRemove = (key: string) => {
+    const line = lines.find((item) => item.key === key);
+    removeItem(key);
+    if (line) setUndo(line);
+  };
 
   const handleCheckout = async () => {
     if (lines.length === 0) return;
+    const blocked = unavailableLineKeys(lines, products, live);
+    if (blocked.length > 0) {
+      Alert.alert('Stock check', 'An item in your cart is unavailable. Remove it before checkout.');
+      return;
+    }
+    track('begin_checkout', { value: subtotal, items: count });
     setCheckingOut(true);
     const lineItems = lines
       .filter((l) => l.variantId)
@@ -86,7 +104,7 @@ export default function CartScreen() {
                     <Text style={s.qtyValue}>{line.quantity}</Text>
                     <PressableQty label="+" onPress={() => updateQuantity(line.key, line.quantity + 1)} />
                   </View>
-                  <Pressable onPress={() => removeItem(line.key)} hitSlop={8} style={{ padding: 6 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${line.title}`} onPress={() => handleRemove(line.key)} hitSlop={8} style={{ padding: 6 }}>
                     <Ionicons name="trash-outline" size={20} color={theme.error} />
                   </Pressable>
                 </View>
@@ -107,6 +125,19 @@ export default function CartScreen() {
           </View>
         )}
       </ScrollView>
+      {undo ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Undo remove"
+          style={[s.undo, { bottom: insets.bottom + 88 }]}
+          onPress={() => {
+            restoreLine(undo);
+            setUndo(null);
+          }}
+        >
+          <Text style={s.undoText}>Removed {undo.title}. Undo</Text>
+        </Pressable>
+      ) : null}
     <InAppCheckout url={checkoutUrl} onClose={() => setCheckoutUrl(null)} onComplete={clear} />
     </View>
   );
@@ -116,6 +147,8 @@ function PressableQty({ label, onPress }: { label: string; onPress: () => void }
   const theme = useTheme();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label === '+' ? 'Increase quantity' : 'Decrease quantity'}
       onPress={onPress}
       hitSlop={6}
       style={({ pressed }) => ({
@@ -166,4 +199,15 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     subtotalLabel: { color: t.textMuted, fontSize: 15, fontWeight: '600' },
     subtotalValue: { color: t.text, fontSize: 26, fontWeight: '900' },
     shippingNote: { color: t.success, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, marginTop: 6 },
+    undo: {
+      position: 'absolute',
+      left: 20,
+      right: 20,
+      backgroundColor: t.surface,
+      borderColor: t.border,
+      borderWidth: 1,
+      borderRadius: t.cardRadius,
+      padding: 14,
+    },
+    undoText: { color: t.text, fontSize: 14, fontFamily: t.fontBodySemiBold },
   });
