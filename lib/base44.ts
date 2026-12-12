@@ -1,18 +1,12 @@
 /**
- * Base44 SDK client — production storefront integration for Only The Finest.
+ * Base44 SDK client for Only The Finest.
  *
- * Creates a single Base44 client pointing at the production app
- * (ID 69ddebfc0f7c323042ac3a0c). The client exposes:
- *   - client.functions.invoke(...)  → Shopify server functions
- *   - client.auth.*                 → customer accounts (email/password, OTP)
- *   - client.entities.*             → Base44 data models (orders, etc.)
- *
- * The Shopify Storefront API token is held server-side by Base44; the app
- * never sees or handles it.
+ * The client is created on first use from the resolved runtime config.
+ * A staging build with the placeholder app id does not construct a client.
  */
 
 import { createClient, type Base44Client } from '@base44/sdk';
-import { config } from './config';
+import { config, STAGING_APP_ID_PLACEHOLDER } from './config';
 
 function createBase44Client(): Base44Client {
   return createClient({
@@ -24,20 +18,22 @@ function createBase44Client(): Base44Client {
   });
 }
 
-let client: Base44Client = createBase44Client();
+let client: Base44Client | null = null;
 
-/** Current in-memory SDK client. Tokens are set only through authSession. */
 export function getBase44Client(): Base44Client {
+  if (!config.configured) {
+    throw new Error(
+      `Staging Base44 app id is not set. Replace ${STAGING_APP_ID_PLACEHOLDER} for this build.`,
+    );
+  }
+  if (!client) client = createBase44Client();
   return client;
 }
 
-/**
- * Recreate the SDK client after logout. The SDK has no documented in-memory
- * clear; replacing the instance guarantees no stale token remains available.
- */
-export function resetBase44Client(): Base44Client {
+/** Drop the in-memory client after logout so no token remains on the old instance. */
+export function resetBase44Client(): Base44Client | null {
+  client = null;
+  if (!config.configured) return null;
   client = createBase44Client();
   return client;
 }
-
-export const base44 = client;

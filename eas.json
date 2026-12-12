@@ -14,13 +14,16 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EAS_BUILD_PROFILE": "preview"
+        "EAS_BUILD_PROFILE": "preview",
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_STAGING_BASE44_APP_ID": "REPLACE_WITH_STAGING_BASE44_APP_ID"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EAS_BUILD_PROFILE": "production"
+        "EAS_BUILD_PROFILE": "production",
+        "EXPO_PUBLIC_APP_ENV": "production"
       }
     },
     "standalone": {
@@ -29,12 +32,19 @@
         "buildType": "apk"
       },
       "env": {
-        "EAS_BUILD_PROFILE": "standalone"
+        "EAS_BUILD_PROFILE": "standalone",
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_STAGING_BASE44_APP_ID": "REPLACE_WITH_STAGING_BASE44_APP_ID"
       }
     }
   },
   "submit": {
     "production": {
+      "android": {
+        "track": "internal"
+      }
+    },
+    "preview": {
       "android": {
         "track": "internal"
       }

@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
+import { config } from '../../lib/config';
 import { useCart } from '../../lib/cartContext';
 import { SectionHeader } from '../../components/SectionHeader';
 import { ProductCard } from '../../components/ProductCard';
@@ -84,7 +85,13 @@ export default function ShopScreen() {
         {/* Status row */}
         <View style={s.statusRow}>
           <View style={[s.statusDot, { backgroundColor: live ? theme.success : theme.textTertiary }]} />
-          <Text style={s.statusText}>{live ? 'Live inventory' : 'Sample catalog — not live inventory'}</Text>
+          <Text style={s.statusText}>
+            {!config.configured
+              ? 'Staging app id is not set'
+              : config.appEnv === 'staging'
+                ? (live ? 'Staging inventory' : 'Staging sample catalog')
+                : (live ? 'Live inventory' : 'Sample catalog — not live inventory')}
+          </Text>
           <Text style={s.statusCount}>· {filtered.length} items</Text>
         </View>
 
