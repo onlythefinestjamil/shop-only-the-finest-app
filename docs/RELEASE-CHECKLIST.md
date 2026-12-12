@@ -9,7 +9,7 @@ Docs only. Do not run a build, submit, or publish from this checklist until Jami
 - Confirm the staging catalog is not the production Shopify admin token. The app still calls Base44 `getShopifyProducts` and `createCheckout`.
 - Walk shop, product, cart, sign-in, and the membership screen. Membership products will be missing until the store ids exist. That empty state is expected.
 - Confirm Juke product links show “Not available here” and do not enter the cart.
-- Walk the flows in `docs/qa/sweep-2026-12-12.md` on a device, including VoiceOver or TalkBack and Reduce Motion.
+- Walk the flows in `docs/qa/sweep-2026-12-12.md` on a device, including VoiceOver or TalkBack and Reduce Motion. Confirm a zero-price line cannot check out, a second checkout tap does nothing, and `/auth` does not show the return link.
 
 ## Jamil's approvals
 

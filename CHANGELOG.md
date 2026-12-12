@@ -16,6 +16,9 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - Drop-alert permission stays behind the push flag. A token is not requested and is never sent to a server.
 - Order history is a Customer Account API scaffold with placeholder shop and client ids. It does not call the network. A payload is ignored until those ids are real and a customer token is present.
 - The checkout sheet is a screen-reader modal. The QA notes are in `docs/qa/sweep-2026-12-12.md`.
+- Checkout refuses a line with no sellable price, and a second tap does not start a second checkout. The free-shipping note uses muted text until the order qualifies.
+- A broken product URL no longer throws in the Juke filter. `/auth` has a return screen that does not show the callback. Membership purchase ignores a store product that is not one of the five ids.
+- Tab changes follow Reduce Motion. A product card is one screen-reader button.
 - Drop alerts, if the flag is later turned on, keep the Expo token in memory and do not post it. The `expo-notifications` plugin is registered. No APNs or FCM key is in the repo.
 - Unused catalog URL, unused type and spacing ramps, and unused glass and glow theme fields are gone. `expo-build-properties`, `react-native-svg`, and `react-native-worklets` stay because the scene plugin, icons, and Reanimated need them.
 - The store binary from `9beeef0` has no scene manifest. A new EAS build needs Jamil's approval on the Xcode 27 image. No build was started.
