@@ -2,7 +2,7 @@
 
 The security review of `39875e7` listed five highs: `decode-uri-component`, `engine.io-client`, `expo-router`, `query-string`, and `ws`.
 
-On the current branch, `engine.io-client` is pinned to 6.6.9 and `ws` 8.23.2 is what that client uses. `npm audit` no longer lists those two. `overrides` points `decode-uri-component` at `packages/decode-uri-component`, a CommonJS build of 0.5.1. The published 0.5.1 tarball is ESM-only, and `query-string` 7 calls `require()`, so the published tarball breaks routing. `postinstall` repairs npm's file-link, which otherwise points one directory too high. `query-string` and `expo-router` were high only because they depended on decoder `<=0.5.0`.
+On the current branch, `engine.io-client` is pinned to 6.6.9 and that client uses `ws` 8.23.2. Expo's nested `ws` is also pinned to 8.23.2, and the hoisted Metro / React Native copy is pinned to 7.5.15, so the Dec 9 highs (`GHSA-rx28-c24h-x234`, `GHSA-w7p6-25gg-jppr`) are covered even though `npm audit` has not listed them yet. `npm audit` no longer lists `engine.io-client` or `ws`. `overrides` points `decode-uri-component` at `packages/decode-uri-component`, a CommonJS build of 0.5.1. The published 0.5.1 tarball is ESM-only, and `query-string` 7 calls `require()`, so the published tarball breaks routing. `postinstall` repairs npm's file-link, which otherwise points one directory too high. `query-string` and `expo-router` were high only because they depended on decoder `<=0.5.0`.
 
 Do not apply `npm audit fix --force`. That installs `expo-router` 58 and suggests downgrading `expo` to 52.
 
