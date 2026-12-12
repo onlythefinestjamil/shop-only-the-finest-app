@@ -28,7 +28,7 @@ import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 import { copy } from '../../lib/copy';
 import { isJukeMerch } from '../../lib/jukeCatalog';
-import { safeRouteKey } from '../../lib/safeUrl';
+import { safeRouteKey, safeStoreUrl } from '../../lib/safeUrl';
 
 export default function ProductDetailScreen() {
   const theme = useTheme();
@@ -350,10 +350,12 @@ export default function ProductDetailScreen() {
             />
           </View>
 
-          <Pressable style={s.viewOnSite} onPress={() => Linking.openURL(product.url).catch(() => {})}>
-            <Ionicons name="open-outline" size={14} color={theme.secondary} />
-            <Text style={s.viewOnSiteText}>View on shoponlythefinest.com</Text>
-          </Pressable>
+          {safeStoreUrl(product.url) ? (
+            <Pressable accessibilityRole="link" accessibilityLabel="View on shoponlythefinest.com" style={s.viewOnSite} onPress={() => Linking.openURL(safeStoreUrl(product.url)!).catch(() => {})}>
+              <Ionicons name="open-outline" size={14} color={theme.secondary} />
+              <Text style={s.viewOnSiteText}>View on shoponlythefinest.com</Text>
+            </Pressable>
+          ) : null}
         </View>
       </ScrollView>
       <InAppCheckout url={checkoutUrl} onClose={() => setCheckoutUrl(null)} onComplete={() => {}} />

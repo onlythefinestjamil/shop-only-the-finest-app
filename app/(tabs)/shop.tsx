@@ -188,6 +188,8 @@ export default function ShopScreen() {
           ].map((item) => (
             <Pressable
               key={item.label}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
               style={s.discoverCard}
               onPress={() => ('route' in item && item.route ? router.push(item.route as never) : Linking.openURL(item.url!))}
             >

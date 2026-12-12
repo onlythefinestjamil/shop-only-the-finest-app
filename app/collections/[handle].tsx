@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SHOP_COLLECTIONS } from '../../lib/config';
+import { safeRouteKey } from '../../lib/safeUrl';
 import { filterByCollection } from '../../lib/catalogBrowse';
 import { useCatalog } from '../../lib/catalogContext';
 import { useTheme } from '../../lib/theme';
@@ -12,10 +13,11 @@ export default function CollectionScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { handle } = useLocalSearchParams<{ handle: string }>();
+  const routeKey = safeRouteKey(handle);
   const { products } = useCatalog();
   const s = styles(theme);
-  const collection = SHOP_COLLECTIONS.find((item) => item.handle === handle);
-  const list = filterByCollection(products, handle ?? null);
+  const collection = SHOP_COLLECTIONS.find((item) => item.handle === routeKey);
+  const list = collection ? filterByCollection(products, collection.handle) : [];
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>

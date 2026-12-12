@@ -20,6 +20,22 @@ export function safeImageUrl(raw: string | undefined): string | null {
   return url.toString();
 }
 
+const STORE_HOSTS = new Set(['shoponlythefinest.com', 'www.shoponlythefinest.com']);
+
+/** Product pages on the storefront only. Other hosts stay closed. */
+export function safeStoreUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) return null;
+  if (!STORE_HOSTS.has(url.hostname.toLowerCase())) return null;
+  return url.toString();
+}
+
 /** Product and collection route keys are handles or numeric Shopify ids. */
 export function safeRouteKey(raw: string | string[] | undefined): string | null {
   const value = Array.isArray(raw) ? raw[0] : raw;

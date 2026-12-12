@@ -297,13 +297,13 @@ export default function ProfileScreen() {
 
           {(mode === 'login' || mode === 'register') && (
             <View style={s.socialRow}>
-              <Pressable style={s.socialBtn} accessibilityLabel="Sign in with Google" onPress={() => handleSocial('google')} disabled={busy}>
+              <Pressable accessibilityRole="button" style={s.socialBtn} accessibilityLabel="Sign in with Google" onPress={() => handleSocial('google')} disabled={busy}>
                 <Ionicons name="logo-google" size={19} color={theme.text} />
               </Pressable>
-              <Pressable style={s.socialBtn} accessibilityLabel="Sign in with Apple" onPress={() => handleSocial('apple')} disabled={busy}>
+              <Pressable accessibilityRole="button" style={s.socialBtn} accessibilityLabel="Sign in with Apple" onPress={() => handleSocial('apple')} disabled={busy}>
                 <Ionicons name="logo-apple" size={20} color={theme.text} />
               </Pressable>
-              <Pressable style={s.socialBtn} accessibilityLabel="Sign in with Facebook" onPress={() => handleSocial('facebook')} disabled={busy}>
+              <Pressable accessibilityRole="button" style={s.socialBtn} accessibilityLabel="Sign in with Facebook" onPress={() => handleSocial('facebook')} disabled={busy}>
                 <Ionicons name="logo-facebook" size={19} color={theme.text} />
               </Pressable>
             </View>

@@ -20,7 +20,7 @@ Only The Finest is the shop for the brand's premium streetwear. Browse the catal
 
 Sign in to see orders. Privacy Policy and Terms are linked in the app, including before you create an account. You can delete an account you created here from Profile, then Privacy and terms.
 
-Paid memberships are not sold in this version.
+Inner Circle is an in-app subscription. The store products are placeholders until they exist in App Store Connect, so the purchase button stays disabled and nothing is charged. Juke The Movement merch is not in this app.
 
 ## Keywords
 
@@ -45,10 +45,10 @@ https://www.shoponlythefinest.com/privacy-policy
 3. Cart with a line item and subtotal.
 4. Lookbook.
 5. Profile signed out, with Privacy and terms visible.
-6. Membership tiers with no purchase button.
+6. Membership tiers. Subscribe stays disabled until the store products exist.
 
 Capture on a 6.7-inch iPhone and a 12.9-inch iPad. Dark background, no Dev Launcher chrome.
 
 ## Review notes
 
-Physical goods check out through Shopify. Digital memberships are not sold in the app. Account deletion is under Profile → Privacy and terms. The app does not request camera, location, photo, microphone, or tracking permission. The privacy manifest is generated from `app.json` `ios.privacyManifests` at prebuild.
+Physical goods check out through Shopify. Inner Circle is an in-app subscription and stays locked until the account service confirms the receipt. Juke The Movement products are not sold here. Account deletion is under Profile, then Privacy and terms. The app does not request camera, location, photo, microphone, or tracking permission. The privacy manifest is generated from `app.json` `ios.privacyManifests` at prebuild.
