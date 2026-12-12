@@ -9,14 +9,17 @@ test('catalog parser keeps product objects and rejects a bad envelope', () => {
   assert.throws(() => parseCatalogProducts({ items: [] }), ExternalResponseError);
 });
 
-test('checkout parser accepts only http urls', () => {
-  assert.equal(parseCheckoutUrl({ checkoutUrl: 'https://shop.example/checkouts/1' }), 'https://shop.example/checkouts/1');
+test('checkout parser accepts only https store and shopify urls', () => {
+  assert.equal(parseCheckoutUrl({ checkoutUrl: 'https://checkout.shopify.com/checkouts/1' }), 'https://checkout.shopify.com/checkouts/1');
+  assert.equal(parseCheckoutUrl({ url: 'https://shop.example/checkouts/1' }), null);
   assert.equal(parseCheckoutUrl({ url: 'javascript:alert(1)' }), null);
   assert.throws(() => parseCheckoutUrl(['nope']), ExternalResponseError);
 });
 
-test('auth callback parser requires a token', () => {
-  assert.equal(parseAuthCallback('https://shop.example/auth#access_token=abc'), 'abc');
+test('auth callback parser requires a storefront token', () => {
+  const token = 'abcdefghijklmnopqrstuvwxyz';
+  assert.equal(parseAuthCallback(`https://www.shoponlythefinest.com/auth#access_token=${token}`), token);
+  assert.throws(() => parseAuthCallback('https://shop.example/auth#access_token=abcdefghijklmnopqrstuvwxyz'), ExternalResponseError);
   assert.throws(() => parseAuthCallback('https://shop.example/auth'), (error: unknown) => {
     assert.ok(error instanceof ExternalResponseError);
     assert.equal(error.source, 'auth');

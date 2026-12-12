@@ -3,7 +3,7 @@
  * price, description, add-to-cart, and buy-now (opens storefront product page).
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { CachedImage } from '../../components/CachedImage';
@@ -24,18 +24,20 @@ import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 import { copy } from '../../lib/copy';
 import { isJukeMerch } from '../../lib/jukeCatalog';
+import { safeRouteKey } from '../../lib/safeUrl';
 
 export default function ProductDetailScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const routeKey = safeRouteKey(id) ?? '';
   const { getById, getByHandle, live, refresh, loading } = useCatalog();
   const favorites = useFavorites();
   const { addItem } = useCart();
   const s = styles(theme);
 
-  const product = (id ? getById(id) ?? getByHandle(id) : undefined);
+  const product = routeKey ? getById(routeKey) ?? getByHandle(routeKey) : undefined;
 
   const [picked, setPicked] = useState<{ productId: string; options: Record<string, string> } | null>(null);
 
@@ -46,7 +48,7 @@ export default function ProductDetailScreen() {
   const [busy, setBusy] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
 
-  const defaultSelection = useMemo(() => {
+  const defaultSelection = (() => {
     if (!product) return {};
     const withOptions = product.variants.find((variant) => variant.selectedOptions.length > 0);
     const init: Record<string, string> = {};
@@ -60,20 +62,18 @@ export default function ProductDetailScreen() {
       if (option.values[0]) init[option.name] = option.values[0];
     });
     return init;
-  }, [product]);
+  })();
 
   const selectedOptions = picked && product && picked.productId === product.id ? picked.options : defaultSelection;
 
-  const selectedVariant = useMemo(() => {
-    if (!product) return null;
-    return findVariantForSelection(
+  const selectedVariant = product
+    ? findVariantForSelection(
       product.variants,
       product.options.map((option) => option.name),
       selectedOptions,
-    );
-  }, [product, selectedOptions]);
+    )
+    : null;
 
-  const routeKey = typeof id === 'string' ? id : '';
   if (isJukeMerch({ id: routeKey, handle: routeKey, title: routeKey }) || (product && isJukeMerch(product))) {
     return (
       <View style={s.notFound}>

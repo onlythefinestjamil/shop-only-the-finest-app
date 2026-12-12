@@ -15,6 +15,7 @@ import type { User } from '@base44/sdk';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import { buildSocialLoginUrl, socialSessionFailureMessage } from './authToken';
+import { redactSensitive } from './redact';
 import { parseAuthCallback } from './externalParse';
 import { getBase44Client, resetBase44Client } from './base44';
 import { config } from './config';
@@ -128,7 +129,7 @@ export function isUnauthorizedError(error: unknown): boolean {
 }
 
 export function authErrorMessage(error: unknown): string {
-  return errorMessage(error, 'Authentication failed. Check your details and try again.');
+  return redactSensitive(errorMessage(error, 'Authentication failed. Check your details and try again.'));
 }
 
 /**

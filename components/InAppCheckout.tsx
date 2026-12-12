@@ -6,8 +6,8 @@
 
 import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeWebView } from './SafeWebView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isCheckoutComplete } from '../lib/checkoutComplete';
 import { palette } from '../lib/designTokens';
@@ -30,8 +30,8 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
 
   if (!url) return null;
 
-  const handleNav = (target: { url: string }): boolean => {
-    if (!isCheckoutComplete(target.url || '')) return true;
+  const allowCheckoutNav = (target: string): boolean => {
+    if (!isCheckoutComplete(target || '')) return true;
     if (!completedRef.current) {
       completedRef.current = true;
       onComplete();
@@ -49,11 +49,10 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
         <Text style={[styles.title, { color: palette.white }]}>Secure Checkout</Text>
         <View style={{ width: 22 }} />
       </View>
-      <WebView
-        source={{ uri: url }}
-        onShouldStartLoadWithRequest={handleNav}
-        javaScriptEnabled
-        domStorageEnabled
+      <SafeWebView
+        uri={url}
+        surface="checkout"
+        onAllowed={allowCheckoutNav}
         startInLoadingState
         renderLoading={() => (
           <View style={[styles.loading, { backgroundColor: theme.abyss }]}>

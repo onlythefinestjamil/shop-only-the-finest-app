@@ -111,6 +111,12 @@ Matched titles:
 23. Juke Graffiti Men's Swim Trunk
 24. Graffiti Black Jogger Shorts
 
+## Security
+
+- Checkout and Design Studio WebViews load only https allowlisted hosts. A top-frame navigation to any other site opens in the system browser. `javascript:` URLs, credentialed URLs, and URLs that carry `access_token` are blocked. No script is injected. `sharedCookiesEnabled` is off, so checkout cookies stay inside the WebView.
+- The access token is only in SecureStore (`otf.base44.access_token`). Cart, favorites, theme, welcome, and recently viewed stay in AsyncStorage because they are not credentials. Auth callbacks must be https on `shoponlythefinest.com` or `www`, path `/auth`, with a token of 20–4096 URL-safe characters. Checkout URLs must pass the same host allowlist. Crash and auth error text redact `access_token` and `Bearer` values. The lookbook viewer only loads https Shopify or store images. Product route keys are handles or numeric ids.
+- Signing out does not put the Base44 token into the checkout WebView. The sheet stays up so a payment in progress is not dropped.
+
 ## Decisions pending Jamil
 
 Flags live in `lib/launchFlags.ts`.
@@ -139,6 +145,7 @@ Flags live in `lib/launchFlags.ts`.
 - Security review of `39875e7`: `engine.io-client` 6.6.9 and `ws` 8.23.2 were already patched. `overrides` pins a CommonJS build of `decode-uri-component` 0.5.1 so the `query-string` / `expo-router` highs clear without leaving SDK 57. `npm audit` is 8 moderate and 0 high. `docs/site-files/auth.html` is the script-light `/auth` page Jamil hosts so the storefront bundle does not read the token. Share text includes the product link. The hero carousel shows the product photo. Line totals use cent math.
 - Catalog, checkout, and auth callbacks are parsed with zod. A bad payload throws `ExternalResponseError` and the UI keeps the saved catalog or the cart permalink. CI prints a coverage report with no minimum. `expo-doctor` is 21/21. Unused `expo-blur` is removed.
 - First launch shows a welcome screen. Drop alerts stay behind the push flag. Empty search points at the Hero collection. Light and dark themes share `lib/designTokens.ts`. Offline checkout and sign-in are not queued. App Review notes are in `store/APP-REVIEW-NOTES.md`. The Orders schema and `getOrderTracking` spec are in `docs/backend/orders.md`. English copy lives in `lib/copy.ts`.
+- Checkout and Design Studio use an origin allowlist. Auth callbacks must come from the storefront `/auth` path. Crash reports and auth errors redact tokens. Lookbook zoom only loads Shopify or store https images.
 - The Admin catalog proxy flag is `leave-as-is`. The app still does not call `https://otf-shopify-assistant.onrender.com`. The public Admin data on that service stays a risk until it is locked or removed.
 - Inner Circle is in-app purchase only. `expo-iap` loads the placeholder subscription ids, starts a purchase, restores store purchases, and still keeps the tier locked until `confirmMembershipReceipt` exists. No store secret is in the repo.
 - Juke The Movement merch is out of this app. The 24 titles are listed under Juke merch. The offline seed is 92 products. Live catalog rows that match the same rule are dropped before search, collections, the hero carousel, and favorites. A Juke link explains that the piece is not sold here, and a saved Juke cart line is removed with a notice.

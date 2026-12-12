@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeWebView } from '../components/SafeWebView';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../lib/theme';
@@ -21,7 +21,7 @@ export default function DesignStudioScreen() {
         <Text style={[styles.title, { color: theme.text }]}>Design Studio</Text>
         <View style={{ width: 24 }} />
       </View>
-      <WebView source={{ uri: STUDIO_URL }} startInLoadingState style={{ flex: 1, backgroundColor: theme.abyss }} />
+      <SafeWebView uri={STUDIO_URL} surface="studio" startInLoadingState style={{ flex: 1, backgroundColor: theme.abyss }} />
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { readAccessToken } from './authToken';
+import { decideNavigation } from './webViewPolicy';
 
 /** A remote payload did not match the shape the app can use. */
 export class ExternalResponseError extends Error {
@@ -44,15 +45,27 @@ export function parseCheckoutUrl(payload: unknown): string | null {
     throw new ExternalResponseError('checkout', 'Checkout response was not usable.');
   }
   const url = envelope.data.checkoutUrl ?? envelope.data.url;
-  if (!url || !url.startsWith('http')) return null;
+  if (!url || decideNavigation(url, { surface: 'checkout', isTopFrame: true }) !== 'allow') return null;
   return url;
 }
 
+const AUTH_HOSTS = new Set(['shoponlythefinest.com', 'www.shoponlythefinest.com']);
+const TOKEN_PATTERN = /^[A-Za-z0-9\-._~+/]+=*$/;
+
 export function parseAuthCallback(callbackUrl: string): string {
-  const token = readAccessToken(callbackUrl);
-  const parsed = z.string().min(1).safeParse(token);
-  if (!parsed.success) {
+  let url: URL;
+  try {
+    url = new URL(callbackUrl);
+  } catch {
     throw new ExternalResponseError('auth', 'Sign-in did not return a session.');
   }
-  return parsed.data;
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  if (url.protocol !== 'https:' || url.username || url.password || !AUTH_HOSTS.has(url.hostname) || path !== '/auth') {
+    throw new ExternalResponseError('auth', 'Sign-in did not return a session.');
+  }
+  const token = readAccessToken(callbackUrl);
+  if (!token || token.length < 20 || token.length > 4096 || !TOKEN_PATTERN.test(token)) {
+    throw new ExternalResponseError('auth', 'Sign-in did not return a session.');
+  }
+  return token;
 }
