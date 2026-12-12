@@ -6,7 +6,9 @@
  * No glassmorphism, no glow, no holographic effects.
  */
 
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { palette, radii as tokenRadii, spacing as tokenSpacing, typeScale } from './designTokens';
 import { CormorantGaramond_300Light, CormorantGaramond_500Medium } from '@expo-google-fonts/cormorant-garamond';
 import {
   SpaceGrotesk_400Regular,
@@ -65,7 +67,7 @@ export interface ThemeTokens {
   fontBodyBold: string;
 }
 
-export const theme: ThemeTokens = {
+const darkTheme: ThemeTokens = {
   void: '#000000',
   abyss: '#0a0a0a',
   surface: '#141414',
@@ -84,8 +86,8 @@ export const theme: ThemeTokens = {
   textGlow: '#f5f5f5',
   primary: '#ffffff',
   primaryMuted: '#333333',
-  secondary: '#F3D068',
-  accent: '#F3D068',
+  secondary: palette.gold,
+  accent: palette.gold,
   success: '#4ade80',
   warning: '#fbbf24',
   error: '#ef4444',
@@ -118,30 +120,68 @@ export const appFonts = {
 // Typography
 // ---------------------------------------------------------------------------
 
-export const type: Record<string, object> = {
-  display: { fontSize: 56, fontWeight: '800' as const, letterSpacing: -2 },
-  title: { fontSize: 30, fontWeight: '800' as const, letterSpacing: -0.5 },
-  section: { fontSize: 22, fontWeight: '800' as const, letterSpacing: -0.3 },
-  body: { fontSize: 15, fontWeight: '500' as const, lineHeight: 22 },
-  caption: { fontSize: 12, fontWeight: '600' as const, lineHeight: 18 },
-  label: { fontSize: 10, fontWeight: '800' as const, letterSpacing: 1.6 },
-  eyebrow: { fontSize: 10, fontWeight: '800' as const, letterSpacing: 2.5 },
+export const type = typeScale;
+export const spacing = tokenSpacing;
+export const radii = tokenRadii;
+
+const lightTheme: ThemeTokens = {
+  ...darkTheme,
+  void: '#ffffff',
+  abyss: palette.paper,
+  surface: '#ffffff',
+  surfaceRaised: '#fffdf8',
+  surfaceMuted: '#efeae2',
+  surfaceAccent: '#efeae2',
+  border: '#e4ddd2',
+  borderSubtle: '#efeae2',
+  text: palette.ink,
+  textMuted: palette.mutedOnLight,
+  textSecondary: '#3a342c',
+  textTertiary: '#6b645b',
+  primary: palette.ink,
+  primaryMuted: '#d9d3c8',
+  secondary: palette.goldInk,
+  accent: palette.goldInk,
 };
 
-export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, display: 48, hero: 64 } as const;
-export const radii = { sm: 8, md: 10, lg: 12, xl: 16 } as const;
+export type ThemeMode = 'dark' | 'light';
+export type AppTheme = ThemeTokens & {
+  mode: ThemeMode;
+  setMode: (mode: ThemeMode) => void;
+};
 
-// ---------------------------------------------------------------------------
-// Context (always dark premium)
-// ---------------------------------------------------------------------------
+const ThemeContext = createContext<AppTheme>({
+  ...darkTheme,
+  mode: 'dark',
+  setMode: () => {},
+});
 
-const ThemeContext = createContext<ThemeTokens>(theme);
+const THEME_KEY = '@otf/theme';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const value = useMemo(() => theme, []);
+  const [mode, setModeState] = useState<ThemeMode>('dark');
+
+  useEffect(() => {
+    AsyncStorage.getItem(THEME_KEY)
+      .then((value) => {
+        if (value === 'light' || value === 'dark') setModeState(value);
+      })
+      .catch(() => {});
+  }, []);
+
+  const setMode = useCallback((next: ThemeMode) => {
+    setModeState(next);
+    AsyncStorage.setItem(THEME_KEY, next).catch(() => {});
+  }, []);
+
+  const value = useMemo<AppTheme>(
+    () => ({ ...(mode === 'light' ? lightTheme : darkTheme), mode, setMode }),
+    [mode, setMode],
+  );
+
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme(): ThemeTokens {
+export function useTheme(): AppTheme {
   return useContext(ThemeContext);
 }

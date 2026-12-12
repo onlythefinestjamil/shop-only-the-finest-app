@@ -12,3 +12,5 @@ maestro test .maestro/
 The app id in the flows is `com.onlythefinest.shop`. A standalone build uses `com.onlythefinest.shop.standalone`; change `appId` in the yaml if you are on that profile.
 
 Sign-in and delete-account flows stop at the signed-out screen. A signed-in delete needs a test account Jamil creates. Do not put passwords in the yaml.
+
+`.maestro/screenshots.yaml` captures shop, product, cart, lookbook, and profile. It expects the first-launch welcome button. Reset the app or clear `@otf/welcome-seen` before running it. Do not add this flow to GitHub Actions.

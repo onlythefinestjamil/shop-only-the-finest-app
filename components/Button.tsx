@@ -72,9 +72,9 @@ const styles = (t: ReturnType<typeof useTheme>, variant: ButtonVariant) => {
   const isSecondary = variant === 'secondary';
   const isGhost = variant === 'ghost';
 
-  const bgColor = isPrimary ? '#ffffff' : isDanger ? t.error : 'transparent';
-  const textColor = isPrimary ? '#000000' : isDanger ? '#ffffff' : isSecondary ? '#ffffff' : t.textMuted;
-  const borderColor = isSecondary ? '#ffffff' : isGhost ? t.border : 'transparent';
+  const bgColor = isPrimary ? t.primary : isDanger ? t.error : 'transparent';
+  const textColor = isPrimary ? (t.mode === 'dark' ? t.abyss : t.void) : isDanger ? '#ffffff' : t.text;
+  const borderColor = isSecondary ? t.text : isGhost ? t.border : 'transparent';
 
   return StyleSheet.create({
     base: {

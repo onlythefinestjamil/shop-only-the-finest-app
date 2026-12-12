@@ -220,6 +220,12 @@ export default function ProfileScreen() {
                 <Text style={s.errorText}>{shownError}</Text>
               </View>
             ) : null}
+            <Button
+              label={theme.mode === 'dark' ? 'Use light theme' : 'Use dark theme'}
+              icon="contrast"
+              variant="secondary"
+              onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
+            />
             <Button label="Sign Out" icon="log-out-outline" variant="ghost" onPress={handleLogout} />
             <Button label="Delete Account" icon="trash-outline" variant="ghost" onPress={handleDeleteAccount} loading={busy} />
           </View>

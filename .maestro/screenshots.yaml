@@ -1,0 +1,19 @@
+appId: com.onlythefinest.shop
+---
+# Capture on a booted simulator. Not run in CI.
+# iPhone 6.7-inch: 1290x2796. iPad 13-inch: 2064x2752.
+# maestro test .maestro/screenshots.yaml
+- launchApp
+- tapOn: "Enter the shop"
+- takeScreenshot: shop
+- tapOn:
+    text: "Featured.*"
+    index: 0
+- takeScreenshot: product
+- tapOn: "Add to Cart"
+- tapOn: "Open cart"
+- takeScreenshot: cart
+- tapOn: "Lookbook"
+- takeScreenshot: lookbook
+- tapOn: "Profile"
+- takeScreenshot: profile

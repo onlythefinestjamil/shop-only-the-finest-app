@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
 import { config, SHOP_COLLECTIONS } from '../../lib/config';
+import { copy } from '../../lib/copy';
 import { filterByCollection, heroProducts, sortProducts, type SortKey } from '../../lib/catalogBrowse';
 import { useCart } from '../../lib/cartContext';
 import { SectionHeader } from '../../components/SectionHeader';
@@ -58,9 +59,9 @@ export default function ShopScreen() {
         <View style={s.searchWrap}>
           <Ionicons name="search" size={18} color={theme.textMuted} style={s.searchIcon} />
           <TextInput
-            accessibilityLabel="Search products"
+            accessibilityLabel={copy.shop.searchLabel}
             style={s.searchInput}
-            placeholder="Search the finest…"
+            placeholder={copy.shop.search}
             placeholderTextColor={theme.textMuted}
             value={query}
             onChangeText={setQuery}
@@ -160,8 +161,11 @@ export default function ShopScreen() {
           ) : (
             <View style={s.emptyWrap}>
               <Ionicons name="search-outline" size={48} color={theme.textMuted} />
-              <Text style={s.emptyText}>No products found</Text>
-              <Text style={s.emptySub}>Try a different search or collection.</Text>
+              <Text style={s.emptyText}>{copy.shop.emptyTitle}</Text>
+              <Text style={s.emptySub}>{copy.shop.emptyBody}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={copy.shop.seeHero} onPress={() => setActiveCollection('hero')}>
+                <Text style={s.heroKicker}>{copy.shop.seeHero}</Text>
+              </Pressable>
             </View>
           )
         }

@@ -15,6 +15,7 @@ import { createCheckoutUrl, formatPrice } from '../../lib/shopify';
 import { lineTotal, unavailableLineKeys } from '../../lib/cartMath';
 import { useCatalog } from '../../lib/catalogContext';
 import { track } from '../../lib/analytics';
+import { copy } from '../../lib/copy';
 import type { CartLine } from '../../lib/cartContext';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
@@ -37,9 +38,13 @@ export default function CartScreen() {
 
   const handleCheckout = async () => {
     if (lines.length === 0) return;
+    if (!live) {
+      Alert.alert('Offline', copy.cart.offline);
+      return;
+    }
     const blocked = unavailableLineKeys(lines, products, live);
     if (blocked.length > 0) {
-      Alert.alert('Stock check', 'An item in your cart is unavailable. Remove it before checkout.');
+      Alert.alert('Stock check', copy.cart.stock);
       return;
     }
     track('begin_checkout', { value: subtotal, items: count });

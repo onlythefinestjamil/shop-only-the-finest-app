@@ -10,7 +10,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
-import { ThemeProvider, appFonts } from '../lib/theme';
+import { ThemeProvider, appFonts, useTheme } from '../lib/theme';
 import { AuthProvider } from '../lib/authContext';
 import { CartProvider } from '../lib/cartContext';
 import { CatalogProvider } from '../lib/catalogContext';
@@ -19,6 +19,11 @@ import { startupElapsedMs } from '../lib/startup';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => { /* already hidden — fine */ });
+
+function ThemedStatusBar() {
+  const theme = useTheme();
+  return <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />;
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(appFonts);
@@ -41,7 +46,7 @@ export default function RootLayout() {
         <CartProvider>
           <CatalogProvider>
           <FavoritesProvider>
-            <StatusBar style="light" />
+            <ThemedStatusBar />
             <Stack
               screenOptions={{
                 headerShown: false,

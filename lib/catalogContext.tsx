@@ -5,6 +5,7 @@
  */
 
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from 'react';
+import { copy } from './copy';
 import { fetchProducts, SEED_PRODUCTS, type ShopifyProduct } from './shopify';
 
 interface CatalogContextValue {
@@ -36,7 +37,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     } else {
       setProducts(SEED_PRODUCTS);
       setLive(false);
-      setError('Live catalog is unavailable. Showing the saved catalog.');
+      setError(copy.shop.offline);
     }
     setLoading(false);
   }, []);
