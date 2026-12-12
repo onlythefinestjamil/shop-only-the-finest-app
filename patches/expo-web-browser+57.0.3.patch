@@ -1,0 +1,29 @@
+diff --git a/node_modules/expo-web-browser/ios/WebAuthSession.swift b/node_modules/expo-web-browser/ios/WebAuthSession.swift
+index a3dac88..ce9fa2c 100644
+--- a/node_modules/expo-web-browser/ios/WebAuthSession.swift
++++ b/node_modules/expo-web-browser/ios/WebAuthSession.swift
+@@ -6,7 +6,9 @@ import AuthenticationServices
+ private class PresentationContextProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
+   func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+     #if os(iOS)
+-    return UIApplication.shared.keyWindow ?? ASPresentationAnchor()
++    // UIApplication.keyWindow is nil once the app uses the UIScene lifecycle
++    // required by the iOS 27 SDK. SceneGeometry reads the foreground scene.
++    return SceneGeometry.keyWindow() ?? ASPresentationAnchor()
+     #else
+     return NSApp.mainWindow ?? ASPresentationAnchor()
+     #endif
+diff --git a/node_modules/expo-web-browser/ios/WebBrowserSession.swift b/node_modules/expo-web-browser/ios/WebBrowserSession.swift
+index d3d2981..a4104c2 100644
+--- a/node_modules/expo-web-browser/ios/WebBrowserSession.swift
++++ b/node_modules/expo-web-browser/ios/WebBrowserSession.swift
+@@ -30,7 +30,8 @@ internal class WebBrowserSession: NSObject, SFSafariViewControllerDelegate, UIAd
+   }
+ 
+   func open() {
+-    var currentViewController = UIApplication.shared.keyWindow?.rootViewController
++    // keyWindow is nil under UIScene (iOS 27). Present from the foreground scene.
++    var currentViewController = SceneGeometry.keyWindow()?.rootViewController
+     while currentViewController?.presentedViewController != nil {
+       currentViewController = currentViewController?.presentedViewController
+     }

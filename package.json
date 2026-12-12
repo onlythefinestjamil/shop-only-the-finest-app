@@ -14,7 +14,7 @@
     "test:coverage": "node --import tsx --test --experimental-test-coverage --test-reporter=spec tests/*.test.ts",
     "doctor": "npx expo-doctor",
     "eas-build-pre-install": "node scripts/configure-dev-client.js",
-    "postinstall": "node scripts/link-decode-uri.js"
+    "postinstall": "patch-package && node scripts/link-decode-uri.js"
   },
   "expo": {
     "autolinking": {
@@ -86,6 +86,7 @@
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~57.0.2",
+    "patch-package": "^8.0.1",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }
