@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addCartLine, cartCount, cartSubtotal, removeCartLine, setCartQuantity, variantCartKey } from '../lib/cartMath';
+import { addCartLine, cartCount, cartSubtotal, lineTotal, removeCartLine, setCartQuantity, variantCartKey } from '../lib/cartMath';
 
 const line = (key: string, price: number, quantity: number) => ({ key, price, quantity });
 
@@ -22,6 +22,7 @@ test('adding the same key increases quantity and a new key appends', () => {
 });
 
 test('subtotal is summed in cents', () => {
+  assert.equal(lineTotal(19.99, 2), 39.98);
   assert.equal(cartSubtotal([line('a', 19.99, 2), line('b', 0.1, 3)]), 40.28);
 });
 

@@ -45,8 +45,13 @@ export function cartCount(lines: { quantity: number }[]): number {
   return lines.reduce((sum, line) => sum + line.quantity, 0);
 }
 
+/** One line in dollars, summed in cents. */
+export function lineTotal(price: number, quantity: number): number {
+  return (Math.round(price * 100) * quantity) / 100;
+}
+
 /** Subtotal in dollars, summed in cents so 19.99 × 2 stays 39.98. */
 export function cartSubtotal(lines: { price: number; quantity: number }[]): number {
-  const cents = lines.reduce((sum, line) => sum + Math.round(line.price * 100) * line.quantity, 0);
+  const cents = lines.reduce((sum, line) => sum + Math.round(lineTotal(line.price, line.quantity) * 100), 0);
   return cents / 100;
 }

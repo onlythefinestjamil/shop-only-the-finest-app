@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Return to Only The Finest</title>
+</head>
+<body>
+  <p>Returning to the Only The Finest app. If it did not open, sign in with email and password inside the app.</p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get('access_token');
+      var hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      if (token && !hash.get('access_token')) hash.set('access_token', token);
+      var nextHash = hash.toString();
+      window.history.replaceState(null, '', window.location.pathname + (nextHash ? '#' + nextHash : ''));
+    })();
+  </script>
+</body>
+</html>

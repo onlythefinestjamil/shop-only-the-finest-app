@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCart } from '../../lib/cartContext';
 import { createCheckoutUrl, formatPrice } from '../../lib/shopify';
-import { unavailableLineKeys } from '../../lib/cartMath';
+import { lineTotal, unavailableLineKeys } from '../../lib/cartMath';
 import { useCatalog } from '../../lib/catalogContext';
 import { track } from '../../lib/analytics';
 import type { CartLine } from '../../lib/cartContext';
@@ -96,7 +96,7 @@ export default function CartScreen() {
                       </View>
                     ))}
                   </View>
-                  <Text style={s.linePrice}>{formatPrice(line.price * line.quantity)}</Text>
+                  <Text style={s.linePrice}>{formatPrice(lineTotal(line.price, line.quantity))}</Text>
                 </View>
                 <View style={s.lineControls}>
                   <View style={s.qtyRow}>

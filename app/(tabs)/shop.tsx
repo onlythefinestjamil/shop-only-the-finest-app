@@ -16,6 +16,7 @@ import { filterByCollection, heroProducts, sortProducts, type SortKey } from '..
 import { useCart } from '../../lib/cartContext';
 import { SectionHeader } from '../../components/SectionHeader';
 import { ProductCard } from '../../components/ProductCard';
+import { CachedImage } from '../../components/CachedImage';
 
 export default function ShopScreen() {
   const theme = useTheme();
@@ -107,6 +108,7 @@ export default function ShopScreen() {
               style={s.heroCard}
               onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.handle } })}
             >
+              <CachedImage uri={product.image} width={480} style={s.heroImage} accessibilityLabel="" />
               <Text style={s.heroKicker}>{hero.fallback ? 'From the catalog' : 'Hero'}</Text>
               <Text style={s.heroTitle} numberOfLines={2}>{product.title}</Text>
             </Pressable>
@@ -241,9 +243,10 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     errorBanner: { color: t.warning, fontSize: 13, lineHeight: 18, paddingHorizontal: 20, marginBottom: 12, fontFamily: t.fontBody },
     gridCell: { flex: 1, paddingHorizontal: 6, paddingBottom: 12 },
     heroRow: { paddingHorizontal: 20, gap: 12 },
-    heroCard: { width: 240, backgroundColor: t.surface, borderColor: t.border, borderWidth: 1, borderRadius: t.cardRadius, padding: 16, minHeight: 120 },
-    heroKicker: { color: t.secondary, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', fontFamily: t.fontBodyBold, marginBottom: 8 },
-    heroTitle: { color: t.text, fontSize: 18, fontFamily: t.fontHeadingMedium },
+    heroCard: { width: 240, backgroundColor: t.surface, borderColor: t.border, borderWidth: 1, borderRadius: t.cardRadius, overflow: 'hidden', minHeight: 180 },
+    heroImage: { width: '100%', height: 120 },
+    heroKicker: { color: t.secondary, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', fontFamily: t.fontBodyBold, marginBottom: 8, paddingHorizontal: 14, paddingTop: 12 },
+    heroTitle: { color: t.text, fontSize: 18, fontFamily: t.fontHeadingMedium, paddingHorizontal: 14, paddingBottom: 14 },
     studioCard: {
       flexDirection: 'row', alignItems: 'center', gap: 12,
       marginHorizontal: 20, marginBottom: 16,

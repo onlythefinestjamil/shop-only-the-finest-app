@@ -1,6 +1,10 @@
 # SDK and audit upgrade plan
 
-`npm audit` is 11 after the non-breaking `ws` and `engine.io-client` bumps. Do not apply `npm audit fix --force` on `fix/launch-2027`. Each remaining fix is a major move.
+The security review of `39875e7` listed five highs: `decode-uri-component`, `engine.io-client`, `expo-router`, `query-string`, and `ws`.
+
+On the current branch, `engine.io-client` is pinned to 6.6.9 and `ws` 8.23.2 is what that client uses. `npm audit` no longer lists those two. `overrides` points `decode-uri-component` at `packages/decode-uri-component`, a CommonJS build of 0.5.1. The published 0.5.1 tarball is ESM-only, and `query-string` 7 calls `require()`, so the published tarball breaks routing. `postinstall` repairs npm's file-link, which otherwise points one directory too high. `query-string` and `expo-router` were high only because they depended on decoder `<=0.5.0`.
+
+Do not apply `npm audit fix --force`. That installs `expo-router` 58 and suggests downgrading `expo` to 52.
 
 ## Order
 
@@ -8,7 +12,7 @@
 
 2. **`react-native-svg` suggested downgrade to 10 (moderate, `css-what`).** Stay on 15.15.4, which SDK 57 expects. Risk of the suggested fix: SVG icons and the monogram break, and Expo Doctor will reject the version. Revisit only when SDK 58 names a patched svg 15.
 
-3. **`expo-router` 58.1.0 (high, `query-string` / `decode-uri-component`).** Do this only as part of an Expo SDK 58 upgrade, together with `expo`, `react-native`, and the rest of the SDK 57 package set. Risk of upgrading the router alone: peer dependency mismatches (`expo-constants` 58 vs 57) and broken typed routes. The issue is a denial-of-service in query parsing, not a store-data leak.
+3. **`expo-router` 58.** Stay on SDK 57. The decoder advisory is covered by the `decode-uri-component@0.5.1` override. Upgrading the router alone pulls `expo-constants` 58 and breaks this SDK set. Do that only inside a full SDK 58 upgrade.
 
 4. **`expo` suggested downgrade to 52.0.49 (moderate, `minimatch` via `@expo/fingerprint`).** Do not downgrade. The advisory is in the fingerprint tool used at build time. A downgrade leaves SDK 57. Wait for an Expo 57 or 58 patch that bumps `minimatch`.
 

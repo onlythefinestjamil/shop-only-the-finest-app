@@ -153,7 +153,10 @@ export default function ProductDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="Share product"
             style={s.backBtn}
-            onPress={() => Share.share({ message: product.title, url: `${config.appBaseUrl}/product/${product.handle}` }).catch(() => {})}
+            onPress={() => {
+              const link = `${config.appBaseUrl}/product/${product.handle}`;
+              Share.share({ message: `${product.title}\n${link}`, url: link }).catch(() => {});
+            }}
             hitSlop={10}
           >
             <Ionicons name="share-outline" size={22} color={theme.text} />

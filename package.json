@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "doctor": "npx expo-doctor",
-    "eas-build-pre-install": "node scripts/configure-dev-client.js"
+    "eas-build-pre-install": "node scripts/configure-dev-client.js",
+    "postinstall": "node scripts/link-decode-uri.js"
   },
   "expo": {
     "autolinking": {
@@ -55,6 +56,10 @@
     "react-native-web": "^0.21.2",
     "react-native-webview": "13.16.1",
     "react-native-worklets": "0.10.1"
+  },
+  "overrides": {
+    "decode-uri-component": "file:../../packages/decode-uri-component",
+    "engine.io-client": "6.6.9"
   },
   "devDependencies": {
     "@expo/ngrok": "^4.1.3",
