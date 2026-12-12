@@ -1,7 +1,5 @@
 /**
- * Ambassador tab — hub for the brand's community programs.
- * Ambassador and affiliate open the matching site pages.
- * Inner Circle and Membership stay on the in-app description until purchase is decided.
+ * Ambassador tab. Program details are native. The application form stays on the website.
  */
 
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -9,34 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useRouter } from 'expo-router';
-
-const APPLY_URL = 'https://www.shoponlythefinest.com/ambassador';
-const FAQ = [
-  { q: 'What does an ambassador do?', a: 'Wear the brand, share your link, and bring people to the shop. Commission is paid from the website program, not inside this app.' },
-  { q: 'Where do I apply?', a: 'The application form stays on the website because it needs the brand’s account service. This app does not collect that form.' },
-  { q: 'Is membership the same thing?', a: 'No. Inner Circle is an in-app subscription. Ambassador and affiliate sign-up stay on the website.' },
-];
-
-const SECTIONS = [
-  {
-    icon: 'diamond',
-    title: 'Inner Circle',
-    sub: 'The private community. Membership is an in-app subscription, not a website checkout.',
-    route: '/membership',
-  },
-  {
-    icon: 'card',
-    title: 'Membership',
-    sub: 'Open the tier list to subscribe or restore a purchase. The store products are not configured yet.',
-    route: '/membership',
-  },
-  {
-    icon: 'trending-up',
-    title: 'Affiliate Dashboard',
-    sub: 'Track your links, referrals, and payouts in real time.',
-    url: 'https://www.shoponlythefinest.com/affiliate-dashboard',
-  },
-];
+import { AMBASSADOR_APPLY_URL, AMBASSADOR_FAQ, AMBASSADOR_LINKS, AMBASSADOR_PERKS } from '../../lib/ambassadorContent';
 
 export default function AmbassadorScreen() {
   const theme = useTheme();
@@ -48,10 +19,12 @@ export default function AmbassadorScreen() {
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <Text style={s.headerTitle}>Ambassador</Text>
         <Text style={s.headerSub}>Represent the brand, share your link, and earn commission. The application form stays on the website.</Text>
+        {AMBASSADOR_PERKS.map((perk) => (
+          <Text key={perk} style={s.perk} accessibilityRole="text">{perk}</Text>
+        ))}
 
-        <Text style={s.headerSub}>Apply on the website. The form is not stored in the app.</Text>
-        {FAQ.map((item) => (
-          <View key={item.q} style={s.card}>
+        {AMBASSADOR_FAQ.map((item) => (
+          <View key={item.q} style={s.card} accessibilityRole="summary">
             <View style={{ flex: 1 }}>
               <Text style={s.cardTitle}>{item.q}</Text>
               <Text style={s.cardSub}>{item.a}</Text>
@@ -62,7 +35,7 @@ export default function AmbassadorScreen() {
           accessibilityRole="button"
           accessibilityLabel="Apply on the website"
           style={[s.card, s.cardFeatured]}
-          onPress={() => Linking.openURL(APPLY_URL).catch(() => {})}
+          onPress={() => Linking.openURL(AMBASSADOR_APPLY_URL).catch(() => {})}
         >
           <View style={[s.iconWrap, s.iconWrapFeatured]}>
             <Ionicons name="open-outline" size={22} color={theme.secondary} />
@@ -73,15 +46,15 @@ export default function AmbassadorScreen() {
           </View>
         </Pressable>
 
-        {SECTIONS.map((section) => (
+        {AMBASSADOR_LINKS.map((section) => (
           <Pressable
             key={section.title}
             accessibilityRole="button"
             accessibilityLabel={section.title}
             style={s.card}
             onPress={() => {
-              if (section.route) router.push(section.route as never);
-              else if (section.url) Linking.openURL(section.url).catch(() => {});
+              if ('route' in section) router.push(section.route as never);
+              else Linking.openURL(section.url).catch(() => {});
             }}
           >
             <View style={s.iconWrap}>
@@ -112,7 +85,8 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginHorizontal: 20,
       marginBottom: 4,
     },
-    headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 24 },
+    headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 12 },
+    perk: { color: t.text, fontSize: 15, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 6 },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
