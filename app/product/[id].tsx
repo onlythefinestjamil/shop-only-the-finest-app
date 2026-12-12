@@ -111,7 +111,7 @@ export default function ProductDetailScreen() {
     return (
       <View style={s.notFound}>
         <Ionicons name="alert-circle-outline" size={48} color={theme.textMuted} />
-        <Text style={s.notFoundText}>Product not found</Text>
+        <Text style={s.notFoundText}>{copy.product.notFound}</Text>
         <Button label="Back to Shop" icon="arrow-back" variant="secondary" onPress={() => router.back()} style={{ marginTop: 16, width: 200 }} />
       </View>
     );
@@ -131,30 +131,30 @@ export default function ProductDetailScreen() {
 
   const handleAdd = () => {
     if (!live) {
-      Alert.alert('Sample catalog', 'Live inventory is unavailable, so this sample product cannot be purchased.');
+      Alert.alert(copy.product.sampleTitle, copy.product.sampleBody);
       return;
     }
     if (!selectedVariant || !selectedVariant.available) {
-      Alert.alert('Out of stock', 'This variant is currently unavailable.');
+      Alert.alert(copy.product.stockTitle, copy.product.stockBody);
       return;
     }
     addItem(product, selectedVariant, 1);
     track('add_to_cart', { item_id: product.id, item_name: product.title, price: selectedVariant.price });
     if (allowsMotion()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     maybePromptForDropAlerts('add_to_cart').catch(() => {});
-    Alert.alert('Added to cart', `${product.title} added to your cart.`);
+    Alert.alert(copy.product.addedTitle, `${product.title} was added to your cart.`);
   };
 
   const handleBuyNow = async () => {
     if (!buyNowFlight.start()) return;
     if (!live) {
       buyNowFlight.finish();
-      Alert.alert('Sample catalog', 'Live inventory is unavailable, so checkout is disabled.');
+      Alert.alert(copy.product.sampleTitle, copy.product.sampleCheckout);
       return;
     }
     if (!selectedVariant || !selectedVariant.available || !priceIsSellable(selectedVariant.price)) {
       buyNowFlight.finish();
-      Alert.alert('Out of stock', 'This variant is currently unavailable.');
+      Alert.alert(copy.product.stockTitle, copy.product.stockBody);
       return;
     }
     setBusy(true);
@@ -162,7 +162,7 @@ export default function ProductDetailScreen() {
     setBusy(false);
     buyNowFlight.finish();
     if (!url) {
-      Alert.alert('Checkout', 'Could not start checkout. Try again in a moment.');
+      Alert.alert(copy.product.checkoutTitle, copy.product.checkoutFailed);
       return;
     }
     setCheckoutUrl(url);
@@ -243,8 +243,8 @@ export default function ProductDetailScreen() {
           {/* Title + price */}
           <Text style={s.eyebrow}>{product.productType || product.collection || 'PREMIUM'}</Text>
           <Text style={s.title} numberOfLines={4}>{product.title}</Text>
-          {!priceIsSellable(selectedVariant?.price ?? product.price) ? <Text style={s.sampleBanner}>Price unavailable</Text> : null}
-          {!live ? <Text style={s.sampleBanner}>Sample product — not live inventory, and not for sale.</Text> : null}
+          {!priceIsSellable(selectedVariant?.price ?? product.price) ? <Text style={s.sampleBanner}>{copy.product.priceUnavailable}</Text> : null}
+          {!live ? <Text style={s.sampleBanner}>{copy.product.sampleBanner}</Text> : null}
           <View style={s.priceRow}>
             <Text style={s.price}>{formatPrice(selectedVariant?.price ?? product.price)}</Text>
             {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
@@ -292,7 +292,7 @@ export default function ProductDetailScreen() {
           {/* Description */}
           {product.description ? (
             <View style={s.descWrap}>
-              <Text style={s.descLabel}>DESCRIPTION</Text>
+              <Text style={s.descLabel}>{copy.product.description.toUpperCase()}</Text>
               <Text style={s.desc}>{product.description}</Text>
             </View>
           ) : null}
@@ -318,7 +318,7 @@ export default function ProductDetailScreen() {
 
           {related.length > 0 ? (
             <View style={s.descWrap}>
-              <Text style={s.descLabel}>RELATED</Text>
+              <Text style={s.descLabel}>{copy.product.related.toUpperCase()}</Text>
               {related.map((item) => (
                 <View key={item.id} style={{ marginBottom: 12 }}>
                   <ProductCard product={item} onOpen={openProduct} />
@@ -329,7 +329,7 @@ export default function ProductDetailScreen() {
 
           {recentHandles.length > 0 ? (
             <View style={s.descWrap}>
-              <Text style={s.descLabel}>RECENTLY VIEWED</Text>
+              <Text style={s.descLabel}>{copy.product.recent.toUpperCase()}</Text>
               {recentHandles.flatMap((handle) => {
                 const item = products.find((entry) => entry.handle === handle);
                 return item ? [(
@@ -365,7 +365,7 @@ export default function ProductDetailScreen() {
           {safeStoreUrl(product.url) ? (
             <Pressable accessibilityRole="link" accessibilityLabel="View on shoponlythefinest.com" style={s.viewOnSite} onPress={() => Linking.openURL(safeStoreUrl(product.url)!).catch(() => {})}>
               <Ionicons name="open-outline" size={14} color={theme.secondary} />
-              <Text style={s.viewOnSiteText}>View on shoponlythefinest.com</Text>
+              <Text style={s.viewOnSiteText}>{copy.product.viewOnSite}</Text>
             </Pressable>
           ) : null}
         </View>

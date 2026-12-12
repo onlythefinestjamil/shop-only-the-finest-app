@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { copy } from '../../lib/copy';
 import { useTheme } from '../../lib/theme';
 
 /** Detail route stays available for later deep links. It does not call the missing Orders entity. */
@@ -20,10 +21,8 @@ export default function OrderDetailScreen() {
         <View style={{ width: 24 }} />
       </View>
       <View style={s.content}>
-        <Text style={s.title}>Tracking is not connected</Text>
-        <Text style={s.body}>
-          This order cannot be loaded. The account service has no Orders entity, and getOrderTracking is not deployed.
-        </Text>
+        <Text style={s.title}>{copy.orders.detailTitle}</Text>
+        <Text style={s.body}>{copy.orders.detailBody}</Text>
       </View>
     </SafeAreaView>
   );

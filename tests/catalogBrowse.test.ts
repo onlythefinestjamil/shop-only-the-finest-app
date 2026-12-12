@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filterByCollection, heroProducts, productMatchesCollection, sortProducts } from '../lib/catalogBrowse';
+import { catalogStatusLabel, filterByCollection, heroProducts, productMatchesCollection, sortProducts } from '../lib/catalogBrowse';
 import { SHOP_COLLECTIONS } from '../lib/config';
 import { shopifyCdnWidth } from '../lib/images';
 import { mapStoreOrder } from '../lib/orders';
@@ -38,6 +38,13 @@ test('collection handles live in config and match product text', () => {
   assert.equal(productMatchesCollection(tee, graphics), true);
   assert.equal(productMatchesCollection(set, sets), true);
   assert.equal(filterByCollection([tee, set], 'sets').map((item) => item.id).join(), '2');
+});
+
+test('catalog status stays in shopper language', () => {
+  assert.match(catalogStatusLabel({ configured: false, staging: true, live: false }), /not connected/);
+  assert.equal(catalogStatusLabel({ configured: true, staging: true, live: true }), 'Staging inventory');
+  assert.match(catalogStatusLabel({ configured: true, staging: false, live: false }), /Sample catalog/);
+  assert.equal(catalogStatusLabel({ configured: true, staging: false, live: true }), 'Live inventory');
 });
 
 test('hero falls back until a hero tag exists', () => {

@@ -16,6 +16,7 @@ import { Button } from '../../components/Button';
 import { SectionHeader } from '../../components/SectionHeader';
 import { authErrorMessage } from '../../lib/authSession';
 import { copy } from '../../lib/copy';
+import { displayMembershipTier } from '../../lib/membershipCatalog';
 import { config } from '../../lib/config';
 import { emailEntry, iosKeyboardBehavior, newPasswordEntry, otpEntry, passwordEntry } from '../../lib/textEntry';
 
@@ -144,12 +145,12 @@ export default function ProfileScreen() {
   const handleDeleteAccount = () => {
     setLocalError(null);
     Alert.alert(
-      'Delete account',
-      'This permanently deletes your Only The Finest account. This cannot be undone.',
+      copy.legal.deleteSection,
+      copy.legal.deleteConfirm,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: copy.legal.cancel, style: 'cancel' },
         {
-          text: 'Delete account',
+          text: copy.legal.deleteAction,
           style: 'destructive',
           onPress: () => {
             setBusy(true);
@@ -199,7 +200,7 @@ export default function ProfileScreen() {
               </View>
               <View style={s.statDivider} />
               <View style={s.stat}>
-                <Text style={s.statValue}>{u.role || 'Member'}</Text>
+                <Text style={s.statValue}>{displayMembershipTier(u.role)}</Text>
                 <Text style={s.statLabel}>Tier</Text>
               </View>
             </View>

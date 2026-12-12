@@ -25,7 +25,10 @@ test('all 24 Juke products are excluded and the seed no longer contains them', (
 test('a tag that says juke is enough, and an OTF polo is not', () => {
   assert.equal(isJukeMerch({ title: 'Plain Tee', tags: ['Juke'] }), true);
   assert.equal(isJukeMerch({ title: 'Petty Profits OTF X DDA — Cotton Tee', vendor: 'ODMPOD', tags: [] }), false);
+  assert.equal(isJukeMerch({}), false);
+  assert.equal(isJukeMerch({ title: '  ', handle: '  ', collection: 'Juke The Movement' }), false);
   assert.equal(isJukeMerch({ url: 'https://www.shoponlythefinest.com/products/%' }), false);
+  assert.equal(isJukeMerch({ url: 'https://www.shoponlythefinest.com/products/juke%2Dhoodie-mens-tee' }), true);
   assert.equal(isJukeMerch({ url: 'https://www.shoponlythefinest.com/products/juke-hoodie-mens-tee' }), true);
   assert.equal(SEED_PRODUCTS.some((product) => isJukeMerch(product)), false);
 });

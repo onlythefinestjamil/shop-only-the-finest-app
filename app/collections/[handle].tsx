@@ -40,7 +40,7 @@ export default function CollectionScreen() {
         contentContainerStyle={s.content}
         ListHeaderComponent={
           <View>
-            <Text style={s.title}>{collection?.title ?? copy.collections.unknown}</Text>
+            <Text style={s.title}>{collection?.title ?? copy.collections.unknownTitle}</Text>
             {error ? <Text style={s.empty}>{error}</Text> : null}
             {loading && list.length === 0 ? (
               <View style={s.loading}>

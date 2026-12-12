@@ -3,7 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CachedImage } from '../components/CachedImage';
-import { safeImageUrl } from '../lib/safeUrl';
+import { safeImageUrl, viewerTitle } from '../lib/safeUrl';
+import { copy } from '../lib/copy';
 import { useTheme } from '../lib/theme';
 
 export default function ViewerScreen() {
@@ -12,7 +13,7 @@ export default function ViewerScreen() {
   const insets = useSafeAreaInsets();
   const { uri, title } = useLocalSearchParams<{ uri: string; title?: string }>();
   const image = safeImageUrl(typeof uri === 'string' ? uri : undefined);
-  const label = (typeof title === 'string' ? title : 'Lookbook').replace(/[^\w .,'&+-]/g, '').slice(0, 80);
+  const label = viewerTitle(typeof title === 'string' ? title : undefined);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.abyss, paddingTop: insets.top }]}>
@@ -34,7 +35,7 @@ export default function ViewerScreen() {
         {image ? (
           <CachedImage uri={image} style={styles.image} accessibilityLabel={label || 'Lookbook image'} />
         ) : (
-          <Text style={{ color: theme.textMuted, textAlign: 'center' }}>This photo is not available.</Text>
+          <Text style={{ color: theme.textMuted, textAlign: 'center' }}>{copy.lookbook.photoUnavailable}</Text>
         )}
       </ScrollView>
     </View>

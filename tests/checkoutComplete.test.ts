@@ -1,11 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isCheckoutComplete } from '../lib/checkoutComplete';
+import { withDiscountQuery } from '../lib/discount';
+import { formatPrice, priceIsSellable } from '../lib/shopify';
 
 test('only the Shopify thank-you path completes checkout', () => {
   assert.equal(isCheckoutComplete('https://shop.example/checkouts/cn/abc/thank-you'), true);
   assert.equal(isCheckoutComplete('https://shop.example/checkouts/cn/abc/thank_you'), true);
   assert.equal(isCheckoutComplete('https://shop.example/checkouts/cn/abc/thank-you/'), true);
+});
+
+test('prices and discount query stay sellable and https', () => {
+  assert.equal(formatPrice(10), '$10.00');
+  assert.equal(formatPrice(Number.NaN), '—');
+  assert.equal(priceIsSellable(0), false);
+  assert.equal(priceIsSellable(12), true);
+  assert.equal(withDiscountQuery('https://www.shoponlythefinest.com/cart/1:1', 'OTF10').includes('discount=OTF10'), true);
+  assert.equal(withDiscountQuery('https://www.shoponlythefinest.com/cart/1:1?discount=KEEP', 'OTF10').includes('discount=KEEP'), true);
+  assert.equal(withDiscountQuery('https://www.shoponlythefinest.com/cart/1:1', null), 'https://www.shoponlythefinest.com/cart/1:1');
 });
 
 test('checkout, cart, and order-status URLs do not clear the cart', () => {

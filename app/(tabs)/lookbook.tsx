@@ -22,7 +22,7 @@ const SECTIONS = [
   {
     icon: 'information-circle',
     title: 'About the Brand',
-    sub: 'The story behind Only The Finest. Crafted for the Chosen.',
+    sub: 'The story behind Only The Finest. Crafted for the chosen.',
     route: '/about',
   },
   {

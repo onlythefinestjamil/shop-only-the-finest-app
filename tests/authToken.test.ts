@@ -35,5 +35,8 @@ test('a dismissed social session explains the missing return file', () => {
 
 test('returns null when the callback has no token', () => {
   assert.equal(readAccessToken('https://www.shoponlythefinest.com/auth'), null);
+  assert.equal(readAccessToken('https://www.shoponlythefinest.com/auth#'), null);
   assert.equal(readAccessToken('not a url'), null);
+  assert.equal(socialSessionFailureMessage('dismiss'), socialSessionFailureMessage('cancel'));
+  assert.equal(socialSessionFailureMessage('locked'), 'Sign-in did not return a session.');
 });

@@ -1,3 +1,4 @@
+import { copy } from './copy';
 import { SHOP_COLLECTIONS, type ShopCollection } from './config';
 import type { ShopifyProduct } from './shopify';
 
@@ -50,4 +51,10 @@ export function heroProducts(products: ShopifyProduct[], limit = 5): { products:
   const hero = filterByCollection(products, 'hero').filter((product) => product.image);
   if (hero.length > 0) return { products: hero.slice(0, limit), fallback: false };
   return { products: products.filter((product) => product.image).slice(0, limit), fallback: true };
+}
+
+export function catalogStatusLabel(input: { configured: boolean; staging: boolean; live: boolean }): string {
+  if (!input.configured) return copy.shop.stagingOff;
+  if (input.staging) return input.live ? copy.shop.stagingLive : copy.shop.stagingSample;
+  return input.live ? copy.shop.live : copy.shop.sample;
 }

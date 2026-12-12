@@ -36,6 +36,12 @@ export function safeStoreUrl(raw: string | undefined): string | null {
   return url.toString();
 }
 
+/** Lookbook titles stay readable and drop characters that are not part of a name. */
+export function viewerTitle(raw: string | undefined): string {
+  const cleaned = (raw ?? '').replace(/[^\w .,'’&+\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  return cleaned || 'Lookbook';
+}
+
 /** Product and collection route keys are handles or numeric Shopify ids. */
 export function safeRouteKey(raw: string | string[] | undefined): string | null {
   const value = Array.isArray(raw) ? raw[0] : raw;

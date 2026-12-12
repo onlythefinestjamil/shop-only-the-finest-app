@@ -12,6 +12,7 @@ import { useTheme } from '../lib/theme';
 import { useAuth } from '../lib/authContext';
 import { config } from '../lib/config';
 import { authErrorMessage } from '../lib/authSession';
+import { copy } from '../lib/copy';
 import { Button } from '../components/Button';
 
 export default function LegalScreen() {
@@ -24,17 +25,17 @@ export default function LegalScreen() {
   const signedIn = auth.status === 'signed_in';
 
   const open = (url: string) => {
-    Linking.openURL(url).catch(() => Alert.alert('Unable to open', 'Could not open that page.'));
+    Linking.openURL(url).catch(() => Alert.alert(copy.legal.unableTitle, copy.legal.unableBody));
   };
 
   const deleteAccount = () => {
     Alert.alert(
-      'Delete account',
-      'This permanently deletes your Only The Finest account. This cannot be undone.',
+      copy.legal.deleteSection,
+      copy.legal.deleteConfirm,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: copy.legal.cancel, style: 'cancel' },
         {
-          text: 'Delete account',
+          text: copy.legal.deleteAction,
           style: 'destructive',
           onPress: () => {
             setBusy(true);
@@ -55,26 +56,22 @@ export default function LegalScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={s.headerEyebrow}>Legal</Text>
+        <Text style={s.headerEyebrow}>{copy.legal.eyebrow}</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>Privacy and terms</Text>
-        <Text style={s.body}>
-          Only The Finest collects the account and order details needed to run the shop. The full policy and terms live on the storefront.
-        </Text>
-        <Button label="Privacy Policy" icon="shield-checkmark" onPress={() => open(config.privacyPolicyUrl)} />
-        <Button label="Terms of Service" icon="document-text" variant="secondary" onPress={() => open(config.termsUrl)} style={{ marginTop: 10 }} />
+        <Text style={s.title}>{copy.legal.title}</Text>
+        <Text style={s.body}>{copy.legal.body}</Text>
+        <Button label={copy.legal.privacy} icon="shield-checkmark" onPress={() => open(config.privacyPolicyUrl)} />
+        <Button label={copy.legal.terms} icon="document-text" variant="secondary" onPress={() => open(config.termsUrl)} style={{ marginTop: 10 }} />
 
-        <Text style={s.section}>Delete account</Text>
-        <Text style={s.body}>
-          Accounts created in the app can be deleted here. Deletion asks the server to remove the user, then clears this device only after the server accepts it.
-        </Text>
+        <Text style={s.section}>{copy.legal.deleteSection}</Text>
+        <Text style={s.body}>{copy.legal.deleteBody}</Text>
         {error ? <Text style={s.error}>{error}</Text> : null}
         {signedIn ? (
-          <Button label="Delete Account" icon="trash-outline" variant="ghost" onPress={deleteAccount} loading={busy} />
+          <Button label={copy.legal.deleteAction} icon="trash-outline" variant="ghost" onPress={deleteAccount} loading={busy} />
         ) : (
-          <Button label="Sign in to delete your account" icon="person" variant="secondary" onPress={() => router.push('/profile')} />
+          <Button label={copy.legal.signInToDelete} icon="person" variant="secondary" onPress={() => router.push('/profile')} />
         )}
       </ScrollView>
     </SafeAreaView>

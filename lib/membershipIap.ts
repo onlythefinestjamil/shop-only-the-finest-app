@@ -9,6 +9,7 @@
  * after the receipt function in docs/backend/membership-iap.md exists.
  */
 
+import { copy } from './copy';
 import { acceptedMembershipPurchase, canStartPurchase, membershipProductIds, readMembershipOffer, storeSubscriptionIds, type MembershipOffer } from './membershipCatalog';
 
 export type PurchaseOutcome =
@@ -17,8 +18,8 @@ export type PurchaseOutcome =
   | { status: 'unavailable'; message: string }
   | { status: 'failed'; message: string };
 
-const NOT_READY = 'These subscriptions are not in the store yet, so nothing was charged.';
-const STORE_CLOSED = 'In-app purchase is not available in this build. A dev-client or store build is required.';
+const NOT_READY = copy.membership.unavailable;
+const STORE_CLOSED = 'In-app purchase needs a dev-client or store build. Nothing was charged.';
 const IN_PROGRESS = 'A membership purchase is already in progress.';
 let purchaseInFlight = false;
 

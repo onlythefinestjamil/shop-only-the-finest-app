@@ -9,6 +9,9 @@ import type { ShopifyProduct } from '../lib/shopify';
 test('discount codes and free shipping stay within the config', () => {
   assert.equal(sanitizeDiscountCode('fin est'), null);
   assert.equal(sanitizeDiscountCode('OTF10'), 'OTF10');
+  assert.equal(sanitizeDiscountCode('otf_10'), 'otf_10');
+  assert.equal(sanitizeDiscountCode(''), null);
+  assert.equal(sanitizeDiscountCode('x'.repeat(41)), null);
   assert.match(cartPermalink([{ variantId: '99', quantity: 1 }], 'OTF10'), /\/discount\/OTF10\?redirect=%2Fcart%2F99%3A1$/);
   assert.equal(shippingMessage(40), 'Add $60.00 for free shipping.');
   assert.equal(shippingQualified(40), false);

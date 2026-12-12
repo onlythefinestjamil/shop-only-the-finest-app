@@ -14,6 +14,7 @@ import { Button } from '../components/Button';
 import { MEMBERSHIP_SUBSCRIPTIONS } from '../lib/config';
 import { loadMembershipOffers, purchaseMembership, restoreMembership } from '../lib/membershipIap';
 import type { MembershipOffer } from '../lib/membershipCatalog';
+import { copy } from '../lib/copy';
 import { useTheme } from '../lib/theme';
 
 type Tier = {
@@ -113,7 +114,7 @@ export default function MembershipScreen() {
     setBusyId(null);
     if (outcome.status === 'cancelled') return;
     if (outcome.status === 'received') {
-      setNotice('The store accepted the purchase. Inner Circle stays locked until the account service confirms the receipt.');
+      setNotice(copy.membership.received);
       refresh();
       return;
     }
@@ -140,10 +141,10 @@ export default function MembershipScreen() {
         </Text>
         {notice ? <Text style={s.notice}>{notice}</Text> : null}
         {offers.length === 0 ? (
-          <Text style={s.notice}>Subscription products are not available from the store yet, so purchase and restore do nothing and nothing is charged.</Text>
+          <Text style={s.notice}>{copy.membership.unavailable}</Text>
         ) : null}
         {storeIds.length > 0 ? (
-          <Text style={s.notice}>This store account has a subscription. The app does not unlock it until the account service confirms the receipt.</Text>
+          <Text style={s.notice}>{copy.membership.locked}</Text>
         ) : null}
 
         {TIERS.map((tier) => {
@@ -172,25 +173,23 @@ export default function MembershipScreen() {
               </View>
             ))}
             <Button
-              label={onStore ? 'Subscribed on this store account' : 'Subscribe'}
+              label={onStore ? copy.membership.subscribed : copy.membership.subscribe}
               icon="card"
               variant={tier.recommended ? 'primary' : 'secondary'}
               disabled={!offer || onStore}
               loading={busyId === product?.productId}
               onPress={() => {
-                if (product) buy(product.productId).catch(() => setNotice('The store could not start the subscription.'));
+                if (product) buy(product.productId).catch(() => setNotice(copy.membership.failed));
               }}
               style={{ marginTop: 8 }}
             />
           </View>
           );
         })}
-        <Button label="Restore purchases" icon="refresh" variant="ghost" onPress={() => restoreMembership().then((ids) => {
+        <Button label={copy.membership.restore} icon="refresh" variant="ghost" onPress={() => restoreMembership().then((ids) => {
           setStoreIds(ids);
-          setNotice(ids.length > 0
-            ? 'A previous subscription was found on this store account. It stays locked until the account service confirms the receipt.'
-            : 'No membership subscription was found on this store account.');
-        }).catch(() => setNotice('Restore is not available in this build.'))} style={{ marginHorizontal: 20 }} />
+          setNotice(ids.length > 0 ? copy.membership.restoreFound : copy.membership.restoreEmpty);
+        }).catch(() => setNotice(copy.membership.restoreFailed))} style={{ marginHorizontal: 20 }} />
       </ScrollView>
     </SafeAreaView>
   );

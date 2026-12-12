@@ -73,7 +73,7 @@ export default function CartScreen() {
     }
     if (block === 'discount') {
       checkoutFlight.finish();
-      Alert.alert('Discount', 'Use letters, numbers, or a hyphen.');
+      Alert.alert('Discount', copy.cart.discount);
       return;
     }
     track('begin_checkout', { value: subtotal, items: count });
@@ -84,7 +84,7 @@ export default function CartScreen() {
     if (url) {
       setCheckoutUrl(url);
     } else {
-      Alert.alert('Checkout', 'Could not start checkout. Try again in a moment.');
+      Alert.alert(copy.product.checkoutTitle, copy.product.checkoutFailed);
     }
   };
 
@@ -169,7 +169,7 @@ export default function CartScreen() {
               onSubmitEditing={Keyboard.dismiss}
             />
             {discountDraft.trim() && !sanitizeDiscountCode(discountDraft) ? (
-              <Text style={s.shippingNote}>Use letters, numbers, or a hyphen.</Text>
+              <Text style={s.shippingNote}>{copy.cart.discount}</Text>
             ) : null}
             <Button label="Proceed to Checkout" icon="card" variant="primary" onPress={handleCheckout} loading={checkingOut} style={{ marginTop: 12 }} />
             <Button label="Clear Cart" icon="trash-outline" variant="ghost" onPress={clear} style={{ marginTop: 8 }} />

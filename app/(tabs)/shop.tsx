@@ -13,7 +13,8 @@ import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
 import { config, SHOP_COLLECTIONS } from '../../lib/config';
 import { copy } from '../../lib/copy';
-import { filterByCollection, heroProducts, sortProducts, type SortKey } from '../../lib/catalogBrowse';
+import { catalogStatusLabel, filterByCollection, heroProducts, sortProducts, type SortKey } from '../../lib/catalogBrowse';
+import { safeStoreUrl } from '../../lib/safeUrl';
 import { useCart } from '../../lib/cartContext';
 import { SectionHeader } from '../../components/SectionHeader';
 import { ProductCard } from '../../components/ProductCard';
@@ -60,9 +61,9 @@ export default function ShopScreen() {
         {/* Brand header */}
         <Pressable accessible={false} onPress={Keyboard.dismiss}>
           <View style={s.header}>
-            <Text style={s.eyebrow}>ONLY THE FINEST</Text>
-            <Text style={s.brandTitle}>Wear The Culture</Text>
-            <Text style={s.subtitle}>Premium streetwear for those who set the standard. Unapologetic design. Unmatched quality.</Text>
+            <Text style={s.eyebrow}>{copy.shop.eyebrow}</Text>
+            <Text style={s.brandTitle}>{copy.shop.title}</Text>
+            <Text style={s.subtitle}>{copy.shop.subtitle}</Text>
           </View>
         </Pressable>
 
@@ -83,7 +84,7 @@ export default function ShopScreen() {
             }}
           />
           {query.length > 0 && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')} hitSlop={hitSlopFor(18)}>
+            <Pressable accessibilityRole="button" accessibilityLabel={copy.shop.clearSearch} onPress={() => setQuery('')} hitSlop={hitSlopFor(18)}>
               <Ionicons name="close-circle" size={18} color={theme.textMuted} />
             </Pressable>
           )}
@@ -91,8 +92,8 @@ export default function ShopScreen() {
 
         {/* Collection filter chips */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="All collections" style={[s.chip, activeCollection === 'all' && s.chipActive]} onPress={() => setActiveCollection('all')}>
-            <Text style={[s.chipText, activeCollection === 'all' && s.chipTextActive]}>All</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="All collections" accessibilityState={{ selected: activeCollection === 'all' }} style={[s.chip, activeCollection === 'all' && s.chipActive]} onPress={() => setActiveCollection('all')}>
+            <Text style={[s.chipText, activeCollection === 'all' && s.chipTextActive]}>{copy.shop.all}</Text>
           </Pressable>
           {SHOP_COLLECTIONS.map((col) => (
             <Pressable
@@ -109,8 +110,8 @@ export default function ShopScreen() {
         </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
           {(['featured', 'price-asc', 'price-desc', 'name'] as SortKey[]).map((key) => (
-            <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: sort === key }} style={[s.chip, sort === key && s.chipActive]} onPress={() => setSort(key)}>
-              <Text style={[s.chipText, sort === key && s.chipTextActive]}>{key === 'featured' ? 'Featured' : key === 'price-asc' ? 'Price ↑' : key === 'price-desc' ? 'Price ↓' : 'Name'}</Text>
+            <Pressable key={key} accessibilityRole="button" accessibilityLabel={key === 'featured' ? copy.shop.featured : key === 'price-asc' ? copy.shop.priceLow : key === 'price-desc' ? copy.shop.priceHigh : copy.shop.name} accessibilityState={{ selected: sort === key }} style={[s.chip, sort === key && s.chipActive]} onPress={() => setSort(key)}>
+              <Text style={[s.chipText, sort === key && s.chipTextActive]}>{key === 'featured' ? copy.shop.featured : key === 'price-asc' ? copy.shop.priceLow : key === 'price-desc' ? copy.shop.priceHigh : copy.shop.name}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -123,8 +124,8 @@ export default function ShopScreen() {
               style={s.heroCard}
               onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.handle } })}
             >
-              <CachedImage uri={product.image} width={480} style={s.heroImage} accessibilityLabel="" />
-              <Text style={s.heroKicker}>{hero.fallback ? 'From the catalog' : 'Hero'}</Text>
+              <CachedImage uri={product.image} width={480} style={s.heroImage} />
+              <Text style={s.heroKicker}>{hero.fallback ? copy.shop.heroFallback : copy.shop.hero}</Text>
               <Text style={s.heroTitle} numberOfLines={2}>{product.title}</Text>
             </Pressable>
           ))}
@@ -134,11 +135,7 @@ export default function ShopScreen() {
         <View style={s.statusRow}>
           <View style={[s.statusDot, { backgroundColor: live ? theme.success : theme.textTertiary }]} />
           <Text style={s.statusText}>
-            {!config.configured
-              ? 'Staging app id is not set'
-              : config.appEnv === 'staging'
-                ? (live ? 'Staging inventory' : 'Staging sample catalog')
-                : (live ? 'Live inventory' : 'Sample catalog — not live inventory')}
+            {catalogStatusLabel({ configured: config.configured, staging: config.appEnv === 'staging', live })}
           </Text>
           <Text style={s.statusCount}>· {filtered.length} items</Text>
         </View>
@@ -150,8 +147,8 @@ export default function ShopScreen() {
             <Ionicons name="color-palette" size={22} color={theme.secondary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={s.studioTitle}>Make Your Own Designs</Text>
-            <Text style={s.studioSub}>Design Studio — AI Design Tool, Custom Merch Builder, community gallery. Create, upload, get it produced.</Text>
+            <Text style={s.studioTitle}>{copy.shop.studioTitle}</Text>
+            <Text style={s.studioSub}>{copy.shop.studioBody}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
         </Pressable>
@@ -167,7 +164,7 @@ export default function ShopScreen() {
           loading ? (
             <View style={s.loadingWrap}>
               <ActivityIndicator size="large" color={theme.text} />
-              <Text style={s.loadingText}>Loading the finest…</Text>
+              <Text style={s.loadingText}>{copy.shop.loading}</Text>
             </View>
           ) : (
             <View style={s.emptyWrap}>
@@ -202,7 +199,14 @@ export default function ShopScreen() {
               accessibilityRole="button"
               accessibilityLabel={item.label}
               style={s.discoverCard}
-              onPress={() => ('route' in item && item.route ? router.push(item.route as never) : Linking.openURL(item.url!))}
+              onPress={() => {
+                if ('route' in item && item.route) {
+                  router.push(item.route as never);
+                  return;
+                }
+                const url = 'url' in item ? safeStoreUrl(item.url) : null;
+                if (url) Linking.openURL(url).catch(() => {});
+              }}
             >
               <Ionicons name={item.icon as any} size={19} color={theme.secondary} />
               <Text style={s.discoverLabel}>{item.label}</Text>
@@ -210,7 +214,7 @@ export default function ShopScreen() {
           ))}
         </View>
 
-        <Text style={s.footer}>Only The Finest · Crafted For The Chosen</Text>
+        <Text style={s.footer}>{copy.shop.footer}</Text>
           </>
         }
       />

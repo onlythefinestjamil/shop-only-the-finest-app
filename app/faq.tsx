@@ -27,7 +27,7 @@ export default function FaqScreen() {
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>Questions</Text>
+        <Text style={s.title}>{copy.faq.title}</Text>
         {ITEMS.map((item) => (
           <View key={item.q} style={s.card}>
             <Text style={s.q}>{item.q}</Text>

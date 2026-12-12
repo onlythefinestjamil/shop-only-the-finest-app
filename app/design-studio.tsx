@@ -32,7 +32,17 @@ export default function DesignStudioScreen() {
           <Button label={copy.studio.retry} onPress={() => { setFailed(false); setAttempt((n) => n + 1); }} style={{ marginTop: 16 }} />
         </View>
       ) : (
-        <SafeWebView key={attempt} uri={STUDIO_URL} surface="studio" startInLoadingState onError={() => setFailed(true)} style={{ flex: 1, backgroundColor: theme.abyss }} />
+        <SafeWebView
+          key={attempt}
+          uri={STUDIO_URL}
+          surface="studio"
+          startInLoadingState
+          onError={() => setFailed(true)}
+          onHttpError={(event) => {
+            if (event.nativeEvent.statusCode >= 400) setFailed(true);
+          }}
+          style={{ flex: 1, backgroundColor: theme.abyss }}
+        />
       )}
     </View>
   );

@@ -23,6 +23,13 @@ export function acceptedMembershipPurchase(productId: string | undefined): boole
   return typeof productId === 'string' && isMembershipProduct(productId);
 }
 
+/** Profile shows a membership tier name. A Base44 role such as "user" stays "Member". */
+export function displayMembershipTier(role: string | undefined): string {
+  const names: readonly string[] = MEMBERSHIP_SUBSCRIPTIONS.map((item) => item.tier);
+  if (role && names.includes(role)) return role;
+  return 'Member';
+}
+
 /** Read a store product without assuming every expo-iap field is present. */
 export function readMembershipOffer(value: unknown): MembershipOffer | null {
   if (!value || typeof value !== 'object') return null;
