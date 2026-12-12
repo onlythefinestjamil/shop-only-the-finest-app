@@ -49,6 +49,19 @@ https://www.shoponlythefinest.com/privacy-policy
 
 Capture on a 6.7-inch iPhone and a 12.9-inch iPad. Dark background, no Dev Launcher chrome.
 
+## Privacy nutrition labels
+
+Answer from what the app does today. Do not add tracking.
+
+| Data type | Linked to the user | Used for tracking | Purpose |
+|---|---|---|---|
+| Email address | Yes | No | App functionality (sign-in) |
+| Name | Yes | No | App functionality (account) |
+| Purchase history | Yes | No | App functionality (orders, when the Orders entity exists) |
+| Product interaction | No | No | Not collected by the app. StoreKit receipts stay on the device until the account service confirms them. |
+
+The app does not use data for tracking. `NSPrivacyTracking` is false. It does not request camera, photos, microphone, location, or contacts.
+
 ## Review notes
 
 Physical goods check out through Shopify. Inner Circle is an in-app subscription and stays locked until the account service confirms the receipt. Juke The Movement products are not sold here. Account deletion is under Profile, then Privacy and terms. The app does not request camera, location, photo, microphone, or tracking permission. The privacy manifest is generated from `app.json` `ios.privacyManifests` at prebuild.

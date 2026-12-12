@@ -12,7 +12,7 @@ Replace `REPLACE_WITH_DEMO_ACCOUNT` before submission. Do not put a real passwor
 
 1. Open Shop. The first launch shows a short welcome, then the catalog.
 2. Open a product, pick options, and add it to the cart.
-3. Checkout opens Shopify inside the app for physical goods. Digital memberships are not sold here.
+3. Checkout opens Shopify inside the app for physical goods. Inner Circle is an in-app subscription. The products are not in App Store Connect yet, so Subscribe stays disabled and nothing is charged.
 4. Profile → Privacy and terms → Delete account is available after sign-in. Signed out, the same screen explains that sign-in is required.
 
 ## Sign-in methods
@@ -24,7 +24,7 @@ Replace `REPLACE_WITH_DEMO_ACCOUNT` before submission. Do not put a real passwor
 
 ## Payments
 
-Physical products use the Shopify checkout WebView. That is the existing store checkout, not an in-app purchase. Membership tiers are descriptive only.
+Physical products use the Shopify checkout WebView. That is the existing store checkout, not an in-app purchase. Inner Circle subscriptions use StoreKit once the product ids in `lib/config.ts` exist. Until then the app does not charge. Juke The Movement merch is not in this app.
 
 ## Account deletion
 

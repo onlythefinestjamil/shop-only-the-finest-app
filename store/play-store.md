@@ -37,6 +37,22 @@ https://www.shoponlythefinest.com/privacy-policy
 
 Phone screenshots at 1080×1920 or larger. Feature graphic is still needed: 1024×500, dark, monogram only.
 
-## Data safety notes
+## Data safety form
 
-Account email and name are collected for sign-in. Purchase history is shown from the account. Data is not sold. The app does not request location, camera, microphone, or photos. Account deletion is in the app.
+| Question | Answer |
+|---|---|
+| Does the app collect or share any of the required user data types? | Yes. Email, name, and purchase history for the account. |
+| Is all of the user data collected by the app encrypted in transit? | Yes. Auth and catalog calls use https. |
+| Do you provide a way for users to request that their data be deleted? | Yes. Profile, then Privacy and terms, then Delete account, after sign-in. |
+| Email address | Collected, not shared, not sold. Purpose: account management. |
+| Name | Collected, not shared, not sold. Purpose: account management. |
+| Purchase history | Collected when the account service has orders. Not shared, not sold. Purpose: app functionality. |
+| Photos, location, contacts, microphone | Not collected. |
+| Data shared with third parties | Shopify receives the checkout the shopper starts. The app does not sell data. |
+| Advertising or tracking | No. |
+
+Account email and name are collected for sign-in. Purchase history is shown from the account when that service exists. Data is not sold. The app does not request location, camera, microphone, or photos. Account deletion is in the app.
+
+## Screenshot shot list notes
+
+Capture after the first-launch welcome, on a phone at 1080×1920 or larger. Include the empty cart, a product with a selected in-stock size, and membership with Subscribe disabled. Juke products must not appear.
