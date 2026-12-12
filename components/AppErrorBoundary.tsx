@@ -21,8 +21,8 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
     if (!this.state.error) return this.props.children;
     return (
       <View style={styles.screen}>
-        <Text style={styles.title}>{copy.crash.title}</Text>
-        <Text style={styles.body}>{copy.crash.body}</Text>
+        <Text style={styles.title} maxFontSizeMultiplier={1.6}>{copy.crash.title}</Text>
+        <Text style={styles.body} maxFontSizeMultiplier={1.8}>{copy.crash.body}</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={copy.crash.retry}

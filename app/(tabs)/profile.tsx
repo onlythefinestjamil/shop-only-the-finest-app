@@ -185,7 +185,7 @@ export default function ProfileScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.userName}>{u.full_name || 'Only The Finest Member'}</Text>
-                <Text style={s.userEmail} numberOfLines={1}>{u.email}</Text>
+                <Text style={s.userEmail} numberOfLines={2}>{u.email}</Text>
               </View>
               <View style={[s.verifiedPill, u.is_verified ? { borderColor: theme.success } : { borderColor: theme.warning }]}>
                 <Ionicons name={u.is_verified ? 'checkmark-circle' : 'time'} size={12} color={u.is_verified ? theme.success : theme.warning} />

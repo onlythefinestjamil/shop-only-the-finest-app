@@ -31,4 +31,11 @@ export const palette = {
   white: '#f5f5f5',
   mutedOnDark: '#b5b5b5',
   mutedOnLight: '#5c574e',
+  successOnDark: '#4ade80',
+  warningOnDark: '#fbbf24',
+  errorOnDark: '#ef4444',
+  /** Dark enough to read on the paper background. */
+  successOnLight: '#0f6b32',
+  warningOnLight: '#7a4e00',
+  errorOnLight: '#9f1239',
 } as const;

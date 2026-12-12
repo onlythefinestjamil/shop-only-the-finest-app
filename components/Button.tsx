@@ -104,6 +104,8 @@ const styles = (t: ReturnType<typeof useTheme>, variant: ButtonVariant) => {
       fontSize: 15,
       fontWeight: '700',
       letterSpacing: 0.3,
+      flexShrink: 1,
+      textAlign: 'center',
     },
     iconColor: {
       color: textColor,

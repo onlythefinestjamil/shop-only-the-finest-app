@@ -16,6 +16,7 @@ import { CartProvider } from '../lib/cartContext';
 import { CatalogProvider } from '../lib/catalogContext';
 import { FavoritesProvider } from '../lib/favoritesContext';
 import { startupElapsedMs } from '../lib/startup';
+import { installCrashHandler } from '../lib/crashReporting';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => { /* already hidden — fine */ });
@@ -39,6 +40,10 @@ function ThemedNavigation() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(appFonts);
+
+  useEffect(() => {
+    installCrashHandler();
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

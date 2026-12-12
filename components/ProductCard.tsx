@@ -42,7 +42,7 @@ export const ProductCard = React.memo(function ProductCard({ product, onOpen }: 
 
       <View style={s.body}>
         <Text style={s.brandTag}>OTF</Text>
-        <Text style={s.title} numberOfLines={1}>{product.title}</Text>
+        <Text style={s.title} numberOfLines={2}>{product.title}</Text>
         <View style={s.priceRow}>
           <Text style={s.price}>{formatPrice(product.price)}</Text>
           {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
