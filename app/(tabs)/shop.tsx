@@ -4,7 +4,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -18,6 +18,7 @@ import { useCart } from '../../lib/cartContext';
 import { SectionHeader } from '../../components/SectionHeader';
 import { ProductCard } from '../../components/ProductCard';
 import { CachedImage } from '../../components/CachedImage';
+import { iosKeyboardBehavior, searchEntry } from '../../lib/textEntry';
 
 export default function ShopScreen() {
   const theme = useTheme();
@@ -39,21 +40,25 @@ export default function ShopScreen() {
   const hero = useMemo(() => heroProducts(products), [products]);
 
   return (
-    <View style={s.screen}>
+    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
       <FlashList
         data={filtered}
         numColumns={2}
         keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.text} />}
         ListHeaderComponent={
           <>
         {/* Brand header */}
-        <View style={s.header}>
-          <Text style={s.eyebrow}>ONLY THE FINEST</Text>
-          <Text style={s.brandTitle}>Wear The Culture</Text>
-          <Text style={s.subtitle}>Premium streetwear for those who set the standard. Unapologetic design. Unmatched quality.</Text>
-        </View>
+        <Pressable accessible={false} onPress={Keyboard.dismiss}>
+          <View style={s.header}>
+            <Text style={s.eyebrow}>ONLY THE FINEST</Text>
+            <Text style={s.brandTitle}>Wear The Culture</Text>
+            <Text style={s.subtitle}>Premium streetwear for those who set the standard. Unapologetic design. Unmatched quality.</Text>
+          </View>
+        </Pressable>
 
         {/* Search bar */}
         <View style={s.searchWrap}>
@@ -65,8 +70,8 @@ export default function ShopScreen() {
             placeholderTextColor={theme.textMuted}
             value={query}
             onChangeText={setQuery}
-            autoCapitalize="none"
-            autoCorrect={false}
+            {...searchEntry}
+            onSubmitEditing={Keyboard.dismiss}
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery('')} hitSlop={8}>
@@ -148,7 +153,10 @@ export default function ShopScreen() {
           <View style={s.gridCell}>
             <ProductCard
               product={item}
-              onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.handle } })}
+              onPress={() => {
+                Keyboard.dismiss();
+                router.push({ pathname: '/product/[id]', params: { id: item.handle } });
+              }}
             />
           </View>
         )}
@@ -213,7 +221,7 @@ export default function ShopScreen() {
           </View>
         </Pressable>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

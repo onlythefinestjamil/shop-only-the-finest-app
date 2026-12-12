@@ -4,8 +4,8 @@
  * call entities.Orders. Email sign-in shows validation and server errors.
  */
 
-import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -17,6 +17,7 @@ import { SectionHeader } from '../../components/SectionHeader';
 import { authErrorMessage } from '../../lib/authSession';
 import { copy } from '../../lib/copy';
 import { config } from '../../lib/config';
+import { emailEntry, iosKeyboardBehavior, newPasswordEntry, otpEntry, passwordEntry } from '../../lib/textEntry';
 
 type Mode = 'login' | 'register' | 'otp' | 'reset';
 
@@ -32,6 +33,9 @@ export default function ProfileScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
+  const passwordRef = useRef<TextInput>(null);
+  const otpRef = useRef<TextInput>(null);
+  const otpPasswordRef = useRef<TextInput>(null);
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -239,8 +243,9 @@ export default function ProfileScreen() {
 
   // Signed-out / auth views
   return (
-    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 120, paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: 120, paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ flexGrow: 1 }}>
         <View style={s.brandMark}>
           <View style={s.logoBox}>
             <Text style={s.logoText}>OTF</Text>
@@ -265,25 +270,80 @@ export default function ProfileScreen() {
           {mode !== 'otp' && mode !== 'reset' && (
             <>
               <Text style={s.inputLabel}>EMAIL</Text>
-              <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={theme.textMuted} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} />
+              <TextInput
+                style={s.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={theme.textMuted}
+                {...emailEntry}
+                blurOnSubmit={false}
+                onSubmitEditing={() => passwordRef.current?.focus()}
+              />
               <Text style={s.inputLabel}>PASSWORD</Text>
-              <TextInput style={s.input} value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor={theme.textMuted} secureTextEntry autoCapitalize="none" autoCorrect={false} />
+              <TextInput
+                ref={passwordRef}
+                style={s.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="••••••••"
+                placeholderTextColor={theme.textMuted}
+                {...(mode === 'register' ? newPasswordEntry : passwordEntry)}
+                onSubmitEditing={mode === 'register' ? handleRegister : handleLogin}
+              />
             </>
           )}
           {mode === 'otp' && (
             <>
               <Text style={s.inputLabel}>EMAIL</Text>
-              <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={theme.textMuted} autoCapitalize="none" keyboardType="email-address" />
+              <TextInput
+                style={s.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={theme.textMuted}
+                {...emailEntry}
+                blurOnSubmit={false}
+                onSubmitEditing={() => otpRef.current?.focus()}
+              />
               <Text style={s.inputLabel}>VERIFICATION CODE</Text>
-              <TextInput style={s.input} value={otp} onChangeText={setOtp} placeholder="6-digit code" placeholderTextColor={theme.textMuted} keyboardType="number-pad" autoCapitalize="none" />
+              <TextInput
+                ref={otpRef}
+                style={s.input}
+                value={otp}
+                onChangeText={setOtp}
+                placeholder="6-digit code"
+                placeholderTextColor={theme.textMuted}
+                {...otpEntry}
+                blurOnSubmit={false}
+                onSubmitEditing={() => otpPasswordRef.current?.focus()}
+              />
               <Text style={s.inputLabel}>PASSWORD</Text>
-              <TextInput style={s.input} value={password} onChangeText={setPassword} placeholder="Your password" placeholderTextColor={theme.textMuted} secureTextEntry />
+              <TextInput
+                ref={otpPasswordRef}
+                style={s.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Your password"
+                placeholderTextColor={theme.textMuted}
+                {...passwordEntry}
+                onSubmitEditing={handleVerify}
+              />
             </>
           )}
           {mode === 'reset' && (
             <>
               <Text style={s.inputLabel}>EMAIL</Text>
-              <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={theme.textMuted} autoCapitalize="none" keyboardType="email-address" />
+              <TextInput
+                style={s.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={theme.textMuted}
+                {...emailEntry}
+                returnKeyType="go"
+                onSubmitEditing={handleReset}
+              />
             </>
           )}
 
@@ -360,6 +420,7 @@ export default function ProfileScreen() {
           {' '}and{' '}
           <Text style={s.footerLink} onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>Privacy Policy</Text>.
         </Text>
+        </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
   );

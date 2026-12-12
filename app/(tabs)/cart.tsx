@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { copy } from '../../lib/copy';
 import type { CartLine } from '../../lib/cartContext';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
+import { discountEntry, iosKeyboardBehavior } from '../../lib/textEntry';
 
 export default function CartScreen() {
   const theme = useTheme();
@@ -68,8 +69,9 @@ export default function CartScreen() {
   };
 
   return (
-    <View style={s.screen}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: 120 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ flexGrow: 1 }}>
         <View style={s.header}>
           <Text style={s.eyebrow}>YOUR SELECTION</Text>
           <Text style={s.title}>Cart</Text>
@@ -139,12 +141,12 @@ export default function CartScreen() {
             <TextInput
               value={discountDraft}
               onChangeText={setDiscountDraft}
-              autoCapitalize="characters"
-              autoCorrect={false}
               placeholder="Discount code"
               placeholderTextColor={theme.textMuted}
               accessibilityLabel="Discount code"
               style={s.discount}
+              {...discountEntry}
+              onSubmitEditing={Keyboard.dismiss}
             />
             {discountDraft.trim() && !sanitizeDiscountCode(discountDraft) ? (
               <Text style={s.shippingNote}>Use letters, numbers, or a hyphen.</Text>
@@ -153,6 +155,7 @@ export default function CartScreen() {
             <Button label="Clear Cart" icon="trash-outline" variant="ghost" onPress={clear} style={{ marginTop: 8 }} />
           </View>
         )}
+        </Pressable>
       </ScrollView>
       {undo ? (
         <Pressable
@@ -168,7 +171,7 @@ export default function CartScreen() {
         </Pressable>
       ) : null}
     <InAppCheckout url={checkoutUrl} onClose={() => setCheckoutUrl(null)} onComplete={clear} />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
