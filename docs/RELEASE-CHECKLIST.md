@@ -9,13 +9,14 @@ Docs only. Do not run a build, submit, or publish from this checklist until Jami
 - Confirm the staging catalog is not the production Shopify admin token. The app still calls Base44 `getShopifyProducts` and `createCheckout`.
 - Walk shop, product, cart, sign-in, and the membership screen. Membership products will be missing until the store ids exist. That empty state is expected.
 - Confirm Juke product links show “Not available here” and do not enter the cart.
+- Walk the flows in `docs/qa/sweep-2026-12-12.md` on a device, including VoiceOver or TalkBack and Reduce Motion.
 
 ## Jamil's approvals
 
 - Membership product ids created in App Store Connect and Play Console, Paid Applications Agreement accepted, and server keys kept off the app. See `HANDOFF.md`.
 - A new EAS build, only after Jamil approves it, on image `macos-tahoe-26.6-xcode-27.1`. The `9beeef0` store binary has no scene manifest.
 - Customer Account shop id and client id stay placeholders until Jamil supplies them. Do not invent them.
-- APNs and FCM keys stay out of the repo. Push stays off.
+- APNs and FCM keys stay out of the repo. Push stays off. The `expo-notifications` plugin is registered for a later build.
 - Ad-hoc iOS credentials before a preview build can queue.
 - Google redirect URI `https://app.base44.com/api/apps/auth/callback` on the OAuth client that starts `52310832602-6eg7`.
 - Publish `docs/site-files/` on the apex and www hosts. `www` must not 301 the association file.

@@ -47,7 +47,6 @@ export function resolveRuntimeConfig(env: Record<string, string | undefined> = p
 export const config = resolveRuntimeConfig();
 
 export const SHOP_DOMAIN = 'https://www.shoponlythefinest.com';
-export const CATALOG_URL = `${SHOP_DOMAIN}/catalog`;
 /** Free shipping starts at this subtotal, in dollars. The cart message reads this number. */
 export const FREE_SHIPPING_THRESHOLD = 100;
 export const MAX_LINE_QUANTITY = 10;

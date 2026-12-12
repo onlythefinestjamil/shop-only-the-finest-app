@@ -8,7 +8,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { palette, radii as tokenRadii, spacing as tokenSpacing, typeScale } from './designTokens';
+import { palette } from './designTokens';
 import { CormorantGaramond_300Light, CormorantGaramond_500Medium } from '@expo-google-fonts/cormorant-garamond';
 import {
   SpaceGrotesk_400Regular,
@@ -29,18 +29,14 @@ export interface ThemeTokens {
   surfaceRaised: string;
   surfaceMuted: string;
   surfaceAccent: string;
-  surfaceGlass: string;
-  surfaceHolographic: string;
   // borders
   border: string;
   borderSubtle: string;
-  borderGlow: string;
   // text
   text: string;
   textMuted: string;
   textSecondary: string;
   textTertiary: string;
-  textGlow: string;
   // accents
   primary: string;
   primaryMuted: string;
@@ -52,10 +48,6 @@ export interface ThemeTokens {
   // layout
   cardRadius: number;
   buttonRadius: number;
-  glowOpacity: number;
-  hudColor: string;
-  gridColor: string;
-  bracketColor: string;
   // typography — exact site fonts
   /** Headings — Cormorant Garamond (site serif) */
   fontHeading: string;
@@ -74,16 +66,12 @@ const darkTheme: ThemeTokens = {
   surfaceRaised: '#181818',
   surfaceMuted: '#161616',
   surfaceAccent: '#1a1a1a',
-  surfaceGlass: '#141414',
-  surfaceHolographic: '#141414',
   border: '#222222',
   borderSubtle: '#181818',
-  borderGlow: '#222222',
   text: '#f5f5f5',
   textMuted: '#b5b5b5',
   textSecondary: '#cccccc',
   textTertiary: '#9a9a9a',
-  textGlow: '#f5f5f5',
   primary: '#ffffff',
   primaryMuted: '#333333',
   secondary: palette.gold,
@@ -93,10 +81,6 @@ const darkTheme: ThemeTokens = {
   error: palette.errorOnDark,
   cardRadius: 12,
   buttonRadius: 10,
-  glowOpacity: 0,
-  hudColor: '#888888',
-  gridColor: '#111111',
-  bracketColor: '#222222',
   // typography — exact site fonts (loaded in root layout)
   fontHeading: 'CormorantGaramond_300Light',
   fontHeadingMedium: 'CormorantGaramond_500Medium',
@@ -115,14 +99,6 @@ export const appFonts = {
   SpaceGrotesk_600SemiBold,
   SpaceGrotesk_700Bold,
 };
-
-// ---------------------------------------------------------------------------
-// Typography
-// ---------------------------------------------------------------------------
-
-export const type = typeScale;
-export const spacing = tokenSpacing;
-export const radii = tokenRadii;
 
 const lightTheme: ThemeTokens = {
   ...darkTheme,
