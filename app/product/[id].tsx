@@ -21,6 +21,7 @@ import { useCart } from '../../lib/cartContext';
 import { catalogStockLabel, findVariantForSelection } from '../../lib/catalogMapping';
 import { formatPrice, createCheckoutUrl } from '../../lib/shopify';
 import { Button } from '../../components/Button';
+import InAppCheckout from '../../components/InAppCheckout';
 import { copy } from '../../lib/copy';
 
 export default function ProductDetailScreen() {
@@ -42,6 +43,7 @@ export default function ProductDetailScreen() {
     track('view_item', { item_id: product.id, item_name: product.title, price: product.price });
   }, [product]);
   const [busy, setBusy] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
 
   const defaultSelection = useMemo(() => {
     if (!product) return {};
@@ -117,14 +119,15 @@ export default function ProductDetailScreen() {
       Alert.alert('Out of stock', 'This variant is currently unavailable.');
       return;
     }
+    if (busy) return;
     setBusy(true);
-    const url = await createCheckoutUrl([{ variantId: selectedVariant.id, quantity: 1 }]);
+    const url = await createCheckoutUrl([{ variantId: selectedVariant.id, quantity: 1 }]).catch(() => null);
     setBusy(false);
     if (!url) {
       Alert.alert('Checkout', 'Could not start checkout. Try again in a moment.');
       return;
     }
-    Linking.openURL(url).catch(() => Alert.alert('Unable to open', 'Could not open checkout.'));
+    setCheckoutUrl(url);
   };
 
   const setOption = (name: string, value: string) => {
@@ -136,7 +139,7 @@ export default function ProductDetailScreen() {
     <View style={s.screen}>
       {/* Top bar */}
       <View style={[s.topBar, { paddingTop: insets.top + 8 }]}>
-        <Pressable style={s.backBtn} onPress={() => router.back()} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" style={s.backBtn} onPress={() => router.back()} hitSlop={10}>
           <Ionicons name="chevron-back" size={26} color={theme.text} />
         </Pressable>
         <Text style={s.topBarTitle} numberOfLines={1}>{product.collection || product.vendor}</Text>
@@ -282,6 +285,7 @@ export default function ProductDetailScreen() {
           </Pressable>
         </View>
       </ScrollView>
+      <InAppCheckout url={checkoutUrl} onClose={() => setCheckoutUrl(null)} onComplete={() => {}} />
     </View>
   );
 }

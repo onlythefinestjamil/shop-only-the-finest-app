@@ -29,7 +29,7 @@ export default function CollectionScreen() {
       <ScrollView contentContainerStyle={s.content}>
         <Text style={s.title}>{collection?.title ?? 'Collection'}</Text>
         {list.length === 0 ? (
-          <Text style={s.empty}>Nothing in this collection yet. The handle is `{handle}`.</Text>
+          <Text style={s.empty}>Nothing in this collection yet.</Text>
         ) : (
           <View style={s.grid}>
             {list.map((product) => (
