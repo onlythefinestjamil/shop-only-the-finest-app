@@ -14,7 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@base44/sdk';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
-import { readAccessToken } from './authToken';
+import { buildSocialLoginUrl, readAccessToken } from './authToken';
 import { getBase44Client, resetBase44Client } from './base44';
 import { config } from './config';
 
@@ -139,8 +139,7 @@ export async function socialLogin(provider: SocialProvider): Promise<User> {
   const client = getBase44Client();
   WebBrowser.maybeCompleteAuthSession();
   const redirect = `${config.appBaseUrl.replace(/\/$/, '')}/auth`;
-  const path = provider === 'google' ? '' : `/${provider}`;
-  const loginUrl = `${config.appBaseUrl.replace(/\/$/, '')}/api/apps/auth${path}/login?app_id=${encodeURIComponent(config.appId)}&from_url=${encodeURIComponent(redirect)}`;
+  const loginUrl = buildSocialLoginUrl(config.appBaseUrl, config.appId, provider);
   const result = await WebBrowser.openAuthSessionAsync(loginUrl, redirect, {
     preferEphemeralSession: true,
     preferUniversalLinks: true,

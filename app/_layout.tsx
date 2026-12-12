@@ -14,6 +14,7 @@ import { ThemeProvider, appFonts } from '../lib/theme';
 import { AuthProvider } from '../lib/authContext';
 import { CartProvider } from '../lib/cartContext';
 import { CatalogProvider } from '../lib/catalogContext';
+import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => { /* already hidden — fine */ });
 
@@ -32,6 +33,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
+      <AppErrorBoundary>
       <AuthProvider>
         <CartProvider>
           <CatalogProvider>
@@ -47,6 +49,7 @@ export default function RootLayout() {
           </CatalogProvider>
         </CartProvider>
       </AuthProvider>
+      </AppErrorBoundary>
     </ThemeProvider>
   );
 }

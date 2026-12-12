@@ -1,0 +1,38 @@
+export type CartLineAmounts = {
+  key: string;
+  price: number;
+  quantity: number;
+};
+
+export function variantCartKey(
+  productId: string,
+  variant: { id: string; selectedOptions: { name: string; value: string }[] },
+): string {
+  if (variant.id) return variant.id;
+  return `${productId}-${variant.selectedOptions.map((option) => `${option.name}:${option.value}`).join('|')}`;
+}
+
+export function addCartLine<T extends CartLineAmounts>(lines: T[], line: T): T[] {
+  const existing = lines.find((item) => item.key === line.key);
+  if (!existing) return [...lines, line];
+  return lines.map((item) => (item.key === line.key ? { ...item, quantity: item.quantity + line.quantity } : item));
+}
+
+export function setCartQuantity<T extends CartLineAmounts>(lines: T[], key: string, quantity: number): T[] {
+  if (quantity <= 0) return lines.filter((item) => item.key !== key);
+  return lines.map((item) => (item.key === key ? { ...item, quantity } : item));
+}
+
+export function removeCartLine<T extends { key: string }>(lines: T[], key: string): T[] {
+  return lines.filter((item) => item.key !== key);
+}
+
+export function cartCount(lines: { quantity: number }[]): number {
+  return lines.reduce((sum, line) => sum + line.quantity, 0);
+}
+
+/** Subtotal in dollars, summed in cents so 19.99 × 2 stays 39.98. */
+export function cartSubtotal(lines: { price: number; quantity: number }[]): number {
+  const cents = lines.reduce((sum, line) => sum + Math.round(line.price * 100) * line.quantity, 0);
+  return cents / 100;
+}

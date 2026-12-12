@@ -7,6 +7,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useCallback, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { addCartLine, cartCount as countLines, cartSubtotal, removeCartLine, setCartQuantity, variantCartKey } from './cartMath';
 import type { ShopifyProduct, ShopifyVariant } from './shopify';
 
 export interface CartLine {
@@ -37,10 +38,6 @@ interface CartContextValue {
 const CART_KEY = '@otf/cart';
 const CartContext = createContext<CartContextValue | null>(null);
 
-function variantKey(productId: string, variant: ShopifyVariant): string {
-  return variant.id || `${productId}-${variant.selectedOptions.map((o) => `${o.name}:${o.value}`).join('|')}`;
-}
-
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
 
@@ -65,31 +62,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (product: ShopifyProduct, variant: ShopifyVariant, quantity = 1) => {
-      const key = variantKey(product.id, variant);
+      const key = variantCartKey(product.id, variant);
       const options: Record<string, string> = {};
       variant.selectedOptions.forEach((o) => {
         options[o.name] = o.value;
       });
       setLines((prev) => {
-        const existing = prev.find((l) => l.key === key);
-        let next: CartLine[];
-        if (existing) {
-          next = prev.map((l) => (l.key === key ? { ...l, quantity: l.quantity + quantity } : l));
-        } else {
-          const line: CartLine = {
-            key,
-            productId: product.id,
-            variantId: variant.id,
-            title: product.title,
-            variantTitle: variant.title,
-            price: variant.price,
-            image: product.image,
-            quantity,
-            options,
-            url: product.url,
-          };
-          next = [...prev, line];
-        }
+        const line: CartLine = {
+          key,
+          productId: product.id,
+          variantId: variant.id,
+          title: product.title,
+          variantTitle: variant.title,
+          price: variant.price,
+          image: product.image,
+          quantity,
+          options,
+          url: product.url,
+        };
+        const next = addCartLine(prev, line);
         AsyncStorage.setItem(CART_KEY, JSON.stringify(next)).catch(() => {});
         return next;
       });
@@ -100,7 +91,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const updateQuantity = useCallback(
     (key: string, quantity: number) => {
       setLines((prev) => {
-        const next = quantity <= 0 ? prev.filter((l) => l.key !== key) : prev.map((l) => (l.key === key ? { ...l, quantity } : l));
+        const next = setCartQuantity(prev, key, quantity);
         AsyncStorage.setItem(CART_KEY, JSON.stringify(next)).catch(() => {});
         return next;
       });
@@ -110,7 +101,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const removeItem = useCallback((key: string) => {
     setLines((prev) => {
-      const next = prev.filter((l) => l.key !== key);
+      const next = removeCartLine(prev, key);
       AsyncStorage.setItem(CART_KEY, JSON.stringify(next)).catch(() => {});
       return next;
     });
@@ -118,8 +109,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => persist([]), [persist]);
 
-  const count = useMemo(() => lines.reduce((sum, l) => sum + l.quantity, 0), [lines]);
-  const subtotal = useMemo(() => lines.reduce((sum, l) => sum + l.price * l.quantity, 0), [lines]);
+  const count = useMemo(() => countLines(lines), [lines]);
+  const subtotal = useMemo(() => cartSubtotal(lines), [lines]);
 
   const value = useMemo<CartContextValue>(
     () => ({ lines, count, subtotal, addItem, updateQuantity, removeItem, clear }),

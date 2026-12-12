@@ -27,6 +27,7 @@ import {
 import { SHOP_DOMAIN } from './config';
 import rawSeedCatalog from './seedCatalog.json';
 import { adminCatalogProxyEnabled } from './launchFlags';
+import { withRetry } from './retry';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -184,11 +185,13 @@ function filterCatalog(catalog: ShopifyProduct[], query?: string, collection?: s
 
 export async function fetchProducts(query?: string, collection?: string): Promise<ShopifyProduct[] | null> {
   if (adminCatalogProxyEnabled()) return null;
-  const client = getBase44Client();
   try {
-    const result = await client.functions.invoke('getShopifyProducts', {
-      query: query ?? '',
-      collection: collection ?? '',
+    const result = await withRetry(() => {
+      const client = getBase44Client();
+      return client.functions.invoke('getShopifyProducts', {
+        query: query ?? '',
+        collection: collection ?? '',
+      });
     });
     const list = (result as Record<string, unknown>)?.products;
     if (Array.isArray(list) && list.length > 0) {
@@ -211,9 +214,11 @@ export async function fetchProducts(query?: string, collection?: string): Promis
 export async function createCheckoutUrl(lineItems: { variantId: string; quantity: number }[]): Promise<string | null> {
   const items = lineItems.filter((line) => line.variantId && line.quantity > 0);
   if (items.length === 0) return null;
-  const client = getBase44Client();
   try {
-    const result = await client.functions.invoke('createCheckout', { lineItems: items });
+    const result = await withRetry(() => {
+      const client = getBase44Client();
+      return client.functions.invoke('createCheckout', { lineItems: items });
+    });
     const url = (result as Record<string, unknown>)?.checkoutUrl ?? (result as Record<string, unknown>)?.url;
     if (typeof url === 'string' && url.startsWith('http')) return url;
   } catch {
