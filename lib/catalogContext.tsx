@@ -6,6 +6,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from 'react';
 import { copy } from './copy';
+import { prefetchProductImages } from './images';
 import { isJukeMerch } from './jukeCatalog';
 import { fetchProducts, SEED_PRODUCTS, type ShopifyProduct } from './shopify';
 
@@ -31,6 +32,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const applyCatalog = useCallback((fetched: ShopifyProduct[] | null) => {
+    const next = fetched && fetched.length > 0 ? fetched : SEED_PRODUCTS;
+    prefetchProductImages(next.map((product) => product.image));
     if (fetched && fetched.length > 0) {
       setProducts(fetched);
       setLive(true);

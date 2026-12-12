@@ -56,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: async (email, password) => {
         try {
           const user = await loginBase44(email, password);
+          track('login', { method: 'email' });
           setState({ status: 'signed_in', user, error: null });
         } catch (error) {
           setState((current) => ({ ...current, error: authErrorMessage(error) }));
@@ -84,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginSocial: async (provider: 'google' | 'apple' | 'facebook') => {
         try {
           const user = await socialLogin(provider);
+          track('login', { method: provider });
           setState({ status: 'signed_in', user, error: null });
         } catch (error) {
           setState((current) => ({ ...current, error: authErrorMessage(error) }));

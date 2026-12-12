@@ -3,7 +3,7 @@
  * Pulls from the Base44/Shopify catalog with seed fallback.
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +19,7 @@ import { SectionHeader } from '../../components/SectionHeader';
 import { ProductCard } from '../../components/ProductCard';
 import { CachedImage } from '../../components/CachedImage';
 import { iosKeyboardBehavior, searchEntry } from '../../lib/textEntry';
+import { track } from '../../lib/analytics';
 
 export default function ShopScreen() {
   const theme = useTheme();
@@ -38,6 +39,10 @@ export default function ShopScreen() {
   }, [search, query, activeCollection, sort]);
 
   const hero = useMemo(() => heroProducts(products), [products]);
+  const openProduct = useCallback((handle: string) => {
+    Keyboard.dismiss();
+    router.push({ pathname: '/product/[id]', params: { id: handle } });
+  }, [router]);
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
@@ -71,10 +76,13 @@ export default function ShopScreen() {
             value={query}
             onChangeText={setQuery}
             {...searchEntry}
-            onSubmitEditing={Keyboard.dismiss}
+            onSubmitEditing={() => {
+              track('search', { length: query.trim().length });
+              Keyboard.dismiss();
+            }}
           />
           {query.length > 0 && (
-            <Pressable onPress={() => setQuery('')} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')} hitSlop={8}>
               <Ionicons name="close-circle" size={18} color={theme.textMuted} />
             </Pressable>
           )}
@@ -151,13 +159,7 @@ export default function ShopScreen() {
         }
         renderItem={({ item }) => (
           <View style={s.gridCell}>
-            <ProductCard
-              product={item}
-              onPress={() => {
-                Keyboard.dismiss();
-                router.push({ pathname: '/product/[id]', params: { id: item.handle } });
-              }}
-            />
+            <ProductCard product={item} onOpen={openProduct} />
           </View>
         )}
         ListEmptyComponent={

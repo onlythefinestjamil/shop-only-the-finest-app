@@ -1,11 +1,15 @@
 # Shop startup and list performance
 
-No iOS simulator ran in this environment, so there is no device millisecond trace. The change is structural.
+No iOS simulator ran here, so there is no device millisecond trace. `lib/startup.ts` records milliseconds from module load until the root layout hides the splash after fonts. Development builds log `startup <ms>`. Capture that on the Mac for a real number.
 
-## Before
+## Lists
 
-Shop mounted every product card inside one `ScrollView`. The seed is 116 products, so the first paint built the full grid. Images used the original Shopify CDN url with no width.
+Shop, collection, and favorites grids use FlashList with two columns. Off-screen cards are recycled. `ProductCard` is memoized and receives a stable `onOpen`, so a parent render does not rebuild the card when the product object is unchanged.
 
-## After
+## Images
 
-Shop renders the grid with FlashList (`numColumns: 2`), so off-screen cards are recycled. `CachedImage` asks `cdn.shopify.com` for `width=480` on cards and `width=800` elsewhere. `ProductCard` is memoized. Root layout logs `startup <ms>` in development from the moment `lib/startup.ts` loads until fonts are ready. Capture that log on Jamil's Mac for a real before/after number.
+`CachedImage` uses `expo-image` with `cachePolicy="memory-disk"` and asks the Shopify CDN for a width: 480 on cards, 360 on lookbook thumbnails, 800 on the product hero. After the catalog resolves, the first 12 photos are prefetched. A failed prefetch does not block the first paint.
+
+## Bundle
+
+A Metro export was not run. The largest catalog file in the repo is `lib/seedCatalog.json` at 510,976 bytes (92 products after the Juke list was removed). Do not treat that number as the App Store binary size.

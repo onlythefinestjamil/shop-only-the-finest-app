@@ -50,6 +50,10 @@ export default function CartScreen() {
       Alert.alert('Stock check', copy.cart.stock);
       return;
     }
+    if (discountDraft.trim() && !sanitizeDiscountCode(discountDraft)) {
+      Alert.alert('Discount', 'Use letters, numbers, or a hyphen.');
+      return;
+    }
     const lineItems = lines
       .filter((l) => l.variantId)
       .map((l) => ({ variantId: l.variantId, quantity: l.quantity }));
@@ -170,7 +174,14 @@ export default function CartScreen() {
           <Text style={s.undoText}>Removed {undo.title}. Undo</Text>
         </Pressable>
       ) : null}
-    <InAppCheckout url={checkoutUrl} onClose={() => setCheckoutUrl(null)} onComplete={clear} />
+    <InAppCheckout
+      url={checkoutUrl}
+      onClose={() => setCheckoutUrl(null)}
+      onComplete={() => {
+        track('purchase', { value: subtotal, items: count });
+        clear();
+      }}
+    />
     </KeyboardAvoidingView>
   );
 }

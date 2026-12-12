@@ -20,6 +20,9 @@ export default function CollectionScreen() {
   const s = styles(theme);
   const collection = SHOP_COLLECTIONS.find((item) => item.handle === routeKey);
   const list = collection ? filterByCollection(products, collection.handle) : [];
+  const openProduct = (handle: string) => {
+    router.push({ pathname: '/product/[id]', params: { id: handle } });
+  };
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
@@ -51,7 +54,7 @@ export default function CollectionScreen() {
         }
         renderItem={({ item }) => (
           <View style={s.cell}>
-            <ProductCard product={item} onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.handle } })} />
+            <ProductCard product={item} onOpen={openProduct} />
           </View>
         )}
       />

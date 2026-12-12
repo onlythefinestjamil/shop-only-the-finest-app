@@ -12,10 +12,10 @@ import { formatPrice, type ShopifyProduct } from '../lib/shopify';
 
 export interface ProductCardProps {
   product: ShopifyProduct;
-  onPress: () => void;
+  onOpen: (handle: string) => void;
 }
 
-export const ProductCard = React.memo(function ProductCard({ product, onPress }: ProductCardProps) {
+export const ProductCard = React.memo(function ProductCard({ product, onOpen }: ProductCardProps) {
   const theme = useTheme();
   const s = styles(theme);
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
@@ -25,7 +25,7 @@ export const ProductCard = React.memo(function ProductCard({ product, onPress }:
       accessibilityRole="button"
       accessibilityLabel={`${product.title}, ${formatPrice(product.price)}`}
       style={({ pressed }) => [s.card, pressed && s.cardPressed]}
-      onPress={onPress}
+      onPress={() => onOpen(product.handle)}
     >
       <View style={s.imageWrap}>
         {product.image ? (
@@ -47,7 +47,7 @@ export const ProductCard = React.memo(function ProductCard({ product, onPress }:
           <Text style={s.price}>{formatPrice(product.price)}</Text>
           {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
         </View>
-        <Pressable style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={onPress}>
+        <Pressable style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={() => onOpen(product.handle)}>
           <Text style={s.quickViewText}>Quick View</Text>
         </Pressable>
       </View>

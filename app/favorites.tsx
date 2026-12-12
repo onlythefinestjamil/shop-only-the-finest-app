@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -16,6 +17,9 @@ export default function FavoritesScreen() {
   const favorites = useFavorites();
   const s = styles(theme);
   const saved = products.filter((product) => favorites.has(product));
+  const openProduct = (handle: string) => {
+    router.push({ pathname: '/product/[id]', params: { id: handle } });
+  };
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
@@ -26,30 +30,35 @@ export default function FavoritesScreen() {
         <Text style={s.eyebrow}>Saved</Text>
         <View style={{ width: 24 }} />
       </View>
-      <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>{copy.favorites.title}</Text>
-        <Text style={s.body}>{favoritesSyncEnabled() ? copy.favorites.synced : copy.favorites.local}</Text>
-        {!favorites.ready ? (
-          <View style={s.empty}>
-            <ActivityIndicator color={theme.text} />
-            <Text style={s.emptyBody}>{copy.favorites.loading}</Text>
-          </View>
-        ) : saved.length === 0 ? (
-          <View style={s.empty}>
-            <Ionicons name="heart-outline" size={42} color={theme.textMuted} />
-            <Text style={s.emptyTitle}>{copy.favorites.emptyTitle}</Text>
-            <Text style={s.emptyBody}>{copy.favorites.emptyBody}</Text>
-          </View>
-        ) : (
-          <View style={s.grid}>
-            {saved.map((product) => (
-              <View key={product.id} style={s.cell}>
-                <ProductCard product={product} onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.id } })} />
+      <FlashList
+        data={favorites.ready ? saved : []}
+        numColumns={2}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={s.content}
+        ListHeaderComponent={
+          <View>
+            <Text style={s.title}>{copy.favorites.title}</Text>
+            <Text style={s.body}>{favoritesSyncEnabled() ? copy.favorites.synced : copy.favorites.local}</Text>
+            {!favorites.ready ? (
+              <View style={s.empty}>
+                <ActivityIndicator color={theme.text} />
+                <Text style={s.emptyBody}>{copy.favorites.loading}</Text>
               </View>
-            ))}
+            ) : saved.length === 0 ? (
+              <View style={s.empty}>
+                <Ionicons name="heart-outline" size={42} color={theme.textMuted} />
+                <Text style={s.emptyTitle}>{copy.favorites.emptyTitle}</Text>
+                <Text style={s.emptyBody}>{copy.favorites.emptyBody}</Text>
+              </View>
+            ) : null}
+          </View>
+        }
+        renderItem={({ item }) => (
+          <View style={s.cell}>
+            <ProductCard product={item} onOpen={openProduct} />
           </View>
         )}
-      </ScrollView>
+      />
     </SafeAreaView>
   );
 }

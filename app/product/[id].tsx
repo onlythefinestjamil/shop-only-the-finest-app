@@ -166,6 +166,11 @@ export default function ProductDetailScreen() {
     setPicked({ productId: product.id, options: { ...selectedOptions, [name]: value } });
   };
 
+  const related = product ? relatedProducts(products, product) : [];
+  const openProduct = (handle: string) => {
+    router.push({ pathname: '/product/[id]', params: { id: handle } });
+  };
+
   return (
     <View style={s.screen}>
       {/* Top bar */}
@@ -304,12 +309,12 @@ export default function ProductDetailScreen() {
             ))}
           </View>
 
-          {relatedProducts(products, product).length > 0 ? (
+          {related.length > 0 ? (
             <View style={s.descWrap}>
               <Text style={s.descLabel}>RELATED</Text>
-              {relatedProducts(products, product).map((item) => (
+              {related.map((item) => (
                 <View key={item.id} style={{ marginBottom: 12 }}>
-                  <ProductCard product={item} onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.handle } })} />
+                  <ProductCard product={item} onOpen={openProduct} />
                 </View>
               ))}
             </View>
@@ -322,7 +327,7 @@ export default function ProductDetailScreen() {
                 const item = products.find((entry) => entry.handle === handle);
                 return item ? [(
                   <View key={item.id} style={{ marginBottom: 12 }}>
-                    <ProductCard product={item} onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.handle } })} />
+                    <ProductCard product={item} onOpen={openProduct} />
                   </View>
                 )] : [];
               })}
