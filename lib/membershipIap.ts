@@ -9,7 +9,7 @@
  * after the receipt function in docs/backend/membership-iap.md exists.
  */
 
-import { canStartPurchase, membershipProductIds, readMembershipOffer, storeSubscriptionIds, type MembershipOffer } from './membershipCatalog';
+import { acceptedMembershipPurchase, canStartPurchase, membershipProductIds, readMembershipOffer, storeSubscriptionIds, type MembershipOffer } from './membershipCatalog';
 
 export type PurchaseOutcome =
   | { status: 'received'; productId: string }
@@ -19,6 +19,8 @@ export type PurchaseOutcome =
 
 const NOT_READY = 'These subscriptions are not in the store yet, so nothing was charged.';
 const STORE_CLOSED = 'In-app purchase is not available in this build. A dev-client or store build is required.';
+const IN_PROGRESS = 'A membership purchase is already in progress.';
+let purchaseInFlight = false;
 
 type IapModule = typeof import('expo-iap');
 
@@ -65,14 +67,17 @@ export async function purchaseMembership(offer: MembershipOffer | undefined, pla
   if (!canStartPurchase(offer, platform) || !offer) {
     return { status: 'unavailable', message: NOT_READY };
   }
-  const iap = await loadIap();
-  if (!iap) return { status: 'unavailable', message: STORE_CLOSED };
+  if (purchaseInFlight) return { status: 'unavailable', message: IN_PROGRESS };
+  purchaseInFlight = true;
   try {
-    await iap.initConnection();
-  } catch {
-    return { status: 'unavailable', message: STORE_CLOSED };
-  }
-  return new Promise((resolve) => {
+    const iap = await loadIap();
+    if (!iap) return { status: 'unavailable', message: STORE_CLOSED };
+    try {
+      await iap.initConnection();
+    } catch {
+      return { status: 'unavailable', message: STORE_CLOSED };
+    }
+    return await new Promise((resolve) => {
     let settled = false;
     const finish = (outcome: PurchaseOutcome) => {
       if (settled) return;
@@ -82,6 +87,7 @@ export async function purchaseMembership(offer: MembershipOffer | undefined, pla
       resolve(outcome);
     };
     const updated = iap.purchaseUpdatedListener(async (purchase) => {
+      if (!acceptedMembershipPurchase(purchase.productId)) return;
       await iap.finishTransaction({ purchase, isConsumable: false }).catch(() => {});
       finish({ status: 'received', productId: purchase.productId });
     });
@@ -102,7 +108,10 @@ export async function purchaseMembership(offer: MembershipOffer | undefined, pla
         google,
       },
     }).catch(() => finish({ status: 'unavailable', message: NOT_READY }));
-  });
+    });
+  } finally {
+    purchaseInFlight = false;
+  }
 }
 
 export async function restoreMembership(): Promise<string[]> {

@@ -15,9 +15,15 @@ export const copy = {
   cart: {
     offline: 'Checkout needs a connection. Your cart stays on this device.',
     stock: 'An item in your cart is unavailable. Remove it before checkout.',
+    price: 'An item in your cart has no sellable price. Remove it before checkout.',
     jukeDropped: 'Juke The Movement pieces were removed from your cart. They are sold in the Juke app, not here.',
     emptyTitle: 'Your cart is empty',
     emptyBody: 'Browse the catalog to add the finest pieces.',
+  },
+  authReturn: {
+    title: 'Finishing sign-in',
+    body: 'If Profile does not open on its own, go there and try again. This screen does not show the return link.',
+    profile: 'Go to Profile',
   },
   welcome: {
     eyebrow: 'ONLY THE FINEST',

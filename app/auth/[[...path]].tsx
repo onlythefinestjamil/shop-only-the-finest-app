@@ -1,0 +1,35 @@
+import { ScrollView, StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Button } from '../../components/Button';
+import { copy } from '../../lib/copy';
+import { useTheme } from '../../lib/theme';
+
+/**
+ * Universal-link landing for /auth. The browser session already reads the
+ * callback. This screen must not read or show the URL, because it can carry
+ * an access token.
+ */
+export default function AuthReturnScreen() {
+  const theme = useTheme();
+  const router = useRouter();
+  const s = styles(theme);
+
+  return (
+    <SafeAreaView style={s.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={s.content}>
+        <Text style={s.title}>{copy.authReturn.title}</Text>
+        <Text style={s.body}>{copy.authReturn.body}</Text>
+        <Button label={copy.authReturn.profile} onPress={() => router.replace('/profile')} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = (t: ReturnType<typeof useTheme>) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: t.abyss },
+    content: { padding: 24, paddingTop: 48 },
+    title: { color: t.text, fontSize: 34, fontFamily: t.fontHeading, marginBottom: 12 },
+    body: { color: t.textSecondary, fontSize: 16, lineHeight: 24, fontFamily: t.fontBody, marginBottom: 24 },
+  });

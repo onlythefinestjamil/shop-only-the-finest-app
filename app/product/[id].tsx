@@ -30,6 +30,9 @@ import { copy } from '../../lib/copy';
 import { allowsMotion } from '../../lib/motion';
 import { isJukeMerch } from '../../lib/jukeCatalog';
 import { safeRouteKey, safeStoreUrl } from '../../lib/safeUrl';
+import { createSingleFlight } from '../../lib/checkoutGate';
+
+const buyNowFlight = createSingleFlight();
 
 export default function ProductDetailScreen() {
   const theme = useTheme();
@@ -143,18 +146,21 @@ export default function ProductDetailScreen() {
   };
 
   const handleBuyNow = async () => {
+    if (!buyNowFlight.start()) return;
     if (!live) {
+      buyNowFlight.finish();
       Alert.alert('Sample catalog', 'Live inventory is unavailable, so checkout is disabled.');
       return;
     }
-    if (!selectedVariant || !selectedVariant.available) {
+    if (!selectedVariant || !selectedVariant.available || !priceIsSellable(selectedVariant.price)) {
+      buyNowFlight.finish();
       Alert.alert('Out of stock', 'This variant is currently unavailable.');
       return;
     }
-    if (busy) return;
     setBusy(true);
     const url = await createCheckoutUrl([{ variantId: selectedVariant.id, quantity: 1 }]).catch(() => null);
     setBusy(false);
+    buyNowFlight.finish();
     if (!url) {
       Alert.alert('Checkout', 'Could not start checkout. Try again in a moment.');
       return;

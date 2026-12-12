@@ -49,7 +49,7 @@ export const ProductCard = React.memo(function ProductCard({ product, onOpen }: 
           <Text style={s.price}>{formatPrice(product.price)}</Text>
           {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
         </View>
-        <Pressable style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={() => onOpen(product.handle)}>
+        <Pressable accessible={false} importantForAccessibility="no" style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={() => onOpen(product.handle)}>
           <Text style={s.quickViewText}>Quick View</Text>
         </Pressable>
       </View>

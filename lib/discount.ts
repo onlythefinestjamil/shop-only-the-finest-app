@@ -31,8 +31,12 @@ export function withDiscountQuery(url: string, code: string | null): string {
   return parsed.toString();
 }
 
+export function shippingQualified(subtotal: number, threshold = FREE_SHIPPING_THRESHOLD): boolean {
+  return Math.round(threshold * 100) - Math.round(subtotal * 100) <= 0;
+}
+
 export function shippingMessage(subtotal: number, threshold = FREE_SHIPPING_THRESHOLD): string {
+  if (shippingQualified(subtotal, threshold)) return 'This order qualifies for free shipping.';
   const remainingCents = Math.round(threshold * 100) - Math.round(subtotal * 100);
-  if (remainingCents <= 0) return 'This order qualifies for free shipping.';
   return `Add $${(remainingCents / 100).toFixed(2)} for free shipping.`;
 }

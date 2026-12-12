@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addCartLine, setCartQuantity } from '../lib/cartMath';
 import { relatedProducts } from '../lib/catalogBrowse';
-import { cartPermalink, sanitizeDiscountCode, shippingMessage } from '../lib/discount';
+import { cartPermalink, sanitizeDiscountCode, shippingMessage, shippingQualified } from '../lib/discount';
 import { rememberHandle } from '../lib/recentlyViewed';
 import type { ShopifyProduct } from '../lib/shopify';
 
@@ -11,7 +11,9 @@ test('discount codes and free shipping stay within the config', () => {
   assert.equal(sanitizeDiscountCode('OTF10'), 'OTF10');
   assert.match(cartPermalink([{ variantId: '99', quantity: 1 }], 'OTF10'), /\/discount\/OTF10\?redirect=%2Fcart%2F99%3A1$/);
   assert.equal(shippingMessage(40), 'Add $60.00 for free shipping.');
+  assert.equal(shippingQualified(40), false);
   assert.equal(shippingMessage(100), 'This order qualifies for free shipping.');
+  assert.equal(shippingQualified(100), true);
 });
 
 test('cart lines cap quantity and related products skip the current one', () => {

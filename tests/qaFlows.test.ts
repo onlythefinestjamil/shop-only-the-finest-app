@@ -4,22 +4,33 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { hitSlopFor, MIN_HIT_PT } from '../lib/a11y';
-import { checkoutBlock } from '../lib/checkoutGate';
+import { checkoutBlock, createSingleFlight } from '../lib/checkoutGate';
 import { customerAccountGraphqlUrl, customerOrdersResult, mapCustomerAccountOrders, resolveCustomerAccount } from '../lib/customerAccount';
 import { dropAlertAction } from '../lib/pushNotifications';
 import { allowsMotion, setReducedMotion } from '../lib/motion';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('checkout stops for offline, stock, a bad code, and a missing variant', () => {
-  const base = { live: true, unavailableCount: 0, discountDraft: '', lineCount: 1, linesWithVariant: 1 };
+test('checkout stops for offline, stock, a bad code, a missing variant, and a bad price', () => {
+  const base = { live: true, unavailableCount: 0, unsellableCount: 0, discountDraft: '', lineCount: 1, linesWithVariant: 1 };
   assert.equal(checkoutBlock({ ...base, live: false }), 'offline');
   assert.equal(checkoutBlock({ ...base, unavailableCount: 1 }), 'stock');
+  assert.equal(checkoutBlock({ ...base, unsellableCount: 1 }), 'price');
   assert.equal(checkoutBlock({ ...base, discountDraft: 'bad code' }), 'discount');
   assert.equal(checkoutBlock({ ...base, linesWithVariant: 0 }), 'variant');
   assert.equal(checkoutBlock(base), null);
+  const flight = createSingleFlight();
+  assert.equal(flight.start(), true);
+  assert.equal(flight.start(), false);
+  flight.finish();
+  assert.equal(flight.start(), true);
   const sheet = fs.readFileSync(path.join(ROOT, 'components/InAppCheckout.tsx'), 'utf8');
   assert.equal(sheet.includes('accessibilityViewIsModal'), true);
+  const authReturn = fs.readFileSync(path.join(ROOT, 'app/auth/[[...path]].tsx'), 'utf8');
+  assert.equal(authReturn.includes('useLocalSearchParams'), false);
+  assert.equal(authReturn.includes('access_token'), false);
+  const tabs = fs.readFileSync(path.join(ROOT, 'app/(tabs)/_layout.tsx'), 'utf8');
+  assert.equal(tabs.includes("animation: reduced ? 'none' : 'fade'"), true);
 });
 
 test('quantity controls grow to a 44pt target', () => {

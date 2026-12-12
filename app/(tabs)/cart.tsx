@@ -11,10 +11,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCart } from '../../lib/cartContext';
-import { createCheckoutUrl, formatPrice } from '../../lib/shopify';
-import { sanitizeDiscountCode, shippingMessage } from '../../lib/discount';
+import { createCheckoutUrl, formatPrice, priceIsSellable } from '../../lib/shopify';
+import { sanitizeDiscountCode, shippingMessage, shippingQualified } from '../../lib/discount';
 import { lineTotal, unavailableLineKeys } from '../../lib/cartMath';
-import { checkoutBlock } from '../../lib/checkoutGate';
+import { checkoutBlock, createSingleFlight } from '../../lib/checkoutGate';
 import { hitSlopFor } from '../../lib/a11y';
 import { useCatalog } from '../../lib/catalogContext';
 import { track } from '../../lib/analytics';
@@ -23,6 +23,8 @@ import type { CartLine } from '../../lib/cartContext';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 import { discountEntry, iosKeyboardBehavior } from '../../lib/textEntry';
+
+const checkoutFlight = createSingleFlight();
 
 export default function CartScreen() {
   const theme = useTheme();
@@ -42,26 +44,35 @@ export default function CartScreen() {
   };
 
   const handleCheckout = async () => {
-    if (lines.length === 0 || checkingOut) return;
+    if (lines.length === 0 || !checkoutFlight.start()) return;
     const lineItems = lines
       .filter((l) => l.variantId)
       .map((l) => ({ variantId: l.variantId, quantity: l.quantity }));
     const block = checkoutBlock({
       live,
       unavailableCount: unavailableLineKeys(lines, products, live).length,
+      unsellableCount: lines.filter((line) => !priceIsSellable(line.price)).length,
       discountDraft,
       lineCount: lines.length,
       linesWithVariant: lineItems.length,
     });
     if (block === 'offline') {
+      checkoutFlight.finish();
       Alert.alert('Offline', copy.cart.offline);
       return;
     }
     if (block === 'stock' || block === 'variant') {
+      checkoutFlight.finish();
       Alert.alert('Stock check', copy.cart.stock);
       return;
     }
+    if (block === 'price') {
+      checkoutFlight.finish();
+      Alert.alert('Price', copy.cart.price);
+      return;
+    }
     if (block === 'discount') {
+      checkoutFlight.finish();
       Alert.alert('Discount', 'Use letters, numbers, or a hyphen.');
       return;
     }
@@ -69,6 +80,7 @@ export default function CartScreen() {
     setCheckingOut(true);
     const url = await createCheckoutUrl(lineItems, sanitizeDiscountCode(discountDraft)).catch(() => null);
     setCheckingOut(false);
+    checkoutFlight.finish();
     if (url) {
       setCheckoutUrl(url);
     } else {
@@ -145,7 +157,7 @@ export default function CartScreen() {
               <Text style={s.subtotalLabel}>Subtotal</Text>
               <Text style={s.subtotalValue}>{formatPrice(subtotal)}</Text>
             </View>
-            <Text style={s.shippingNote}>{shippingMessage(subtotal)}</Text>
+            <Text style={[s.shippingNote, !shippingQualified(subtotal) && { color: theme.textMuted }]}>{shippingMessage(subtotal)}</Text>
             <TextInput
               value={discountDraft}
               onChangeText={setDiscountDraft}

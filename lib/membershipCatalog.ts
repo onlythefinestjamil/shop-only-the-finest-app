@@ -18,6 +18,11 @@ export function isMembershipProduct(productId: string): boolean {
   return PRODUCT_IDS.has(productId);
 }
 
+/** A store callback for some other product is not an Inner Circle purchase. */
+export function acceptedMembershipPurchase(productId: string | undefined): boolean {
+  return typeof productId === 'string' && isMembershipProduct(productId);
+}
+
 /** Read a store product without assuming every expo-iap field is present. */
 export function readMembershipOffer(value: unknown): MembershipOffer | null {
   if (!value || typeof value !== 'object') return null;

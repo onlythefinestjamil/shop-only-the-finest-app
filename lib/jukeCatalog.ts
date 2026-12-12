@@ -53,7 +53,12 @@ const JUKE_TITLES = new Set<string>(JUKE_PRODUCTS.map((item) => item.title.toLow
 function handleFromUrl(url: string | undefined): string {
   if (!url) return '';
   const match = url.match(/\/(?:products|product)\/([^/?#]+)/i);
-  return match ? decodeURIComponent(match[1]) : '';
+  if (!match) return '';
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
 }
 
 export function isJukeMerch(product: JukeFields): boolean {
