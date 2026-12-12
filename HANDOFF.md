@@ -60,7 +60,11 @@ Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plug
 - Confirm `entities.User.delete` succeeds for the signed-in user. Base44 documents user deletion as service-role, so the button can 403 until a self-delete function exists.
 - Rotate the Apple submit identity that used to be in `eas.json` (it remains in git history): Apple ID `jukethemovement@icloud.com`, Team ID `W2SX6LJGC5`, ASC app id `6829373419`. Put replacements in EAS. Add the Play service-account key in EAS (submit track is `internal`).
 - The offline sample is complete for every product still on the public storefront. Purchase stays off while that sample is showing, so a snapshot is not sold as current stock.
-- `npm audit` reports 13 issues (5 high, 8 moderate). They move only with a breaking upgrade (`query-string` via `expo-router`, `ws` via `@base44/sdk`, `minimatch` via Expo's fingerprint, `uuid` via `@expo/ngrok`).
+- `npm audit` is 11 after a non-breaking lockfile bump (`engine.io-client` 6.6.9, `ws` 8.23.2). What remains needs a major upgrade. Do not apply it on this branch:
+  - `expo-router` 58.1.0 (high, `query-string` / `decode-uri-component`). Risk: leaves the Expo SDK 57 set.
+  - `expo` 52.0.49 (moderate, `minimatch` via `@expo/fingerprint`). Risk: the suggested fix is a downgrade off SDK 57.
+  - `react-native-svg` 10.0.0 (moderate, `css-what`). Risk: SDK 57 depends on svg 15.
+  - `uuid` under `@expo/ngrok` (moderate). No fix is published. Risk is limited to the dev tunnel, not store builds.
 - Hermes on Jamil's Windows PC is not paired yet.
 
 ## Decisions pending Jamil
@@ -76,3 +80,4 @@ Inner Circle and Membership in the app open the in-app tier list. They do not st
 
 - Recorded the preview-build blocker: no ad-hoc iOS credentials, so the build from `39875e7` never queued. Jamil sets those up with `eas credentials` or `eas device:create`.
 - Completed the offline seed from the public storefront product JSON (read only). 51 products that were capped at 12 variants now include their full variant lists (116 products, 2,498 variants). Nine handles are not published (`streetwear-unisex-heavyweight-drop-shoulder-100-cotton-tee-1`, `streetwear-unisex-100-cotton-loose-basic-tee-11`, `streetwear-unisex-100-cotton-loose-basic-tee-13`, `streetwear-unisex-100-cotton-loose-basic-tee-15`, `king-of-the-jungle-otf-x-dda`, `king-of-the-jungle-otf-x-dda-la-union-wave`, `streetwear-unisex-heavyweight-earth-tone-loose-fit-fog-100-cotton-shorts-4`, `streetwear-unisex-100-cotton-loose-basic-tee-4`, `streetwear-unisex-100-cotton-loose-basic-tee-5`) and were removed instead of inventing variants. SKUs were not copied.
+- `npm audit fix` (no `--force`) moved `ws` to 8.23.2 and `engine.io-client` to 6.6.9. 11 advisories remain and need a major upgrade; those were left in place.
