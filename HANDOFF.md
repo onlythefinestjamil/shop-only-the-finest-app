@@ -113,12 +113,17 @@ Matched titles:
 
 ## Decisions pending Jamil
 
-Flags live in `lib/launchFlags.ts`. Both stay `undecided`. Neither side is built.
+Flags live in `lib/launchFlags.ts`.
 
-1. **Membership: in-app purchase or web checkout.** In-app purchase satisfies App Store 3.1.1 and adds store fees and store review; web checkout keeps the existing site billing and risks rejection for digital subscriptions.
-2. **Shop OTF Admin catalog proxy (`https://otf-shopify-assistant.onrender.com`).** Shutting it down removes a public Admin API (SKUs, inventory ids, quantities, drafts, archived products); keeping it requires authentication, or the live catalog stays on the Base44 `getShopifyProducts` storefront function with a labeled sample fallback.
+1. **Membership is in-app purchase** (`MEMBERSHIP_CHECKOUT = 'iap'`). There is no web membership checkout. The app uses `expo-iap` 6.7.3 because it has an Expo config plugin, talks to StoreKit and Play Billing directly, and does not need a RevenueCat account or a public SDK key. `react-native-iap` 17 would also pull `react-native-nitro-modules`. It runs in a dev-client or store build, not Expo Go. Product ids in `lib/config.ts` are placeholders. A store receipt does not unlock a tier. The account-service spec is `docs/backend/membership-iap.md`.
+2. **Shop OTF Admin catalog proxy (`https://otf-shopify-assistant.onrender.com`).** Still open. The app does not call it. Shutting it down removes a public Admin API; leaving it public keeps that risk until it is authenticated or removed.
 
-Inner Circle and Membership in the app open the in-app tier list. They do not start a purchase.
+### Jamil's membership to-dos
+
+- Create these auto-renewable subscriptions in App Store Connect and the matching subscriptions in Play Console, using the ids in `lib/config.ts` (`com.onlythefinest.shop.membership.inner_circle`, `.member`, `.certified`, `.legacy`, `.vault`).
+- Accept the Paid Applications Agreement in App Store Connect, and finish the Play Console payments profile.
+- Keep the App Store Server API key and the Play service-account JSON on the server that will run `confirmMembershipReceipt`. Do not put them in the app.
+- The next dev-client or store binary has to be rebuilt before purchase buttons can reach the store. This branch does not start that build.
 
 ## Log
 
@@ -134,6 +139,7 @@ Inner Circle and Membership in the app open the in-app tier list. They do not st
 - Security review of `39875e7`: `engine.io-client` 6.6.9 and `ws` 8.23.2 were already patched. `overrides` pins a CommonJS build of `decode-uri-component` 0.5.1 so the `query-string` / `expo-router` highs clear without leaving SDK 57. `npm audit` is 8 moderate and 0 high. `docs/site-files/auth.html` is the script-light `/auth` page Jamil hosts so the storefront bundle does not read the token. Share text includes the product link. The hero carousel shows the product photo. Line totals use cent math.
 - Catalog, checkout, and auth callbacks are parsed with zod. A bad payload throws `ExternalResponseError` and the UI keeps the saved catalog or the cart permalink. CI prints a coverage report with no minimum. `expo-doctor` is 21/21. Unused `expo-blur` is removed.
 - First launch shows a welcome screen. Drop alerts stay behind the push flag. Empty search points at the Hero collection. Light and dark themes share `lib/designTokens.ts`. Offline checkout and sign-in are not queued. App Review notes are in `store/APP-REVIEW-NOTES.md`. The Orders schema and `getOrderTracking` spec are in `docs/backend/orders.md`. English copy lives in `lib/copy.ts`.
+- Inner Circle is in-app purchase only. `expo-iap` loads the placeholder subscription ids, starts a purchase, restores store purchases, and still keeps the tier locked until `confirmMembershipReceipt` exists. No store secret is in the repo.
 - Juke The Movement merch is out of this app. The 24 titles are listed under Juke merch. The offline seed is 92 products. Live catalog rows that match the same rule are dropped before search, collections, the hero carousel, and favorites. A Juke link explains that the piece is not sold here, and a saved Juke cart line is removed with a notice.
 - Favorites store the product handle, and a heart saved against a sample id still matches that product after the live catalog loads. Removing it clears both keys.
 - Buy Now opens the in-app checkout sheet. It does not leave the app, and it does not clear the cart. An unknown collection no longer prints the raw handle in backticks.

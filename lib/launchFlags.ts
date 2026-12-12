@@ -1,13 +1,10 @@
 /**
- * Owner decisions this branch does not resolve.
- *
- * membership checkout stays undecided: no StoreKit / Play Billing products,
- * and no web membership checkout.
- * The public Shopify Admin catalog proxy stays undecided: the app does not
- * call it, and this branch does not authenticate or shut that service down.
+ * Membership is in-app purchase. There is no web membership checkout.
+ * The public Shopify Admin catalog proxy stays undecided until Jamil's
+ * leave-as-is decision is recorded: the app does not call it.
  */
 
-export const MEMBERSHIP_CHECKOUT = 'undecided' as const;
+export const MEMBERSHIP_CHECKOUT = 'iap' as const;
 export const ADMIN_CATALOG_PROXY = 'undecided' as const;
 /** Local wishlist only. Base44 has no Favorite entity in this app. */
 export const FAVORITES_SYNC = 'local' as const;
@@ -19,10 +16,10 @@ export const PUSH_NOTIFICATIONS = 'off' as const;
 export type MembershipCheckoutDecision = typeof MEMBERSHIP_CHECKOUT;
 export type AdminCatalogProxyDecision = typeof ADMIN_CATALOG_PROXY;
 
-/** True only after Jamil chooses in-app purchase or web checkout and that path is built. */
+/** True only for the in-app purchase path. Web checkout is not a membership option. */
 export function membershipPurchaseEnabled(): boolean {
   const decision: string = MEMBERSHIP_CHECKOUT;
-  return decision === 'iap' || decision === 'web';
+  return decision === 'iap';
 }
 
 /** True only after Jamil chooses a safe catalog-proxy design and that path is built. */

@@ -16,7 +16,7 @@ app/
 ├── product/[id].tsx         # Variant selection and checkout
 ├── legal.tsx                # Privacy, terms, account deletion
 ├── about.tsx / faq.tsx / contact.tsx
-└── membership.tsx           # Tier list. Purchase is undecided.
+└── membership.tsx           # Inner Circle in-app subscriptions. No web checkout.
 lib/
 ├── config.ts                # Production default, staging switch
 ├── shopify.ts               # Base44 catalog + seedCatalog.json
@@ -63,7 +63,7 @@ Do not run EAS build or submit from this branch without Jamil.
 4. Privacy policy and terms links resolve. Account deletion is under Profile → Privacy and terms.
 5. Fill `store/app-store.md` and `store/play-store.md` placeholders. Play submit uses the internal track. Do not commit a service-account key.
 6. Host `apple-app-site-association` and `assetlinks.json` for `/auth`.
-7. Membership purchase and the public Admin catalog proxy stay undecided. See `HANDOFF.md`.
+7. Membership is in-app purchase. The public Admin catalog proxy is not called. See `HANDOFF.md`.
 
 ## Security
 

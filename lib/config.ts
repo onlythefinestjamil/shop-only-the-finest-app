@@ -62,6 +62,18 @@ export type ShopCollection = {
 
 export { isJukeMerch, JUKE_PRODUCTS } from './jukeCatalog';
 
+/**
+ * Auto-renewable subscription ids. Placeholders until Jamil creates them in
+ * App Store Connect and Play Console. No store shared secret or API key lives here.
+ */
+export const MEMBERSHIP_SUBSCRIPTIONS = [
+  { tier: 'Inner Circle', productId: 'com.onlythefinest.shop.membership.inner_circle' },
+  { tier: 'OTF Member', productId: 'com.onlythefinest.shop.membership.member' },
+  { tier: 'Certified Finest', productId: 'com.onlythefinest.shop.membership.certified' },
+  { tier: 'Legacy Dropbox', productId: 'com.onlythefinest.shop.membership.legacy' },
+  { tier: 'OTF Elite Vault', productId: 'com.onlythefinest.shop.membership.vault' },
+] as const;
+
 export const SHOP_COLLECTIONS: ShopCollection[] = [
   { handle: 'signature-graphics', title: 'Signature Graphics', match: ['t-shirt', 'tee', 'polo', 'crop top', 'graphic'] },
   { handle: 'sets', title: 'Sets', match: ['set', 'tracksuit', 'sweatsuit', 'bundle'] },

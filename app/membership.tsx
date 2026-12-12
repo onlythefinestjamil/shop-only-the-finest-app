@@ -1,14 +1,19 @@
 /**
- * Membership — Inner Circle tiers, described in the app.
- * Paid digital subscriptions stay off this screen until Jamil chooses
- * in-app purchase or web checkout. See lib/launchFlags.ts.
- * This screen describes the tiers. It does not open a checkout.
+ * Inner Circle membership is an in-app subscription.
+ * There is no web checkout. Store product ids are placeholders until Jamil
+ * creates them. A store receipt does not unlock the tier; see
+ * docs/backend/membership-iap.md.
  */
 
-import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Button } from '../components/Button';
+import { MEMBERSHIP_SUBSCRIPTIONS } from '../lib/config';
+import { loadMembershipOffers, purchaseMembership, restoreMembership } from '../lib/membershipIap';
+import type { MembershipOffer } from '../lib/membershipCatalog';
 import { useTheme } from '../lib/theme';
 
 type Tier = {
@@ -86,6 +91,34 @@ export default function MembershipScreen() {
   const theme = useTheme();
   const router = useRouter();
   const s = styles(theme);
+  const [offers, setOffers] = useState<MembershipOffer[]>([]);
+  const [storeIds, setStoreIds] = useState<string[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const refresh = () => {
+    loadMembershipOffers(Platform.OS).then(setOffers).catch(() => setOffers([]));
+    restoreMembership().then(setStoreIds).catch(() => setStoreIds([]));
+  };
+
+  useEffect(() => {
+    loadMembershipOffers(Platform.OS).then(setOffers).catch(() => setOffers([]));
+    restoreMembership().then(setStoreIds).catch(() => setStoreIds([]));
+  }, []);
+
+  const buy = async (productId: string) => {
+    const offer = offers.find((item) => item.productId === productId);
+    setBusyId(productId);
+    const outcome = await purchaseMembership(offer, Platform.OS);
+    setBusyId(null);
+    if (outcome.status === 'cancelled') return;
+    if (outcome.status === 'received') {
+      setNotice('The store accepted the purchase. Inner Circle stays locked until the account service confirms the receipt.');
+      refresh();
+      return;
+    }
+    setNotice(outcome.message);
+  };
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
@@ -103,11 +136,21 @@ export default function MembershipScreen() {
           <Text style={s.titleAccent}>Circle</Text>
         </Text>
         <Text style={s.sub}>
-          The tiers below describe the program. Purchasing a membership is undecided: this version has
-          neither in-app purchase nor web checkout for these tiers.
+          Membership is an in-app subscription. It is not sold on the website. Prices appear after App Store Connect and Play Console have the products.
         </Text>
+        {notice ? <Text style={s.notice}>{notice}</Text> : null}
+        {offers.length === 0 ? (
+          <Text style={s.notice}>Subscription products are not available from the store yet, so purchase and restore do nothing and nothing is charged.</Text>
+        ) : null}
+        {storeIds.length > 0 ? (
+          <Text style={s.notice}>This store account has a subscription. The app does not unlock it until the account service confirms the receipt.</Text>
+        ) : null}
 
-        {TIERS.map((tier) => (
+        {TIERS.map((tier) => {
+          const product = MEMBERSHIP_SUBSCRIPTIONS.find((item) => item.tier === tier.name);
+          const offer = offers.find((item) => item.productId === product?.productId);
+          const onStore = product ? storeIds.includes(product.productId) : false;
+          return (
           <View key={tier.name} style={[s.tierCard, tier.recommended && s.tierRecommended]}>
             {tier.recommended && (
               <View style={s.recommendedBadge}>
@@ -119,6 +162,7 @@ export default function MembershipScreen() {
                 <Text style={s.tierName}>{tier.name}</Text>
                 <Text style={s.tierTagline}>{tier.tagline}</Text>
               </View>
+              {offer?.displayPrice ? <Text style={s.tierTagline}>{offer.displayPrice}</Text> : null}
             </View>
 
             {tier.features.map((feature) => (
@@ -127,8 +171,26 @@ export default function MembershipScreen() {
                 <Text style={s.featureText}>{feature}</Text>
               </View>
             ))}
+            <Button
+              label={onStore ? 'Subscribed on this store account' : 'Subscribe'}
+              icon="card"
+              variant={tier.recommended ? 'primary' : 'secondary'}
+              disabled={!offer || onStore}
+              loading={busyId === product?.productId}
+              onPress={() => {
+                if (product) buy(product.productId).catch(() => setNotice('The store could not start the subscription.'));
+              }}
+              style={{ marginTop: 8 }}
+            />
           </View>
-        ))}
+          );
+        })}
+        <Button label="Restore purchases" icon="refresh" variant="ghost" onPress={() => restoreMembership().then((ids) => {
+          setStoreIds(ids);
+          setNotice(ids.length > 0
+            ? 'A previous subscription was found on this store account. It stays locked until the account service confirms the receipt.'
+            : 'No membership subscription was found on this store account.');
+        }).catch(() => setNotice('Restore is not available in this build.'))} style={{ marginHorizontal: 20 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -163,7 +225,8 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginBottom: 10,
     },
     titleAccent: { color: t.secondary, fontFamily: t.fontHeadingMedium },
-    sub: { color: t.textMuted, fontSize: 13, lineHeight: 19, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 26 },
+    sub: { color: t.textMuted, fontSize: 13, lineHeight: 19, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 12 },
+    notice: { color: t.warning, fontSize: 13, lineHeight: 18, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 14 },
     tierCard: {
       marginHorizontal: 20,
       marginBottom: 18,

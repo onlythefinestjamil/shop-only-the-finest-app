@@ -28,10 +28,10 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-test('membership purchase and the admin catalog proxy stay undecided', () => {
-  assert.equal(MEMBERSHIP_CHECKOUT, 'undecided');
+test('membership is in-app purchase and the admin catalog proxy stays undecided', () => {
+  assert.equal(MEMBERSHIP_CHECKOUT, 'iap');
   assert.equal(ADMIN_CATALOG_PROXY, 'undecided');
-  assert.equal(membershipPurchaseEnabled(), false);
+  assert.equal(membershipPurchaseEnabled(), true);
   assert.equal(adminCatalogProxyEnabled(), false);
   assert.equal(FAVORITES_SYNC, 'local');
   assert.equal(ORDER_TRACKING, 'scaffold');

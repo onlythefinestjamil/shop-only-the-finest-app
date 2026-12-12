@@ -21,13 +21,13 @@ const SECTIONS = [
   {
     icon: 'diamond',
     title: 'Inner Circle',
-    sub: 'The private community — early access, exclusives, and members-only content. Purchase is not offered in this version.',
+    sub: 'The private community. Membership is an in-app subscription, not a website checkout.',
     route: '/membership',
   },
   {
     icon: 'card',
     title: 'Membership',
-    sub: 'Membership tiers are described in the app. Paid subscriptions are not sold here.',
+    sub: 'Open the tier list to subscribe or restore a purchase. The store products are not configured yet.',
     route: '/membership',
   },
   {
