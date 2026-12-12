@@ -24,7 +24,7 @@ Copy `assetlinks.json` to both:
 
 Replace `REPLACE_WITH_APP_SIGNING_SHA256` with the SHA-256 of the Play app-signing certificate from Play Console or `eas credentials`. Do not commit the real fingerprint into the app repo if it is treated as a signing artifact. This placeholder file is the template only.
 
-Android App Links for `/auth`, `/product`, `/collections`, and `/cart` stay unverified until that fingerprint is published.
+Android App Links for `/auth`, `/product`, `/products`, `/collections`, and `/cart` stay unverified until that fingerprint is published. `/products/{handle}` is the Shopify path. The app redirects it to `/product/{handle}`.
 
 ## /auth
 

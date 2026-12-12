@@ -8,6 +8,7 @@
           "/auth",
           "/auth/*",
           "/product/*",
+          "/products/*",
           "/collections/*",
           "/cart",
           "/cart/*"

@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeWebView } from './SafeWebView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,15 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
   useEffect(() => {
     completedRef.current = false;
   }, [url]);
+
+  useEffect(() => {
+    if (!url) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose(false);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [url, onClose]);
 
   if (!url) return null;
 

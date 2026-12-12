@@ -16,7 +16,7 @@ export default function AuthReturnScreen() {
   const s = styles(theme);
 
   return (
-    <SafeAreaView style={s.safe} edges={['top']}>
+    <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={s.content}>
         <Text style={s.title}>{copy.authReturn.title}</Text>
         <Text style={s.body}>{copy.authReturn.body}</Text>

@@ -51,6 +51,18 @@
     "android": {
       "package": "com.onlythefinest.shop",
       "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_CONTACTS",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "intentFilters": [
         {
           "action": "VIEW",
@@ -75,6 +87,16 @@
               "scheme": "https",
               "host": "shoponlythefinest.com",
               "pathPrefix": "/product"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/products"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/products"
             },
             {
               "scheme": "https",
@@ -119,6 +141,10 @@
           "ios": {
             "useFrameworks": "dynamic",
             "enableSceneSupport": true
+          },
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36
           }
         }
       ],

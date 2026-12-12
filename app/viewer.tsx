@@ -16,7 +16,7 @@ export default function ViewerScreen() {
   const label = viewerTitle(typeof title === 'string' ? title : undefined);
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.abyss, paddingTop: insets.top }]}>
+    <View style={[styles.screen, { backgroundColor: theme.abyss, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.bar}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close viewer" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="close" size={26} color={theme.text} />

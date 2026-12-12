@@ -37,4 +37,7 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - Preview and standalone profiles point at staging. The staging Base44 app id is still a placeholder.
 - Expo `57.0.34` opts into the iOS scene lifecycle. `expo-web-browser` 57.0.3 is patched so Google, Apple, and Facebook sign-in present from the foreground scene window. Text fields stay above the keyboard. No EAS build was started. The store binary from `9beeef0` has no scene manifest, so a new build needs Jamil's approval on the Xcode 27 image.
 - Shopper-facing sentences live in `lib/copy.ts`. Profile shows "Member" until a real membership tier name is present.
+- Android targets Play SDK 36. Camera, location, microphone, and storage permissions are blocked. The hardware back button closes checkout. Stack screens pad the bottom safe area because Android 16 draws edge to edge.
+- Shopify `/products/{handle}` links open the in-app product screen. Every in-app route has a deep-link test.
+- `docs/backend/get-shopify-products.md` is the spec for dropping Juke merch inside `getShopifyProducts`. The function was not changed.
 - `npm audit` is 8 moderate. There is no compatible fix. `npm audit fix --force` was not used.

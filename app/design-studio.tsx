@@ -18,7 +18,7 @@ export default function DesignStudioScreen() {
   const [attempt, setAttempt] = useState(0);
 
   return (
-    <View style={[styles.screen, { backgroundColor: theme.abyss, paddingTop: insets.top }]}>
+    <View style={[styles.screen, { backgroundColor: theme.abyss, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={[styles.bar, { borderBottomColor: theme.border }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close Design Studio" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="close" size={24} color={theme.text} />

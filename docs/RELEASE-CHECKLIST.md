@@ -41,7 +41,9 @@ The unreleased notes in `CHANGELOG.md` are the full list. Before a new binary:
 - Confirm Design Studio shows the retry state when the page fails.
 - Confirm light theme, Reduce Motion, and a 44pt target on the cart quantity buttons.
 - Read `docs/qa/coverage-2026-12-12.md`. Cart, checkout helpers, Juke, auth callbacks, and IAP entitlement rules are above 80% line coverage. The Base44 checkout call and the native purchase module are not executed in unit tests.
-- `npx expo-doctor` was 21/21 on 12 Dec 2026. The same day, `npx expo export` finished for iOS and for Android. The export folders were not committed. Do not ship an export made with `--no-bytecode`.
+- `npx expo-doctor` was 21/21 on 12 Dec 2026 after the Play SDK 36 pin. iOS and Android `expo export` both finished the same day. The folders were not committed. Do not ship an export made with `--no-bytecode`.
+- On Android, hardware back closes checkout, and stack screens clear the gesture bar. Play `targetSdkVersion` is 36. Camera, location, microphone, and storage stay blocked.
+- Confirm `https://shoponlythefinest.com/products/{handle}` opens the product screen once Jamil publishes the updated association file. The spec for a server-side Juke filter is `docs/backend/get-shopify-products.md`. Do not deploy that function from this repo.
 
 ## Store submission
 

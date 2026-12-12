@@ -99,7 +99,7 @@ export const SEED_PRODUCTS: ShopifyProduct[] = RAW_SEED_PRODUCTS.map((product) =
 // Server function wrappers
 // ---------------------------------------------------------------------------
 
-function readSelectedOptions(value: unknown): SelectedOption[] {
+export function readSelectedOptions(value: unknown): SelectedOption[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     if (!item || typeof item !== 'object') return [];
@@ -110,7 +110,7 @@ function readSelectedOptions(value: unknown): SelectedOption[] {
   });
 }
 
-function mapServerProduct(p: Record<string, unknown>): ShopifyProduct {
+export function mapServerProduct(p: Record<string, unknown>): ShopifyProduct {
   if (isAdminCatalogProduct(p)) {
     return hydrateProduct(mapAdminProduct(p, SHOP_DOMAIN, BRAND));
   }
@@ -168,7 +168,7 @@ function mapServerProduct(p: Record<string, unknown>): ShopifyProduct {
  * Returns null on failure so the caller can show the labeled sample catalog.
  * The public Shopify Admin proxy is not called from the app.
  */
-function filterCatalog(catalog: ShopifyProduct[], query?: string, collection?: string): ShopifyProduct[] {
+export function filterCatalog(catalog: ShopifyProduct[], query?: string, collection?: string): ShopifyProduct[] {
   let list = catalog;
   const q = (query ?? '').trim().toLowerCase();
   if (q) {

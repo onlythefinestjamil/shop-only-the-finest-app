@@ -23,6 +23,15 @@ test('android app links and the internal play track are configured', () => {
   const hosts = JSON.stringify(filters);
   assert.match(hosts, /shoponlythefinest\.com/);
   assert.match(hosts, /\/auth/);
+  assert.match(hosts, /\/products/);
+  assert.equal(app.expo.android.blockedPermissions.includes('android.permission.CAMERA'), true);
+  assert.equal(app.expo.android.blockedPermissions.includes('android.permission.ACCESS_FINE_LOCATION'), true);
+  const plugins = JSON.stringify(app.expo.plugins);
+  assert.match(plugins, /"targetSdkVersion":36/);
+  assert.match(plugins, /"compileSdkVersion":36/);
+  assert.equal(plugins.includes('edgeToEdgeEnabled'), false);
+  const checkout = fs.readFileSync('components/InAppCheckout.tsx', 'utf8');
+  assert.match(checkout, /hardwareBackPress/);
 
   const eas = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
   assert.equal(eas.submit.production.android.track, 'internal');
