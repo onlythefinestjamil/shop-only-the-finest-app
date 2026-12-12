@@ -12,4 +12,11 @@ Shop, collection, and favorites grids use FlashList with two columns. Off-screen
 
 ## Bundle
 
-A Metro export was not run. The largest catalog file in the repo is `lib/seedCatalog.json` at 510,976 bytes (92 products after the Juke list was removed). Do not treat that number as the App Store binary size.
+Measured on Dec 12, 2026 with `npx expo export --platform ios` from this branch (1,626 modules, entry `node_modules/expo-router/entry.js`). The export was not committed.
+
+| Artifact | Bytes | Command |
+|---|---|---|
+| Minified JavaScript | 3,616,761 | `npx expo export --platform ios --no-bytecode` |
+| Hermes bytecode | 4,785,682 | `npx expo export --platform ios` |
+
+The bytecode is what an iOS release build runs. It is not the App Store binary size. Icon fonts are separate assets. `lib/seedCatalog.json` is 510,976 bytes inside the JavaScript bundle.
