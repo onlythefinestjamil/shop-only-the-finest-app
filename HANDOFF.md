@@ -39,7 +39,7 @@ Also on record, and not the baseline: previous store build `2efc8820-c75c-4070-a
 Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plugins` / `scripts`, unit tests):
 
 - Untracked Admin inventory is sellable. Tracked stock follows quantity and `inventory_policy`. Draft and archived Admin products are dropped. Compare-at price is kept. SKUs, inventory item ids, and raw quantities are not copied into the app model.
-- Empty `selectedOptions` no longer match every variant. Checkout uses the selected variant or refuses. The seeded 125 products / 1,118 variants hydrate options (including values that contain ` / `) and each variant matches itself. Quick View opens the product.
+- Empty `selectedOptions` no longer match every variant. Checkout uses the selected variant or refuses. The seeded catalog hydrates options (including values that contain ` / `) and each variant matches itself. Quick View opens the product. The public storefront filled the 12-variant cap: 116 products and 2,498 variants remain.
 - Sample catalog is labeled and cannot be purchased. While live inventory is down, the stock pill says `NOT FOR SALE`.
 - Apple and Facebook buttons call those providers. Sign-in uses the https `/auth` callback, iOS associated domains, and Android App Links for that path. The access token is stored in the keychain (`expo-secure-store`); a legacy AsyncStorage token is moved once and deleted. The fragment token is preferred.
 - Delete Account calls `entities.User.delete` and clears the session only after the server accepts it.
@@ -59,7 +59,7 @@ Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plug
 - Confirm Google, Apple, and Facebook are enabled on the Base44 app. The buttons use Base44's web OAuth. There is no native Sign in with Apple identity-token exchange.
 - Confirm `entities.User.delete` succeeds for the signed-in user. Base44 documents user deletion as service-role, so the button can 403 until a self-delete function exists.
 - Rotate the Apple submit identity that used to be in `eas.json` (it remains in git history): Apple ID `jukethemovement@icloud.com`, Team ID `W2SX6LJGC5`, ASC app id `6829373419`. Put replacements in EAS. Add the Play service-account key in EAS (submit track is `internal`).
-- The offline sample still truncates 60 of 125 products. Those rows are not for sale. A full variant list has to come from the live storefront function.
+- The offline sample is complete for every product still on the public storefront. Purchase stays off while that sample is showing, so a snapshot is not sold as current stock.
 - `npm audit` reports 13 issues (5 high, 8 moderate). They move only with a breaking upgrade (`query-string` via `expo-router`, `ws` via `@base44/sdk`, `minimatch` via Expo's fingerprint, `uuid` via `@expo/ngrok`).
 - Hermes on Jamil's Windows PC is not paired yet.
 
@@ -75,3 +75,4 @@ Inner Circle and Membership in the app open the in-app tier list. They do not st
 ## Log
 
 - Recorded the preview-build blocker: no ad-hoc iOS credentials, so the build from `39875e7` never queued. Jamil sets those up with `eas credentials` or `eas device:create`.
+- Completed the offline seed from the public storefront product JSON (read only). 51 products that were capped at 12 variants now include their full variant lists (116 products, 2,498 variants). Nine handles are not published (`streetwear-unisex-heavyweight-drop-shoulder-100-cotton-tee-1`, `streetwear-unisex-100-cotton-loose-basic-tee-11`, `streetwear-unisex-100-cotton-loose-basic-tee-13`, `streetwear-unisex-100-cotton-loose-basic-tee-15`, `king-of-the-jungle-otf-x-dda`, `king-of-the-jungle-otf-x-dda-la-union-wave`, `streetwear-unisex-heavyweight-earth-tone-loose-fit-fog-100-cotton-shorts-4`, `streetwear-unisex-100-cotton-loose-basic-tee-4`, `streetwear-unisex-100-cotton-loose-basic-tee-5`) and were removed instead of inventing variants. SKUs were not copied.
