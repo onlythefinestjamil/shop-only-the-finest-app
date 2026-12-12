@@ -1,11 +1,11 @@
 /**
  * Membership is in-app purchase. There is no web membership checkout.
- * The public Shopify Admin catalog proxy stays undecided until Jamil's
- * leave-as-is decision is recorded: the app does not call it.
+ * Jamil left the public Shopify Admin catalog proxy running. This app
+ * still does not call it. `leave-as-is` is not an authenticated integration.
  */
 
 export const MEMBERSHIP_CHECKOUT = 'iap' as const;
-export const ADMIN_CATALOG_PROXY = 'undecided' as const;
+export const ADMIN_CATALOG_PROXY = 'leave-as-is' as const;
 /** Local wishlist only. Base44 has no Favorite entity in this app. */
 export const FAVORITES_SYNC = 'local' as const;
 /** Orders come from entities.Orders. Carrier links need getOrderTracking. */
@@ -22,7 +22,7 @@ export function membershipPurchaseEnabled(): boolean {
   return decision === 'iap';
 }
 
-/** True only after Jamil chooses a safe catalog-proxy design and that path is built. */
+/** True only for an authenticated proxy design. `leave-as-is` stays off. */
 export function adminCatalogProxyEnabled(): boolean {
   const decision: string = ADMIN_CATALOG_PROXY;
   return decision === 'authenticated';

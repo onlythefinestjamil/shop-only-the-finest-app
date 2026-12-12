@@ -28,9 +28,9 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-test('membership is in-app purchase and the admin catalog proxy stays undecided', () => {
+test('membership is in-app purchase and the catalog proxy stays unused', () => {
   assert.equal(MEMBERSHIP_CHECKOUT, 'iap');
-  assert.equal(ADMIN_CATALOG_PROXY, 'undecided');
+  assert.equal(ADMIN_CATALOG_PROXY, 'leave-as-is');
   assert.equal(membershipPurchaseEnabled(), true);
   assert.equal(adminCatalogProxyEnabled(), false);
   assert.equal(FAVORITES_SYNC, 'local');
