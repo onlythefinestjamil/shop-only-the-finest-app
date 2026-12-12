@@ -15,6 +15,7 @@ export const copy = {
   cart: {
     offline: 'Checkout needs a connection. Your cart stays on this device.',
     stock: 'An item in your cart is unavailable. Remove it before checkout.',
+    jukeDropped: 'Juke The Movement pieces were removed from your cart. They are sold in the Juke app, not here.',
   },
   welcome: {
     eyebrow: 'ONLY THE FINEST',
@@ -40,6 +41,8 @@ export const copy = {
     addToCart: 'Add to Cart',
     buyNow: 'Buy Now',
     share: 'Share product',
+    notHereTitle: 'Not available here',
+    notHereBody: 'This piece belongs to Juke The Movement. It stays in the Juke app and is not sold in Shop Only The Finest.',
     notForSale: 'Not for sale',
     unavailable: 'Unavailable',
     soldOut: 'Sold Out',

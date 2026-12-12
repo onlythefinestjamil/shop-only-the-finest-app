@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { favoritesSyncEnabled } from './launchFlags';
 import { isFavorite, migrateFavoriteIds, toggleFavorite, type FavoriteProduct } from './favoritesStore';
+import { isJukeMerch } from './jukeCatalog';
 import { SEED_PRODUCTS } from './shopify';
 
 const KEY = '@otf/favorites';
@@ -25,7 +26,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         if (!raw) return;
         const parsed = JSON.parse(raw) as unknown;
         if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
-          const next = migrateFavoriteIds(parsed, SEED_PRODUCTS);
+          const next = migrateFavoriteIds(parsed, SEED_PRODUCTS).filter((id) => !isJukeMerch({ id, handle: id }));
           setIds(next);
           if (next.join('\n') !== parsed.join('\n')) {
             AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
@@ -37,6 +38,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggle = useCallback((product: FavoriteProduct) => {
+    if (isJukeMerch(product)) return;
     setIds((current) => {
       const next = toggleFavorite(current, product);
       AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});

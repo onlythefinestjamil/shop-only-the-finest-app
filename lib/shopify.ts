@@ -25,6 +25,7 @@ import {
   type SelectedOption,
 } from './catalogMapping';
 import { SHOP_DOMAIN } from './config';
+import { isJukeMerch } from './jukeCatalog';
 import rawSeedCatalog from './seedCatalog.json';
 import { adminCatalogProxyEnabled } from './launchFlags';
 import { parseCatalogProducts, parseCheckoutUrl } from './externalParse';
@@ -89,7 +90,9 @@ const BRAND = 'Only The Finest';
 
 const RAW_SEED_PRODUCTS = rawSeedCatalog as unknown as ShopifyProduct[];
 
-export const SEED_PRODUCTS: ShopifyProduct[] = RAW_SEED_PRODUCTS.map((product) => hydrateProduct(product));
+export const SEED_PRODUCTS: ShopifyProduct[] = RAW_SEED_PRODUCTS.map((product) => hydrateProduct(product)).filter(
+  (product) => !isJukeMerch(product),
+);
 
 // ---------------------------------------------------------------------------
 // Server function wrappers
@@ -198,7 +201,7 @@ export async function fetchProducts(query?: string, collection?: string): Promis
     if (list.length > 0) {
       const visible = list.filter(includeInStorefront);
       if (visible.length === 0) return null;
-      return filterCatalog(visible.map(mapServerProduct), query, collection);
+      return filterCatalog(visible.map(mapServerProduct), query, collection).filter((product) => !isJukeMerch(product));
     }
   } catch {
     return null;

@@ -6,6 +6,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from 'react';
 import { copy } from './copy';
+import { isJukeMerch } from './jukeCatalog';
 import { fetchProducts, SEED_PRODUCTS, type ShopifyProduct } from './shopify';
 
 interface CatalogContextValue {
@@ -62,19 +63,21 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     };
   }, [applyCatalog]);
 
+  const visible = useMemo(() => products.filter((product) => !isJukeMerch(product)), [products]);
+
   const value = useMemo<CatalogContextValue>(
     () => ({
-      products,
+      products: visible,
       loading,
       live,
       error,
       refresh,
-      getById: (id) => products.find((p) => p.id === id),
-      getByHandle: (handle) => products.find((p) => p.handle === handle),
+      getById: (id) => visible.find((p) => p.id === id),
+      getByHandle: (handle) => visible.find((p) => p.handle === handle),
       search: (query) => {
         const q = query.trim().toLowerCase();
-        if (!q) return products;
-        return products.filter(
+        if (!q) return visible;
+        return visible.filter(
           (p) =>
             p.title.toLowerCase().includes(q) ||
             p.productType.toLowerCase().includes(q) ||
@@ -83,7 +86,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         );
       },
     }),
-    [products, loading, live, error, refresh],
+    [visible, loading, live, error, refresh],
   );
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;

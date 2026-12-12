@@ -23,7 +23,7 @@ import InAppCheckout from '../../components/InAppCheckout';
 export default function CartScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { lines, subtotal, count, updateQuantity, removeItem, restoreLine, clear } = useCart();
+  const { lines, subtotal, count, updateQuantity, removeItem, restoreLine, clear, jukeDropped, dismissJukeNotice } = useCart();
   const { products, live } = useCatalog();
   const s = styles(theme);
   const [checkingOut, setCheckingOut] = useState(false);
@@ -72,6 +72,11 @@ export default function CartScreen() {
           <Text style={s.eyebrow}>YOUR SELECTION</Text>
           <Text style={s.title}>Cart</Text>
           <Text style={s.subtitle}>{count} {count === 1 ? 'item' : 'items'} ready for checkout</Text>
+          {jukeDropped ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={copy.cart.jukeDropped} onPress={dismissJukeNotice}>
+              <Text style={s.jukeNotice}>{copy.cart.jukeDropped}</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         {lines.length === 0 ? (
@@ -182,6 +187,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     eyebrow: { color: t.textMuted, letterSpacing: 3, fontWeight: '700', fontSize: 11 },
     title: { color: t.text, fontSize: 34, fontWeight: '900', letterSpacing: -1, marginTop: 6 },
     subtitle: { color: t.textMuted, fontSize: 14, marginTop: 4 },
+    jukeNotice: { color: t.warning, fontSize: 13, lineHeight: 18, marginTop: 10, fontFamily: t.fontBody },
     emptyCard: { marginHorizontal: 20, alignItems: 'center', paddingVertical: 40, gap: 12, backgroundColor: t.surface, borderRadius: t.cardRadius, padding: 20 },
     emptyTitle: { color: t.text, fontSize: 18, fontWeight: '700', marginTop: 12 },
     emptySub: { color: t.textMuted, fontSize: 14, textAlign: 'center' },

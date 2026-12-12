@@ -80,6 +80,37 @@ Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plug
 - Focus order follows the visual order: header, search, filters, carousel, products, then discover.
 - Still to verify on a device with VoiceOver: the FlashList grid, the zoom viewer pinch target, and the checkout WebView.
 
+## Juke merch
+
+Juke The Movement pieces stay in the Juke app. This app drops all 24. Vendor is `Jukethemovement` on only 10 of them, and tags are empty, so the rule in `lib/jukeCatalog.ts` (re-exported from `lib/config.ts`) matches Shopify id, handle, and title, and also any later row whose vendor, type, title, handle, or tags contain `juke`. A collection named Juke is not enough: the OTF polo and Petty Profits stay. A Juke product link shows “Not available here”. Saved Juke cart lines are removed, with a notice. Favorites for those ids are dropped.
+
+Matched titles:
+
+1. Juke Hoodie Men's Bomber Jacket
+2. Black Logo Hoodie Men's Hoodie
+3. Juke Hoodie Men's Hoodie
+4. Juke Hoodie Women's Hoodie
+5. Juke Hoodie Women's Cropped Hoodie
+6. Juke Hoodie Men's Tee
+7. Juke Hoodie Women's Tee
+8. Juke Hoodie Women's Track Pants
+9. Juke Hoodie Women's Mini Skirt
+10. Juke Hoodie Women's Triangle String Bikini
+11. Juke Logo hoodie Men's Hoodie
+12. Juke Logo hoodie Women's Hoodie
+13. juke hoodie red Men's Hoodie
+14. Juke MC Purp Hoodie Men's Hoodie
+15. Only The Finest Graffiti Juke
+16. Graffiti Juke Hoodie Women's Hoodie
+17. Graffiti Juke Hoodie Men's Joggers
+18. Juke Hoodie Men's Joggers
+19. Black Graffiti Tee Men's Premium Heavyweight Tee
+20. Black Graffiti Tee Men's Premium Heavyweight Sleeveless Hoodie
+21. Black Graffiti Tee Men's Swim Trunk
+22. Graffiti Juke Blue Men's Tee
+23. Juke Graffiti Men's Swim Trunk
+24. Graffiti Black Jogger Shorts
+
 ## Decisions pending Jamil
 
 Flags live in `lib/launchFlags.ts`. Both stay `undecided`. Neither side is built.
@@ -103,6 +134,7 @@ Inner Circle and Membership in the app open the in-app tier list. They do not st
 - Security review of `39875e7`: `engine.io-client` 6.6.9 and `ws` 8.23.2 were already patched. `overrides` pins a CommonJS build of `decode-uri-component` 0.5.1 so the `query-string` / `expo-router` highs clear without leaving SDK 57. `npm audit` is 8 moderate and 0 high. `docs/site-files/auth.html` is the script-light `/auth` page Jamil hosts so the storefront bundle does not read the token. Share text includes the product link. The hero carousel shows the product photo. Line totals use cent math.
 - Catalog, checkout, and auth callbacks are parsed with zod. A bad payload throws `ExternalResponseError` and the UI keeps the saved catalog or the cart permalink. CI prints a coverage report with no minimum. `expo-doctor` is 21/21. Unused `expo-blur` is removed.
 - First launch shows a welcome screen. Drop alerts stay behind the push flag. Empty search points at the Hero collection. Light and dark themes share `lib/designTokens.ts`. Offline checkout and sign-in are not queued. App Review notes are in `store/APP-REVIEW-NOTES.md`. The Orders schema and `getOrderTracking` spec are in `docs/backend/orders.md`. English copy lives in `lib/copy.ts`.
+- Juke The Movement merch is out of this app. The 24 titles are listed under Juke merch. The offline seed is 92 products. Live catalog rows that match the same rule are dropped before search, collections, the hero carousel, and favorites. A Juke link explains that the piece is not sold here, and a saved Juke cart line is removed with a notice.
 - Favorites store the product handle, and a heart saved against a sample id still matches that product after the live catalog loads. Removing it clears both keys.
 - Buy Now opens the in-app checkout sheet. It does not leave the app, and it does not clear the cart. An unknown collection no longer prints the raw handle in backticks.
 - Checkout refuses a cart line that has no variant instead of dropping it. A second tap does not start a second checkout. The checkout sheet stays light-on-ink in both themes. Signed-out Profile repeats the offline catalog banner, and sign-in is still not queued. The shop cart button and cart quantity controls name the product.

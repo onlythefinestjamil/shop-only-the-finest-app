@@ -23,6 +23,7 @@ import { formatPrice, createCheckoutUrl } from '../../lib/shopify';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 import { copy } from '../../lib/copy';
+import { isJukeMerch } from '../../lib/jukeCatalog';
 
 export default function ProductDetailScreen() {
   const theme = useTheme();
@@ -71,6 +72,18 @@ export default function ProductDetailScreen() {
       selectedOptions,
     );
   }, [product, selectedOptions]);
+
+  const routeKey = typeof id === 'string' ? id : '';
+  if (isJukeMerch({ id: routeKey, handle: routeKey, title: routeKey }) || (product && isJukeMerch(product))) {
+    return (
+      <View style={s.notFound}>
+        <Ionicons name="shirt-outline" size={48} color={theme.textMuted} />
+        <Text style={s.notFoundText}>{copy.product.notHereTitle}</Text>
+        <Text style={[s.notFoundText, { fontWeight: '500', textAlign: 'center', paddingHorizontal: 28 }]}>{copy.product.notHereBody}</Text>
+        <Button label="Back to Shop" icon="arrow-back" variant="secondary" onPress={() => router.replace('/shop')} style={{ marginTop: 16, width: 200 }} />
+      </View>
+    );
+  }
 
   if (!product) {
     return (

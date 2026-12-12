@@ -8,6 +8,7 @@
 import { createContext, useContext, useEffect, useMemo, useCallback, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { addCartLine, cartCount as countLines, cartSubtotal, removeCartLine, setCartQuantity, variantCartKey } from './cartMath';
+import { isJukeMerch } from './jukeCatalog';
 import type { ShopifyProduct, ShopifyVariant } from './shopify';
 
 export interface CartLine {
@@ -34,6 +35,9 @@ interface CartContextValue {
   removeItem: (key: string) => void;
   restoreLine: (line: CartLine) => void;
   clear: () => void;
+  /** True after saved Juke lines were removed on launch. */
+  jukeDropped: boolean;
+  dismissJukeNotice: () => void;
 }
 
 const CART_KEY = '@otf/cart';
@@ -41,6 +45,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [jukeDropped, setJukeDropped] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem(CART_KEY)
@@ -48,7 +53,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (!stored) return;
         try {
           const parsed = JSON.parse(stored) as CartLine[];
-          if (Array.isArray(parsed)) setLines(parsed);
+          if (!Array.isArray(parsed)) return;
+          const kept = parsed.filter((line) => !isJukeMerch({ title: line.title, url: line.url, id: line.productId }));
+          setLines(kept);
+          if (kept.length !== parsed.length) {
+            setJukeDropped(true);
+            AsyncStorage.setItem(CART_KEY, JSON.stringify(kept)).catch(() => {});
+          }
         } catch {
           /* ignore malformed */
         }
@@ -63,6 +74,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (product: ShopifyProduct, variant: ShopifyVariant, quantity = 1) => {
+      if (isJukeMerch(product)) return;
       const key = variantCartKey(product.id, variant);
       const options: Record<string, string> = {};
       variant.selectedOptions.forEach((o) => {
@@ -117,13 +129,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clear = useCallback(() => persist([]), [persist]);
+  const dismissJukeNotice = useCallback(() => setJukeDropped(false), []);
 
   const count = useMemo(() => countLines(lines), [lines]);
   const subtotal = useMemo(() => cartSubtotal(lines), [lines]);
 
   const value = useMemo<CartContextValue>(
-    () => ({ lines, count, subtotal, addItem, updateQuantity, removeItem, restoreLine, clear }),
-    [lines, count, subtotal, addItem, updateQuantity, removeItem, restoreLine, clear],
+    () => ({ lines, count, subtotal, addItem, updateQuantity, removeItem, restoreLine, clear, jukeDropped, dismissJukeNotice }),
+    [lines, count, subtotal, addItem, updateQuantity, removeItem, restoreLine, clear, jukeDropped, dismissJukeNotice],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -60,6 +60,8 @@ export type ShopCollection = {
   match: string[];
 };
 
+export { isJukeMerch, JUKE_PRODUCTS } from './jukeCatalog';
+
 export const SHOP_COLLECTIONS: ShopCollection[] = [
   { handle: 'signature-graphics', title: 'Signature Graphics', match: ['t-shirt', 'tee', 'polo', 'crop top', 'graphic'] },
   { handle: 'sets', title: 'Sets', match: ['set', 'tracksuit', 'sweatsuit', 'bundle'] },
