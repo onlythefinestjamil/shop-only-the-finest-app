@@ -146,12 +146,12 @@ export default function ProductDetailScreen() {
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={favorites.has(product.id) ? 'Remove from favorites' : 'Save to favorites'}
+            accessibilityLabel={favorites.has(product) ? 'Remove from favorites' : 'Save to favorites'}
             style={s.backBtn}
-            onPress={() => favorites.toggle(product.id)}
+            onPress={() => favorites.toggle(product)}
             hitSlop={10}
           >
-            <Ionicons name={favorites.has(product.id) ? 'heart' : 'heart-outline'} size={22} color={theme.secondary} />
+            <Ionicons name={favorites.has(product) ? 'heart' : 'heart-outline'} size={22} color={theme.secondary} />
           </Pressable>
           <Pressable
             accessibilityRole="button"

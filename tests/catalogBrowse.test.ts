@@ -4,7 +4,7 @@ import { filterByCollection, heroProducts, productMatchesCollection, sortProduct
 import { SHOP_COLLECTIONS } from '../lib/config';
 import { shopifyCdnWidth } from '../lib/images';
 import { mapStoreOrder } from '../lib/orders';
-import { toggleFavoriteId } from '../lib/favoritesStore';
+import { isFavorite, migrateFavoriteIds, toggleFavorite, toggleFavoriteId } from '../lib/favoritesStore';
 import { unavailableLineKeys } from '../lib/cartMath';
 import type { ShopifyProduct } from '../lib/shopify';
 
@@ -78,6 +78,16 @@ test('order mapper keeps tracking fields when the entity has them', () => {
 test('favorites toggle and stock check', () => {
   assert.deepEqual(toggleFavoriteId(['a'], 'b'), ['a', 'b']);
   assert.deepEqual(toggleFavoriteId(['a', 'b'], 'a'), ['b']);
+  assert.deepEqual(toggleFavorite([], { id: 'gid://1', handle: 'heavyweight-tee' }), ['heavyweight-tee']);
+  assert.equal(isFavorite(['heavyweight-tee'], { id: 'gid://live', handle: 'heavyweight-tee' }), true);
+  assert.equal(isFavorite(['gid://seed'], { id: 'gid://live', handle: 'heavyweight-tee' }), false);
+  assert.equal(isFavorite(['gid://seed'], { id: 'gid://seed', handle: 'heavyweight-tee' }), true);
+  assert.deepEqual(toggleFavorite(['gid://seed'], { id: 'gid://seed', handle: 'heavyweight-tee' }), []);
+  assert.deepEqual(
+    migrateFavoriteIds(['gid://seed', 'heavyweight-tee'], [{ id: 'gid://seed', handle: 'heavyweight-tee' }]),
+    ['heavyweight-tee'],
+  );
+  assert.equal(isFavorite(['heavyweight-tee'], { id: 'gid://live', handle: 'heavyweight-tee' }), true);
   const blocked = unavailableLineKeys(
     [{ key: 'k', productId: '1', variantId: 'missing' }],
     [{ id: '1', variants: [{ id: 'v', available: true }] }],

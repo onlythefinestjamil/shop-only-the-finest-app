@@ -14,7 +14,7 @@ export default function FavoritesScreen() {
   const { products } = useCatalog();
   const favorites = useFavorites();
   const s = styles(theme);
-  const saved = products.filter((product) => favorites.ids.includes(product.id));
+  const saved = products.filter((product) => favorites.has(product));
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>

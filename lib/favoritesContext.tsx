@@ -1,15 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { favoritesSyncEnabled } from './launchFlags';
-import { toggleFavoriteId } from './favoritesStore';
+import { isFavorite, migrateFavoriteIds, toggleFavorite, type FavoriteProduct } from './favoritesStore';
+import { SEED_PRODUCTS } from './shopify';
 
 const KEY = '@otf/favorites';
 
 type FavoritesValue = {
   ids: string[];
   ready: boolean;
-  has: (productId: string) => boolean;
-  toggle: (productId: string) => void;
+  has: (product: FavoriteProduct) => boolean;
+  toggle: (product: FavoriteProduct) => void;
 };
 
 const FavoritesContext = createContext<FavoritesValue | null>(null);
@@ -23,15 +24,21 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       .then((raw) => {
         if (!raw) return;
         const parsed = JSON.parse(raw) as unknown;
-        if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) setIds(parsed);
+        if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
+          const next = migrateFavoriteIds(parsed, SEED_PRODUCTS);
+          setIds(next);
+          if (next.join('\n') !== parsed.join('\n')) {
+            AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
+          }
+        }
       })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
 
-  const toggle = useCallback((productId: string) => {
+  const toggle = useCallback((product: FavoriteProduct) => {
     setIds((current) => {
-      const next = toggleFavoriteId(current, productId);
+      const next = toggleFavorite(current, product);
       AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
       if (favoritesSyncEnabled()) {
         // Base44 entity Favorite { product_id } is not in this app. Do not call it.
@@ -44,7 +51,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     () => ({
       ids,
       ready,
-      has: (productId) => ids.includes(productId),
+      has: (product) => isFavorite(ids, product),
       toggle,
     }),
     [ids, ready, toggle],
