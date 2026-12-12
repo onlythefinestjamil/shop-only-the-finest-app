@@ -18,6 +18,8 @@ test('checkout stops for offline, stock, a bad code, and a missing variant', () 
   assert.equal(checkoutBlock({ ...base, discountDraft: 'bad code' }), 'discount');
   assert.equal(checkoutBlock({ ...base, linesWithVariant: 0 }), 'variant');
   assert.equal(checkoutBlock(base), null);
+  const sheet = fs.readFileSync(path.join(ROOT, 'components/InAppCheckout.tsx'), 'utf8');
+  assert.equal(sheet.includes('accessibilityViewIsModal'), true);
 });
 
 test('quantity controls grow to a 44pt target', () => {
@@ -43,6 +45,11 @@ test('customer account orders stay empty while the ids are placeholders', () => 
   assert.equal(orders[0].number, '#1001');
   assert.equal(orders[0].total, 20);
   assert.equal(orders[0].items, 2);
+  const configured = { shopId: 'shop-1', clientId: 'client-1', configured: true };
+  const payload = { data: { customer: { orders: { nodes: [{ id: 'gid://1', name: '#1001', totalPrice: { amount: '20.00' }, lineItems: { nodes: [{}] } }] } } } };
+  assert.equal(customerOrdersResult(resolveCustomerAccount({}), 'token', payload).orders.length, 0);
+  assert.equal(customerOrdersResult(configured, 'token', payload).reason, 'ready');
+  assert.equal(customerOrdersResult(configured, 'token', payload).orders[0].number, '#1001');
   const screen = fs.readFileSync(path.join(ROOT, 'app/orders.tsx'), 'utf8');
   assert.equal(screen.includes('entities.Orders'), false);
   assert.equal(screen.includes('fetch('), false);
@@ -52,4 +59,8 @@ test('drop alerts do not prompt or post while the flag is off', () => {
   assert.equal(dropAlertAction(false), 'skip');
   const source = fs.readFileSync(path.join(ROOT, 'lib/pushNotifications.ts'), 'utf8');
   assert.equal(source.includes('fetch('), false);
+  assert.equal(source.includes('getExpoPushTokenAsync({ projectId })'), true);
+  const appJson = fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8');
+  assert.equal(appJson.includes('"expo-notifications"'), true);
+  assert.equal(appJson.includes('APNs'), false);
 });

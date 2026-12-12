@@ -127,6 +127,7 @@
       "expo-image",
       "expo-secure-store",
       "expo-iap",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {
