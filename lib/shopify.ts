@@ -25,6 +25,7 @@ import {
   type SelectedOption,
 } from './catalogMapping';
 import { SHOP_DOMAIN } from './config';
+import { cartPermalink, sanitizeDiscountCode, withDiscountQuery } from './discount';
 import { isJukeMerch } from './jukeCatalog';
 import rawSeedCatalog from './seedCatalog.json';
 import { adminCatalogProxyEnabled } from './launchFlags';
@@ -215,20 +216,28 @@ export async function fetchProducts(query?: string, collection?: string): Promis
  * used only when real variant ids are present. The bare shop homepage is not
  * reported as a checkout.
  */
-export async function createCheckoutUrl(lineItems: { variantId: string; quantity: number }[]): Promise<string | null> {
+export async function createCheckoutUrl(
+  lineItems: { variantId: string; quantity: number }[],
+  discountCode?: string | null,
+): Promise<string | null> {
   const items = lineItems.filter((line) => line.variantId && line.quantity > 0);
   if (items.length === 0) return null;
+  const code = discountCode ? sanitizeDiscountCode(discountCode) : null;
   try {
     const result = await withRetry(() => {
       const client = getBase44Client();
-      return client.functions.invoke('createCheckout', { lineItems: items });
+      return client.functions.invoke('createCheckout', { lineItems: items, discountCode: code });
     });
     const url = parseCheckoutUrl(result);
-    if (url) return url;
+    if (url) return withDiscountQuery(url, code);
   } catch {
     // fall through to the cart permalink
   }
-  return `${SHOP_DOMAIN}/cart/${items.map((line) => `${line.variantId}:${line.quantity}`).join(',')}`;
+  return cartPermalink(items, code, SHOP_DOMAIN);
 }
 
-export const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
+export const formatPrice = (price: number): string => (Number.isFinite(price) ? `$${price.toFixed(2)}` : '—');
+
+export function priceIsSellable(price: number): boolean {
+  return Number.isFinite(price) && price > 0;
+}

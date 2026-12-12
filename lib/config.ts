@@ -48,6 +48,25 @@ export const config = resolveRuntimeConfig();
 
 export const SHOP_DOMAIN = 'https://www.shoponlythefinest.com';
 export const CATALOG_URL = `${SHOP_DOMAIN}/catalog`;
+/** Free shipping starts at this subtotal, in dollars. The cart message reads this number. */
+export const FREE_SHIPPING_THRESHOLD = 100;
+export const MAX_LINE_QUANTITY = 10;
+export const MAX_CART_LINES = 30;
+
+/**
+ * Starting measurements in inches for oversized streetwear. These are not
+ * garment specs from a tech pack. Each product's own size options still decide the variant.
+ */
+export const SIZE_GUIDE = {
+  title: 'Size guide',
+  note: 'A starting point for an oversized fit. Measure your body, then check the product options. This is not a garment spec.',
+  rows: [
+    { size: 'S', chest: '34–36', waist: '28–30' },
+    { size: 'M', chest: '38–40', waist: '32–34' },
+    { size: 'L', chest: '42–44', waist: '36–38' },
+    { size: 'XL', chest: '46–48', waist: '40–42' },
+  ],
+} as const;
 
 /**
  * Shop filters. Change handles and match strings here when the catalog trim lands.

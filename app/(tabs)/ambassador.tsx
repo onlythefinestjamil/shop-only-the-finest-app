@@ -10,14 +10,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useRouter } from 'expo-router';
 
+const APPLY_URL = 'https://www.shoponlythefinest.com/ambassador';
+const FAQ = [
+  { q: 'What does an ambassador do?', a: 'Wear the brand, share your link, and bring people to the shop. Commission is paid from the website program, not inside this app.' },
+  { q: 'Where do I apply?', a: 'The application form stays on the website because it needs the brand’s account service. This app does not collect that form.' },
+  { q: 'Is membership the same thing?', a: 'No. Inner Circle is an in-app subscription. Ambassador and affiliate sign-up stay on the website.' },
+];
+
 const SECTIONS = [
-  {
-    icon: 'ribbon',
-    title: 'Become an Ambassador',
-    sub: 'Represent Only The Finest. Perks, drops first, and a commission on every sale you bring in.',
-    url: 'https://www.shoponlythefinest.com/ambassador',
-    featured: true,
-  },
   {
     icon: 'diamond',
     title: 'Inner Circle',
@@ -47,16 +47,45 @@ export default function AmbassadorScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <Text style={s.headerTitle}>Ambassador</Text>
-        <Text style={s.headerSub}>Membership is proximity. Join the circle.</Text>
+        <Text style={s.headerSub}>Represent the brand, share your link, and earn commission. The application form stays on the website.</Text>
+
+        <Text style={s.headerSub}>Apply on the website. The form is not stored in the app.</Text>
+        {FAQ.map((item) => (
+          <View key={item.q} style={s.card}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.cardTitle}>{item.q}</Text>
+              <Text style={s.cardSub}>{item.a}</Text>
+            </View>
+          </View>
+        ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Apply on the website"
+          style={[s.card, s.cardFeatured]}
+          onPress={() => Linking.openURL(APPLY_URL).catch(() => {})}
+        >
+          <View style={[s.iconWrap, s.iconWrapFeatured]}>
+            <Ionicons name="open-outline" size={22} color={theme.secondary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.cardTitle}>Apply on the website</Text>
+            <Text style={s.cardSub}>Opens the ambassador form in the browser.</Text>
+          </View>
+        </Pressable>
 
         {SECTIONS.map((section) => (
           <Pressable
             key={section.title}
-            style={[s.card, section.featured && s.cardFeatured]}
-            onPress={() => (section.route ? router.push(section.route as never) : Linking.openURL(section.url!))}
+            accessibilityRole="button"
+            accessibilityLabel={section.title}
+            style={s.card}
+            onPress={() => {
+              if (section.route) router.push(section.route as never);
+              else if (section.url) Linking.openURL(section.url).catch(() => {});
+            }}
           >
-            <View style={[s.iconWrap, section.featured && s.iconWrapFeatured]}>
-              <Ionicons name={section.icon as never} size={section.featured ? 24 : 20} color={theme.secondary} />
+            <View style={s.iconWrap}>
+              <Ionicons name={section.icon as never} size={20} color={theme.secondary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.cardTitle}>{section.title}</Text>

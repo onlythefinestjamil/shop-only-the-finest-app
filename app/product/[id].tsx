@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,10 +17,13 @@ import { useCatalog } from '../../lib/catalogContext';
 import { useFavorites } from '../../lib/favoritesContext';
 import { track } from '../../lib/analytics';
 import { maybePromptForDropAlerts } from '../../lib/pushNotifications';
-import { config } from '../../lib/config';
+import { config, SIZE_GUIDE } from '../../lib/config';
 import { useCart } from '../../lib/cartContext';
 import { catalogStockLabel, findVariantForSelection } from '../../lib/catalogMapping';
-import { formatPrice, createCheckoutUrl } from '../../lib/shopify';
+import { formatPrice, createCheckoutUrl, priceIsSellable } from '../../lib/shopify';
+import { relatedProducts } from '../../lib/catalogBrowse';
+import { rememberHandle } from '../../lib/recentlyViewed';
+import { ProductCard } from '../../components/ProductCard';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 import { copy } from '../../lib/copy';
@@ -32,7 +36,7 @@ export default function ProductDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const routeKey = safeRouteKey(id) ?? '';
-  const { getById, getByHandle, live, refresh, loading } = useCatalog();
+  const { getById, getByHandle, products, live, refresh, loading } = useCatalog();
   const favorites = useFavorites();
   const { addItem } = useCart();
   const s = styles(theme);
@@ -40,14 +44,28 @@ export default function ProductDetailScreen() {
   const product = routeKey ? getById(routeKey) ?? getByHandle(routeKey) : undefined;
 
   const [picked, setPicked] = useState<{ productId: string; options: Record<string, string> } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [recentHandles, setRecentHandles] = useState<string[]>([]);
 
   useEffect(() => {
     if (!product) return;
     track('view_item', { item_id: product.id, item_name: product.title, price: product.price });
+    const handle = product.handle;
+    AsyncStorage.getItem('@otf/recent')
+      .then((raw) => {
+        try {
+          const current = raw ? JSON.parse(raw) as unknown : [];
+          const handles = Array.isArray(current) ? current.filter((item): item is string => typeof item === 'string') : [];
+          const next = rememberHandle(handles, handle);
+          setRecentHandles(next.filter((item) => item !== handle));
+          AsyncStorage.setItem('@otf/recent', JSON.stringify(next)).catch(() => {});
+        } catch {
+          /* ignore a bad saved list */
+        }
+      })
+      .catch(() => {});
   }, [product]);
-  const [busy, setBusy] = useState(false);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
-
   const defaultSelection = (() => {
     if (!product) return {};
     const withOptions = product.variants.find((variant) => variant.selectedOptions.length > 0);
@@ -97,7 +115,7 @@ export default function ProductDetailScreen() {
 
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
   const stockLabel = catalogStockLabel(live, selectedVariant);
-  const canBuy = stockLabel === 'IN STOCK';
+  const canBuy = stockLabel === 'IN STOCK' && priceIsSellable(selectedVariant?.price ?? product.price);
   const stockColor = canBuy ? theme.success : stockLabel === 'SOLD OUT' ? theme.error : theme.warning;
   const actionLabel = canBuy
     ? copy.product.addToCart
@@ -212,7 +230,8 @@ export default function ProductDetailScreen() {
         <View style={s.content}>
           {/* Title + price */}
           <Text style={s.eyebrow}>{product.productType || product.collection || 'PREMIUM'}</Text>
-          <Text style={s.title}>{product.title}</Text>
+          <Text style={s.title} numberOfLines={4}>{product.title}</Text>
+          {!priceIsSellable(selectedVariant?.price ?? product.price) ? <Text style={s.sampleBanner}>Price unavailable</Text> : null}
           {!live ? <Text style={s.sampleBanner}>Sample product — not live inventory, and not for sale.</Text> : null}
           <View style={s.priceRow}>
             <Text style={s.price}>{formatPrice(selectedVariant?.price ?? product.price)}</Text>
@@ -235,14 +254,20 @@ export default function ProductDetailScreen() {
                   return (
                     <Pressable
                       key={value}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${option.name} ${value}${active ? ', selected' : ''}${valueAvailable ? '' : ', unavailable'}`}
+                      accessibilityState={{ selected: active, disabled: !valueAvailable }}
+                      disabled={!valueAvailable}
                       style={[
                         s.optionChip,
                         active && s.optionChipActive,
                         !valueAvailable && s.optionChipDisabled,
                       ]}
-                      onPress={() => setOption(option.name, value)}
+                      onPress={() => {
+                        if (valueAvailable) setOption(option.name, value);
+                      }}
                     >
-                      <Text style={[s.optionChipText, active && s.optionChipTextActive, !valueAvailable && { opacity: 0.4 }]}>
+                      <Text style={[s.optionChipText, active && s.optionChipTextActive, !valueAvailable && s.optionChipTextDisabled]}>
                         {value}
                       </Text>
                     </Pressable>
@@ -270,6 +295,39 @@ export default function ProductDetailScreen() {
               ))}
             </View>
           )}
+
+          <View style={s.descWrap}>
+            <Text style={s.descLabel}>{SIZE_GUIDE.title.toUpperCase()}</Text>
+            <Text style={s.desc}>{SIZE_GUIDE.note}</Text>
+            {SIZE_GUIDE.rows.map((row) => (
+              <Text key={row.size} style={s.desc}>{row.size} · chest {row.chest} · waist {row.waist}</Text>
+            ))}
+          </View>
+
+          {relatedProducts(products, product).length > 0 ? (
+            <View style={s.descWrap}>
+              <Text style={s.descLabel}>RELATED</Text>
+              {relatedProducts(products, product).map((item) => (
+                <View key={item.id} style={{ marginBottom: 12 }}>
+                  <ProductCard product={item} onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.handle } })} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {recentHandles.length > 0 ? (
+            <View style={s.descWrap}>
+              <Text style={s.descLabel}>RECENTLY VIEWED</Text>
+              {recentHandles.flatMap((handle) => {
+                const item = products.find((entry) => entry.handle === handle);
+                return item ? [(
+                  <View key={item.id} style={{ marginBottom: 12 }}>
+                    <ProductCard product={item} onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.handle } })} />
+                  </View>
+                )] : [];
+              })}
+            </View>
+          ) : null}
 
           {/* Actions */}
           <View style={s.actions}>
@@ -340,6 +398,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     optionChipDisabled: { opacity: 0.5 },
     optionChipText: { color: t.textMuted, fontSize: 14, fontWeight: '700' },
     optionChipTextActive: { color: t.abyss, fontSize: 14, fontWeight: '800' },
+    optionChipTextDisabled: { textDecorationLine: 'line-through', opacity: 0.45 },
     descWrap: { marginTop: 22 },
     descLabel: { color: t.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1.5, marginBottom: 8 },
     desc: { color: t.text, fontSize: 14, lineHeight: 22, fontWeight: '500' },

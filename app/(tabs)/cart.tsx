@@ -5,13 +5,14 @@
  */
 
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCart } from '../../lib/cartContext';
 import { createCheckoutUrl, formatPrice } from '../../lib/shopify';
+import { sanitizeDiscountCode, shippingMessage } from '../../lib/discount';
 import { lineTotal, unavailableLineKeys } from '../../lib/cartMath';
 import { useCatalog } from '../../lib/catalogContext';
 import { track } from '../../lib/analytics';
@@ -29,6 +30,7 @@ export default function CartScreen() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [undo, setUndo] = useState<CartLine | null>(null);
+  const [discountDraft, setDiscountDraft] = useState('');
 
   const handleRemove = (key: string) => {
     const line = lines.find((item) => item.key === key);
@@ -56,7 +58,7 @@ export default function CartScreen() {
     }
     track('begin_checkout', { value: subtotal, items: count });
     setCheckingOut(true);
-    const url = await createCheckoutUrl(lineItems).catch(() => null);
+    const url = await createCheckoutUrl(lineItems, sanitizeDiscountCode(discountDraft)).catch(() => null);
     setCheckingOut(false);
     if (url) {
       setCheckoutUrl(url);
@@ -133,7 +135,20 @@ export default function CartScreen() {
               <Text style={s.subtotalLabel}>Subtotal</Text>
               <Text style={s.subtotalValue}>{formatPrice(subtotal)}</Text>
             </View>
-            <Text style={s.shippingNote}>FREE SHIPPING on orders $100+</Text>
+            <Text style={s.shippingNote}>{shippingMessage(subtotal)}</Text>
+            <TextInput
+              value={discountDraft}
+              onChangeText={setDiscountDraft}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              placeholder="Discount code"
+              placeholderTextColor={theme.textMuted}
+              accessibilityLabel="Discount code"
+              style={s.discount}
+            />
+            {discountDraft.trim() && !sanitizeDiscountCode(discountDraft) ? (
+              <Text style={s.shippingNote}>Use letters, numbers, or a hyphen.</Text>
+            ) : null}
             <Button label="Proceed to Checkout" icon="card" variant="primary" onPress={handleCheckout} loading={checkingOut} style={{ marginTop: 12 }} />
             <Button label="Clear Cart" icon="trash-outline" variant="ghost" onPress={clear} style={{ marginTop: 8 }} />
           </View>
@@ -214,6 +229,10 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     subtotalLabel: { color: t.textMuted, fontSize: 15, fontWeight: '600' },
     subtotalValue: { color: t.text, fontSize: 26, fontWeight: '900' },
     shippingNote: { color: t.success, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, marginTop: 6 },
+    discount: {
+      marginTop: 12, borderWidth: 1, borderColor: t.border, borderRadius: t.buttonRadius,
+      color: t.text, paddingHorizontal: 14, paddingVertical: 12, fontFamily: t.fontBody,
+    },
     undo: {
       position: 'absolute',
       left: 20,

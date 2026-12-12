@@ -1,0 +1,35 @@
+# Release checklist
+
+Docs only. Do not run a build, submit, or publish from this checklist until Jamil says so.
+
+## Staging
+
+- Preview and standalone profiles set `EXPO_PUBLIC_APP_ENV=staging`.
+- Replace `REPLACE_WITH_STAGING_BASE44_APP_ID` with the real staging Base44 app id before a staging build calls the API. Until then the client is not constructed.
+- Confirm the staging catalog is not the production Shopify admin token. The app still calls Base44 `getShopifyProducts` and `createCheckout`.
+- Walk shop, product, cart, sign-in, and the membership screen. Membership products will be missing until the store ids exist. That empty state is expected.
+- Confirm Juke product links show “Not available here” and do not enter the cart.
+
+## Jamil's approvals
+
+- Membership product ids created in App Store Connect and Play Console, Paid Applications Agreement accepted, and server keys kept off the app. See `HANDOFF.md`.
+- Ad-hoc iOS credentials before a preview build can queue.
+- Google redirect URI `https://app.base44.com/api/apps/auth/callback` on the OAuth client that starts `52310832602-6eg7`.
+- Publish `docs/site-files/` on the apex and www hosts. `www` must not 301 the association file.
+- Play signing SHA-256 for `assetlinks.json`.
+- Account deletion confirmed for a signed-in user.
+- Apple submit identity rotated out of git history and stored in EAS.
+
+## EAS profiles
+
+- `production`: production Base44 app id, bundle id `com.onlythefinest.shop`, store distribution.
+- `preview` and `standalone`: staging env, bundle id `com.onlythefinest.shop.standalone`.
+- `development`: the only profile that should link the dev client. `expo-iap` needs a rebuilt dev client or store binary. Expo Go cannot purchase.
+- No service-account JSON, Apple shared secret, or `.env` in the repo.
+
+## Store submission
+
+- Version and build numbers follow `docs/VERSIONING.md`. The next iOS build number is greater than 10.
+- App Review notes are in `store/APP-REVIEW-NOTES.md`. Physical goods use web checkout. Membership is in-app purchase. Demo account stays a placeholder until Jamil fills it in.
+- Play production and preview submit tracks are `internal`.
+- Do not mark the GitHub pull request ready for review, and do not merge it, as part of a store submit.

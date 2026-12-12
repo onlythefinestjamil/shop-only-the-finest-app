@@ -7,7 +7,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useCallback, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { addCartLine, cartCount as countLines, cartSubtotal, removeCartLine, setCartQuantity, variantCartKey } from './cartMath';
+import { addCartLine, cartCount as countLines, cartSubtotal, clampCartLines, removeCartLine, setCartQuantity, variantCartKey } from './cartMath';
 import { isJukeMerch } from './jukeCatalog';
 import type { ShopifyProduct, ShopifyVariant } from './shopify';
 
@@ -54,10 +54,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         try {
           const parsed = JSON.parse(stored) as CartLine[];
           if (!Array.isArray(parsed)) return;
-          const kept = parsed.filter((line) => !isJukeMerch({ title: line.title, url: line.url, id: line.productId }));
+          const withoutJuke = parsed.filter((line) => !isJukeMerch({ title: line.title, url: line.url, id: line.productId }));
+          const kept = clampCartLines(withoutJuke);
           setLines(kept);
-          if (kept.length !== parsed.length) {
-            setJukeDropped(true);
+          if (withoutJuke.length !== parsed.length) setJukeDropped(true);
+          if (JSON.stringify(kept) !== JSON.stringify(parsed)) {
             AsyncStorage.setItem(CART_KEY, JSON.stringify(kept)).catch(() => {});
           }
         } catch {

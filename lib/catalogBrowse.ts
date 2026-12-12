@@ -35,6 +35,16 @@ export function sortProducts(products: ShopifyProduct[], sort: SortKey): Shopify
   return next;
 }
 
+/** Other products that share a collection or product type. */
+export function relatedProducts(products: ShopifyProduct[], current: ShopifyProduct, limit = 6): ShopifyProduct[] {
+  const others = products.filter((item) => item.id !== current.id && item.handle !== current.handle);
+  const same = others.filter((item) =>
+    (current.collection && item.collection === current.collection)
+    || (current.productType && item.productType === current.productType),
+  );
+  return (same.length > 0 ? same : others).slice(0, limit);
+}
+
 /** Hero carousel uses the hero collection. Until that tag exists, the first image products stand in. */
 export function heroProducts(products: ShopifyProduct[], limit = 5): { products: ShopifyProduct[]; fallback: boolean } {
   const hero = filterByCollection(products, 'hero').filter((product) => product.image);

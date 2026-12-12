@@ -1,3 +1,5 @@
+import { MAX_CART_LINES, MAX_LINE_QUANTITY } from './config';
+
 export type CartLineAmounts = {
   key: string;
   price: number;
@@ -12,15 +14,33 @@ export function variantCartKey(
   return `${productId}-${variant.selectedOptions.map((option) => `${option.name}:${option.value}`).join('|')}`;
 }
 
+function clampQuantity(quantity: number): number {
+  if (!Number.isFinite(quantity) || quantity <= 0) return 0;
+  return Math.min(Math.floor(quantity), MAX_LINE_QUANTITY);
+}
+
 export function addCartLine<T extends CartLineAmounts>(lines: T[], line: T): T[] {
+  const quantity = clampQuantity(line.quantity);
+  if (quantity <= 0) return lines;
   const existing = lines.find((item) => item.key === line.key);
-  if (!existing) return [...lines, line];
-  return lines.map((item) => (item.key === line.key ? { ...item, quantity: item.quantity + line.quantity } : item));
+  if (!existing) {
+    if (lines.length >= MAX_CART_LINES) return lines;
+    return [...lines, { ...line, quantity }];
+  }
+  return lines.map((item) => (item.key === line.key ? { ...item, quantity: clampQuantity(item.quantity + quantity) } : item));
 }
 
 export function setCartQuantity<T extends CartLineAmounts>(lines: T[], key: string, quantity: number): T[] {
-  if (quantity <= 0) return lines.filter((item) => item.key !== key);
-  return lines.map((item) => (item.key === key ? { ...item, quantity } : item));
+  const next = clampQuantity(quantity);
+  if (next <= 0) return lines.filter((item) => item.key !== key);
+  return lines.map((item) => (item.key === key ? { ...item, quantity: next } : item));
+}
+
+export function clampCartLines<T extends CartLineAmounts>(lines: T[]): T[] {
+  return lines.slice(0, MAX_CART_LINES).flatMap((line) => {
+    const quantity = clampQuantity(line.quantity);
+    return quantity > 0 ? [{ ...line, quantity }] : [];
+  });
 }
 
 export function removeCartLine<T extends { key: string }>(lines: T[], key: string): T[] {
