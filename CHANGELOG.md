@@ -1,24 +1,40 @@
 # Changelog
 
-Shop Only The Finest. The phone build that is already in the store is version 1.0.0, build 10, from commit `9beeef0`. This branch has not shipped a new binary.
+Shop Only The Finest. The phone build that is already in the store is version 1.0.0, build 10, from commit `9beeef0`. This branch has not shipped a new binary. Everything below is unreleased work on top of that build.
 
 ## Unreleased
 
-- Juke The Movement merch is excluded from this app. The 24 titles are in `HANDOFF.md`.
-- Inner Circle is in-app purchase only, with placeholder product ids. A store receipt does not unlock a tier.
+### Catalog and merch
+
+- The offline seed includes the full public variant lists. Unpublished handles were removed instead of invented. Draft and archived products stay out. Untracked inventory can be sold. A missing variant cannot check out as variant 0.
+- Juke The Movement merch is excluded. The 24 titles are in `HANDOFF.md`. A Juke link says the piece is not sold here. A broken percent-encoding in a product URL does not throw.
 - The Admin catalog proxy stays as it is. The app does not call it.
-- Checkout and Design Studio WebViews stay on an allowlist. Auth callbacks must come from the storefront `/auth` path.
+
+### Checkout, cart, and account
+
+- Physical-goods checkout stays in the app. The cart clears only on a Shopify thank-you page. Buy Now uses that same sheet and does not clear the cart.
+- Checkout stops while offline, out of stock, holding a bad discount code, missing a variant, or holding a line with no sellable price. A second tap does not start a second checkout.
+- Discount codes go on the Shopify permalink. Free shipping uses the threshold in config. The note stays muted until the order qualifies.
+- Favorites keep the product handle when the live catalog replaces sample ids.
+- Sign-in uses the https `/auth` callback. Apple and Facebook call their own providers. The `/auth` screen does not show the return link. The access token is in the keychain.
+- Account deletion clears this device only after the server accepts it.
+- Order history is a Customer Account API scaffold with placeholder shop and client ids. It does not call the network.
+- Inner Circle is in-app purchase only, with placeholder product ids. A store receipt does not unlock a tier. A store product that is not one of the five ids is ignored.
+
+### Shop screens
+
+- Welcome, light and dark themes, About, FAQ, Contact, Lookbook, and Design Studio are in the app. Design Studio shows a retry when the page fails, including an HTTP error.
+- Ambassador perks and FAQ are in the app. The application form and affiliate dashboard stay on the website.
 - Product pages show a size guide, related products, and recently viewed items. Out-of-stock options cannot be selected.
-- The cart accepts a discount code on the Shopify permalink and shows the free-shipping threshold from config.
-- The Ambassador tab explains the program in the app. The application form stays on the website.
-- Checkout refuses to start while offline, out of stock, or holding a bad discount code.
-- Reduce motion turns off press scaling, haptics, and stack fades. Touch targets under 44pt gain hit slop.
-- Drop-alert permission stays behind the push flag. A token is not requested and is never sent to a server.
-- Order history is a Customer Account API scaffold with placeholder shop and client ids. It does not call the network. A payload is ignored until those ids are real and a customer token is present.
-- The checkout sheet is a screen-reader modal. The QA notes are in `docs/qa/sweep-2026-12-12.md`.
-- Checkout refuses a line with no sellable price, and a second tap does not start a second checkout. The free-shipping note uses muted text until the order qualifies.
-- A broken product URL no longer throws in the Juke filter. `/auth` has a return screen that does not show the callback. Membership purchase ignores a store product that is not one of the five ids.
-- Tab changes follow Reduce Motion. A product card is one screen-reader button.
-- Drop alerts, if the flag is later turned on, keep the Expo token in memory and do not post it. The `expo-notifications` plugin is registered. No APNs or FCM key is in the repo.
-- Unused catalog URL, unused type and spacing ramps, and unused glass and glow theme fields are gone. `expo-build-properties`, `react-native-svg`, and `react-native-worklets` stay because the scene plugin, icons, and Reanimated need them.
-- The store binary from `9beeef0` has no scene manifest. A new EAS build needs Jamil's approval on the Xcode 27 image. No build was started.
+- Shop, collections, and favorites use a virtualized grid. The first catalog photos are prefetched.
+
+### Quality
+
+- Checkout and Design Studio WebViews stay on an allowlist. Tokens are redacted from crash and auth errors.
+- Reduce motion turns off press scaling, haptics, stack fades, and tab fades. Touch targets under 44pt gain hit slop. The checkout sheet is a screen-reader modal.
+- Drop alerts stay behind the push flag. No APNs or FCM key is in the repo. A token, if the flag is later turned on, stays in memory and is not posted.
+- Analytics events and crash reports are specified and still no-op. No SDK key is committed.
+- Preview and standalone profiles point at staging. The staging Base44 app id is still a placeholder.
+- Expo `57.0.34` opts into the iOS scene lifecycle. `expo-web-browser` 57.0.3 is patched so Google, Apple, and Facebook sign-in present from the foreground scene window. Text fields stay above the keyboard. No EAS build was started. The store binary from `9beeef0` has no scene manifest, so a new build needs Jamil's approval on the Xcode 27 image.
+- Shopper-facing sentences live in `lib/copy.ts`. Profile shows "Member" until a real membership tier name is present.
+- `npm audit` is 8 moderate. There is no compatible fix. `npm audit fix --force` was not used.

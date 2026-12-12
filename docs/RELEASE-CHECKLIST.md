@@ -31,6 +31,18 @@ Docs only. Do not run a build, submit, or publish from this checklist until Jami
 - `development`: the only profile that should link the dev client. `expo-iap` needs a rebuilt dev client or store binary. Expo Go cannot purchase.
 - No service-account JSON, Apple shared secret, or `.env` in the repo.
 
+## Since the store binary (`9beeef0`, build 10)
+
+The unreleased notes in `CHANGELOG.md` are the full list. Before a new binary:
+
+- Confirm Juke links, offline checkout, the thank-you cart clear, Buy Now, and the `/auth` return screen.
+- Confirm Inner Circle subscribe stays disabled until store products exist, and restore does not unlock a tier.
+- Confirm order history and tracking stay empty and do not call the network.
+- Confirm Design Studio shows the retry state when the page fails.
+- Confirm light theme, Reduce Motion, and a 44pt target on the cart quantity buttons.
+- Read `docs/qa/coverage-2026-12-12.md`. Cart, checkout helpers, Juke, auth callbacks, and IAP entitlement rules are above 80% line coverage. The Base44 checkout call and the native purchase module are not executed in unit tests.
+- `npx expo-doctor` was 21/21 on 12 Dec 2026. The same day, `npx expo export` finished for iOS and for Android. The export folders were not committed. Do not ship an export made with `--no-bytecode`.
+
 ## Store submission
 
 - Version and build numbers follow `docs/VERSIONING.md`. The next iOS build number is greater than 10.
