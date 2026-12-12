@@ -37,7 +37,7 @@ export default function CartScreen() {
   };
 
   const handleCheckout = async () => {
-    if (lines.length === 0) return;
+    if (lines.length === 0 || checkingOut) return;
     if (!live) {
       Alert.alert('Offline', copy.cart.offline);
       return;
@@ -47,11 +47,15 @@ export default function CartScreen() {
       Alert.alert('Stock check', copy.cart.stock);
       return;
     }
-    track('begin_checkout', { value: subtotal, items: count });
-    setCheckingOut(true);
     const lineItems = lines
       .filter((l) => l.variantId)
       .map((l) => ({ variantId: l.variantId, quantity: l.quantity }));
+    if (lineItems.length !== lines.length) {
+      Alert.alert('Stock check', copy.cart.stock);
+      return;
+    }
+    track('begin_checkout', { value: subtotal, items: count });
+    setCheckingOut(true);
     const url = await createCheckoutUrl(lineItems).catch(() => null);
     setCheckingOut(false);
     if (url) {
@@ -105,9 +109,9 @@ export default function CartScreen() {
                 </View>
                 <View style={s.lineControls}>
                   <View style={s.qtyRow}>
-                    <PressableQty label="−" onPress={() => updateQuantity(line.key, line.quantity - 1)} />
+                    <PressableQty label="−" product={line.title} onPress={() => updateQuantity(line.key, line.quantity - 1)} />
                     <Text style={s.qtyValue}>{line.quantity}</Text>
-                    <PressableQty label="+" onPress={() => updateQuantity(line.key, line.quantity + 1)} />
+                    <PressableQty label="+" product={line.title} onPress={() => updateQuantity(line.key, line.quantity + 1)} />
                   </View>
                   <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${line.title}`} onPress={() => handleRemove(line.key)} hitSlop={8} style={{ padding: 6 }}>
                     <Ionicons name="trash-outline" size={20} color={theme.error} />
@@ -148,12 +152,12 @@ export default function CartScreen() {
   );
 }
 
-function PressableQty({ label, onPress }: { label: string; onPress: () => void }) {
+function PressableQty({ label, product, onPress }: { label: string; product: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label === '+' ? 'Increase quantity' : 'Decrease quantity'}
+      accessibilityLabel={label === '+' ? `Increase quantity of ${product}` : `Decrease quantity of ${product}`}
       onPress={onPress}
       hitSlop={6}
       style={({ pressed }) => ({

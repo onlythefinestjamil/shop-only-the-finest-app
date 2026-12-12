@@ -204,7 +204,7 @@ export default function ShopScreen() {
 
       {/* Floating cart FAB */}
       {count > 0 && (
-        <Pressable style={({ pressed }) => [s.fab, pressed && s.fabPressed]} onPress={() => router.push('/cart')}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`} style={({ pressed }) => [s.fab, pressed && s.fabPressed]} onPress={() => router.push('/cart')}>
           <Ionicons name="bag" size={22} color={theme.abyss} />
           <View style={s.fabBadge}>
             <Text style={s.fabBadgeText}>{count > 99 ? '99+' : count}</Text>

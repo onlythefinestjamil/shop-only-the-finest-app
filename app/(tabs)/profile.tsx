@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../lib/theme';
 import { useAuth } from '../../lib/authContext';
+import { useCatalog } from '../../lib/catalogContext';
 import { Button } from '../../components/Button';
 import { SectionHeader } from '../../components/SectionHeader';
 import { authErrorMessage } from '../../lib/authSession';
@@ -23,6 +24,7 @@ export default function ProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const auth = useAuth();
+  const catalog = useCatalog();
   const router = useRouter();
   const s = styles(theme);
 
@@ -248,6 +250,7 @@ export default function ProfileScreen() {
         <Text style={s.authTitle}>
           {mode === 'login' ? copy.profile.welcome : mode === 'register' ? 'Join The Culture' : mode === 'otp' ? 'Verify Your Email' : 'Reset Password'}
         </Text>
+        {catalog.error ? <Text style={[s.authSub, { color: theme.warning }]}>{catalog.error}</Text> : null}
         <Text style={s.authSub}>
           {mode === 'login'
             ? 'Sign in to your account to track orders and unlock member access.'

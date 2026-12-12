@@ -10,6 +10,7 @@ import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isCheckoutComplete } from '../lib/checkoutComplete';
+import { palette } from '../lib/designTokens';
 import { useTheme } from '../lib/theme';
 
 type Props = {
@@ -42,10 +43,10 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
   return (
     <View style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={[styles.bar, { borderBottomColor: theme.border }]}>
-        <Pressable onPress={() => onClose(false)} hitSlop={12} style={styles.closeWrap}>
-          <Ionicons name="close" size={22} color={theme.text} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Close checkout" onPress={() => onClose(false)} hitSlop={12} style={styles.closeWrap}>
+          <Ionicons name="close" size={22} color={palette.white} />
         </Pressable>
-        <Text style={[styles.title, { color: theme.text }]}>Secure Checkout</Text>
+        <Text style={[styles.title, { color: palette.white }]}>Secure Checkout</Text>
         <View style={{ width: 22 }} />
       </View>
       <WebView
@@ -65,7 +66,7 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
 }
 
 const styles = StyleSheet.create({
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000' },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: palette.ink },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
