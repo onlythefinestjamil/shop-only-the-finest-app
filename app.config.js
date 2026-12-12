@@ -6,6 +6,12 @@
  *
  * Splash is configured only by the expo-splash-screen plugin in app.json.
  * Do not set the legacy top-level `splash` key; Expo SDK 57 rejects it.
+ *
+ * iOS scene lifecycle (required by the iOS 27 SDK / Xcode 27) is opt-in on
+ * SDK 57 via expo-build-properties `ios.enableSceneSupport` in app.json.
+ * Prebuild then points UIApplicationSceneManifest at EXExpoAppSceneDelegate
+ * and makes AppDelegate conform to ExpoReactNativeFactoryProvider.
+ * Remove that flag after an SDK 58 upgrade; the template includes it there.
  */
 export default ({ config }) => {
   const profile = process.env.EAS_BUILD_PROFILE;
