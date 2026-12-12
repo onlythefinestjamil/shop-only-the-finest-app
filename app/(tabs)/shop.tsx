@@ -163,7 +163,7 @@ export default function ShopScreen() {
               <Ionicons name="search-outline" size={48} color={theme.textMuted} />
               <Text style={s.emptyText}>{copy.shop.emptyTitle}</Text>
               <Text style={s.emptySub}>{copy.shop.emptyBody}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={copy.shop.seeHero} onPress={() => setActiveCollection('hero')}>
+              <Pressable accessibilityRole="button" accessibilityLabel={copy.shop.seeHero} onPress={() => { setQuery(''); setActiveCollection('all'); }}>
                 <Text style={s.heroKicker}>{copy.shop.seeHero}</Text>
               </Pressable>
             </View>
@@ -205,7 +205,7 @@ export default function ShopScreen() {
       {/* Floating cart FAB */}
       {count > 0 && (
         <Pressable style={({ pressed }) => [s.fab, pressed && s.fabPressed]} onPress={() => router.push('/cart')}>
-          <Ionicons name="bag" size={22} color="#000000" />
+          <Ionicons name="bag" size={22} color={theme.abyss} />
           <View style={s.fabBadge}>
             <Text style={s.fabBadgeText}>{count > 99 ? '99+' : count}</Text>
           </View>
@@ -239,7 +239,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       backgroundColor: t.text, borderColor: t.text,
     },
     chipText: { color: t.textMuted, fontSize: 13, fontWeight: '700' },
-    chipTextActive: { color: '#000000', fontSize: 13, fontWeight: '800' },
+    chipTextActive: { color: t.abyss, fontSize: 13, fontWeight: '800' },
     statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 20, marginBottom: 12 },
     statusDot: { width: 7, height: 7, borderRadius: 3.5 },
     statusText: { color: t.textTertiary, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },

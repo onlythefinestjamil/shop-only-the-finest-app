@@ -20,9 +20,21 @@ import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => { /* already hidden — fine */ });
 
-function ThemedStatusBar() {
+function ThemedNavigation() {
   const theme = useTheme();
-  return <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />;
+  return (
+    <>
+      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'fade',
+          presentation: 'card',
+          contentStyle: { backgroundColor: theme.abyss },
+        }}
+      />
+    </>
+  );
 }
 
 export default function RootLayout() {
@@ -46,15 +58,7 @@ export default function RootLayout() {
         <CartProvider>
           <CatalogProvider>
           <FavoritesProvider>
-            <ThemedStatusBar />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: 'fade',
-                presentation: 'card',
-                contentStyle: { backgroundColor: '#0a0a0a' },
-              }}
-            />
+            <ThemedNavigation />
           </FavoritesProvider>
           </CatalogProvider>
         </CartProvider>

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { reportCrash } from '../lib/crashReporting';
+import { copy } from '../lib/copy';
+import { palette, radii } from '../lib/designTokens';
 
 type State = { error: Error | null };
 
@@ -19,15 +21,15 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
     if (!this.state.error) return this.props.children;
     return (
       <View style={styles.screen}>
-        <Text style={styles.title}>Something went wrong</Text>
-        <Text style={styles.body}>The shop hit an unexpected error. Your cart is still on this device.</Text>
+        <Text style={styles.title}>{copy.crash.title}</Text>
+        <Text style={styles.body}>{copy.crash.body}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Try again"
+          accessibilityLabel={copy.crash.retry}
           style={styles.button}
           onPress={() => this.setState({ error: null })}
         >
-          <Text style={styles.buttonText}>Try again</Text>
+          <Text style={styles.buttonText}>{copy.crash.retry}</Text>
         </Pressable>
       </View>
     );
@@ -35,9 +37,9 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#0a0a0a', alignItems: 'center', justifyContent: 'center', padding: 28 },
-  title: { color: '#f5f5f5', fontSize: 28, marginBottom: 10 },
-  body: { color: '#b5b5b5', fontSize: 15, lineHeight: 22, textAlign: 'center', marginBottom: 20 },
-  button: { backgroundColor: '#f5f5f5', borderRadius: 10, paddingHorizontal: 18, paddingVertical: 12 },
-  buttonText: { color: '#0a0a0a', fontSize: 15, fontWeight: '700' },
+  screen: { flex: 1, backgroundColor: palette.ink, alignItems: 'center', justifyContent: 'center', padding: 28 },
+  title: { color: palette.white, fontSize: 28, marginBottom: 10 },
+  body: { color: palette.mutedOnDark, fontSize: 15, lineHeight: 22, textAlign: 'center', marginBottom: 20 },
+  button: { backgroundColor: palette.white, borderRadius: radii.md, paddingHorizontal: 18, paddingVertical: 12 },
+  buttonText: { color: palette.ink, fontSize: 15, fontWeight: '700' },
 });

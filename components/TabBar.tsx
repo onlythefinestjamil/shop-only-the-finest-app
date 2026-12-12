@@ -42,6 +42,9 @@ export function TabBar() {
           <Pressable
             key={tab.href}
             style={s.tab}
+            accessibilityRole="tab"
+            accessibilityLabel={tab.label}
+            accessibilityState={{ selected: active }}
             onPress={() => router.push(tab.href as never)}
           >
             <View style={s.iconWrap}>
@@ -103,7 +106,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       justifyContent: 'center',
     },
     badgeText: {
-      color: '#000000',
+      color: t.abyss,
       fontSize: 10,
       fontWeight: '800',
     },

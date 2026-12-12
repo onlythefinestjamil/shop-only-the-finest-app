@@ -14,6 +14,7 @@ import { useAuth } from '../../lib/authContext';
 import { Button } from '../../components/Button';
 import { SectionHeader } from '../../components/SectionHeader';
 import { authErrorMessage } from '../../lib/authSession';
+import { copy } from '../../lib/copy';
 import { config } from '../../lib/config';
 
 type Mode = 'login' | 'register' | 'otp' | 'reset';
@@ -202,10 +203,10 @@ export default function ProfileScreen() {
             <SectionHeader title="Order History" eyebrow="YOUR PURCHASES" />
             <View style={s.emptyOrders}>
               <Ionicons name="cube-outline" size={40} color={theme.textMuted} />
-              <Text style={s.emptyOrdersTitle}>Order history is not connected</Text>
-              <Text style={s.emptyOrdersSub}>The account service has no Orders entity, so this list cannot load. Checkout still works. Carrier tracking needs a getOrderTracking function.</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Order history details" style={s.shopLink} onPress={() => router.push('/orders')}>
-                <Text style={s.shopLinkText}>What is missing →</Text>
+              <Text style={s.emptyOrdersTitle}>{copy.profile.ordersTitle}</Text>
+              <Text style={s.emptyOrdersSub}>{copy.profile.ordersBody}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={copy.profile.ordersLink} style={s.shopLink} onPress={() => router.push('/orders')}>
+                <Text style={s.shopLinkText}>{copy.profile.ordersLink} →</Text>
               </Pressable>
             </View>
           </View>
@@ -221,13 +222,13 @@ export default function ProfileScreen() {
               </View>
             ) : null}
             <Button
-              label={theme.mode === 'dark' ? 'Use light theme' : 'Use dark theme'}
+              label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}
               icon="contrast"
               variant="secondary"
               onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
             />
-            <Button label="Sign Out" icon="log-out-outline" variant="ghost" onPress={handleLogout} />
-            <Button label="Delete Account" icon="trash-outline" variant="ghost" onPress={handleDeleteAccount} loading={busy} />
+            <Button label={copy.profile.signOut} icon="log-out-outline" variant="ghost" onPress={handleLogout} />
+            <Button label={copy.profile.delete} icon="trash-outline" variant="ghost" onPress={handleDeleteAccount} loading={busy} />
           </View>
         </ScrollView>
       </View>
@@ -245,7 +246,7 @@ export default function ProfileScreen() {
         </View>
         <Text style={s.eyebrowCenter}>ONLY THE FINEST</Text>
         <Text style={s.authTitle}>
-          {mode === 'login' ? 'Welcome Back' : mode === 'register' ? 'Join The Culture' : mode === 'otp' ? 'Verify Your Email' : 'Reset Password'}
+          {mode === 'login' ? copy.profile.welcome : mode === 'register' ? 'Join The Culture' : mode === 'otp' ? 'Verify Your Email' : 'Reset Password'}
         </Text>
         <Text style={s.authSub}>
           {mode === 'login'
@@ -306,7 +307,7 @@ export default function ProfileScreen() {
           )}
           {mode === 'login' && (
             <>
-              <Button label="Sign In" icon="enter" onPress={handleLogin} loading={busy} style={{ marginTop: 16 }} />
+              <Button label={copy.profile.signIn} icon="enter" onPress={handleLogin} loading={busy} style={{ marginTop: 16 }} />
               <View style={s.authSwitchRow}>
                 <Pressable onPress={() => setMode('register')}><Text style={s.authSwitchText}>Create account</Text></Pressable>
                 <Pressable onPress={() => setMode('reset')}><Text style={s.authSwitchText}>Forgot password?</Text></Pressable>
@@ -340,8 +341,15 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Privacy and terms" onPress={() => router.push('/legal')} style={{ marginTop: 18 }}>
-          <Text style={s.privacyLink}>Privacy and terms</Text>
+        <Button
+          label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}
+          icon="contrast"
+          variant="secondary"
+          onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
+          style={{ marginTop: 18 }}
+        />
+        <Pressable accessibilityRole="button" accessibilityLabel={copy.profile.privacy} onPress={() => router.push('/legal')} style={{ marginTop: 18 }}>
+          <Text style={s.privacyLink}>{copy.profile.privacy}</Text>
         </Pressable>
         <Text style={s.authFooter}>
           By continuing you agree to the Only The Finest{' '}

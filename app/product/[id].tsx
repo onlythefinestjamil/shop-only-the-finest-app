@@ -21,6 +21,7 @@ import { useCart } from '../../lib/cartContext';
 import { catalogStockLabel, findVariantForSelection } from '../../lib/catalogMapping';
 import { formatPrice, createCheckoutUrl } from '../../lib/shopify';
 import { Button } from '../../components/Button';
+import { copy } from '../../lib/copy';
 
 export default function ProductDetailScreen() {
   const theme = useTheme();
@@ -84,12 +85,12 @@ export default function ProductDetailScreen() {
   const canBuy = stockLabel === 'IN STOCK';
   const stockColor = canBuy ? theme.success : stockLabel === 'SOLD OUT' ? theme.error : theme.warning;
   const actionLabel = canBuy
-    ? 'Add to Cart'
+    ? copy.product.addToCart
     : stockLabel === 'NOT FOR SALE'
-      ? 'Not for sale'
+      ? copy.product.notForSale
       : stockLabel === 'UNAVAILABLE'
-        ? 'Unavailable'
-        : 'Sold Out';
+        ? copy.product.unavailable
+        : copy.product.soldOut;
 
   const handleAdd = () => {
     if (!live) {
@@ -151,7 +152,7 @@ export default function ProductDetailScreen() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Share product"
+            accessibilityLabel={copy.product.share}
             style={s.backBtn}
             onPress={() => {
               const link = `${config.appBaseUrl}/product/${product.handle}`;
@@ -265,7 +266,7 @@ export default function ProductDetailScreen() {
               style={{ flex: 1 }}
             />
             <Button
-              label="Buy Now"
+              label={copy.product.buyNow}
               icon="flash"
               variant="secondary"
               onPress={handleBuyNow}
@@ -299,7 +300,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     salePill: { backgroundColor: t.error, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 },
     salePillText: { color: '#ffffff', fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
     brandPill: { backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 },
-    brandPillText: { color: t.text, fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+    brandPillText: { color: '#f5f5f5', fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
     content: { padding: 20, paddingTop: 22 },
     eyebrow: { color: t.textMuted, letterSpacing: 2, fontWeight: '700', fontSize: 11 },
     title: { color: t.text, fontSize: 26, fontWeight: '900', letterSpacing: -0.5, marginTop: 6 },
@@ -321,7 +322,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     },
     optionChipDisabled: { opacity: 0.5 },
     optionChipText: { color: t.textMuted, fontSize: 14, fontWeight: '700' },
-    optionChipTextActive: { color: '#000000', fontSize: 14, fontWeight: '800' },
+    optionChipTextActive: { color: t.abyss, fontSize: 14, fontWeight: '800' },
     descWrap: { marginTop: 22 },
     descLabel: { color: t.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1.5, marginBottom: 8 },
     desc: { color: t.text, fontSize: 14, lineHeight: 22, fontWeight: '500' },

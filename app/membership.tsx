@@ -183,7 +183,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       paddingHorizontal: 8,
       paddingVertical: 3,
     },
-    recommendedText: { color: '#0a0a0a', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, fontFamily: t.fontBodyBold },
+    recommendedText: { color: t.mode === 'dark' ? t.abyss : t.void, fontSize: 9, fontWeight: '800', letterSpacing: 1.5, fontFamily: t.fontBodyBold },
     tierHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 },
     tierName: { color: t.text, fontSize: 22, fontFamily: t.fontHeadingMedium, marginBottom: 3 },
     tierTagline: { color: t.textMuted, fontSize: 12, fontFamily: t.fontBody },

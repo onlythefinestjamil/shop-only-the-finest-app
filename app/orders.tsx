@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
 import { orderTrackingReady } from '../lib/launchFlags';
+import { copy } from '../lib/copy';
 
 /**
  * Order history scaffold.
@@ -25,14 +26,12 @@ export default function OrdersScreen() {
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>Order history</Text>
-        <Text style={s.body}>
-          Purchases still go through Shopify checkout. This screen stays empty on purpose until the account service has an Orders entity.
-        </Text>
+        <Text style={s.title}>{copy.orders.title}</Text>
+        <Text style={s.body}>{copy.orders.body}</Text>
         <Text style={s.body}>
           {orderTrackingReady()
             ? 'Tracking is marked live, but this build still will not query a missing entity.'
-            : 'Carrier links need a Base44 function named getOrderTracking. It is not connected.'}
+            : copy.orders.tracking}
         </Text>
       </ScrollView>
     </SafeAreaView>
