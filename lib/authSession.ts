@@ -14,7 +14,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@base44/sdk';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
-import { buildSocialLoginUrl, readAccessToken, socialSessionFailureMessage } from './authToken';
+import { buildSocialLoginUrl, socialSessionFailureMessage } from './authToken';
+import { parseAuthCallback } from './externalParse';
 import { getBase44Client, resetBase44Client } from './base44';
 import { config } from './config';
 
@@ -145,8 +146,7 @@ export async function socialLogin(provider: SocialProvider): Promise<User> {
     preferUniversalLinks: true,
   });
   if (result.type !== 'success' || !result.url) throw new Error(socialSessionFailureMessage(result.type));
-  const token = readAccessToken(result.url);
-  if (!token) throw new Error('Sign-in did not return a token.');
+  const token = parseAuthCallback(result.url);
   await writeToken(token);
   client.auth.setToken(token, false);
   return client.auth.me();

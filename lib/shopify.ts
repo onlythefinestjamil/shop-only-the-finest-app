@@ -27,6 +27,7 @@ import {
 import { SHOP_DOMAIN } from './config';
 import rawSeedCatalog from './seedCatalog.json';
 import { adminCatalogProxyEnabled } from './launchFlags';
+import { parseCatalogProducts, parseCheckoutUrl } from './externalParse';
 import { withRetry } from './retry';
 
 // ---------------------------------------------------------------------------
@@ -193,9 +194,9 @@ export async function fetchProducts(query?: string, collection?: string): Promis
         collection: collection ?? '',
       });
     });
-    const list = (result as Record<string, unknown>)?.products;
-    if (Array.isArray(list) && list.length > 0) {
-      const visible = (list as Record<string, unknown>[]).filter(includeInStorefront);
+    const list = parseCatalogProducts(result);
+    if (list.length > 0) {
+      const visible = list.filter(includeInStorefront);
       if (visible.length === 0) return null;
       return filterCatalog(visible.map(mapServerProduct), query, collection);
     }
@@ -219,8 +220,8 @@ export async function createCheckoutUrl(lineItems: { variantId: string; quantity
       const client = getBase44Client();
       return client.functions.invoke('createCheckout', { lineItems: items });
     });
-    const url = (result as Record<string, unknown>)?.checkoutUrl ?? (result as Record<string, unknown>)?.url;
-    if (typeof url === 'string' && url.startsWith('http')) return url;
+    const url = parseCheckoutUrl(result);
+    if (url) return url;
   } catch {
     // fall through to the cart permalink
   }
