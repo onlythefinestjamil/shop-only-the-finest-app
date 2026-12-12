@@ -10,12 +10,24 @@ import { pushNotificationsEnabled } from './launchFlags';
 
 export type DropAlertPrompt = 'add_to_cart' | 'sign_in';
 
+/** Held only in this process. Never posted to a server. */
+let heldToken: string | null = null;
+
+export function dropAlertAction(enabled: boolean): 'skip' | 'prompt' {
+  return enabled ? 'prompt' : 'skip';
+}
+
+export function heldDropAlertToken(): string | null {
+  return heldToken;
+}
+
 export async function maybePromptForDropAlerts(_reason: DropAlertPrompt): Promise<string | null> {
-  if (!pushNotificationsEnabled()) return null;
+  if (dropAlertAction(pushNotificationsEnabled()) === 'skip') return null;
   const Notifications = await import('expo-notifications');
   const existing = await Notifications.getPermissionsAsync();
   const permission = existing.granted ? existing : await Notifications.requestPermissionsAsync();
   if (!permission.granted) return null;
   const token = await Notifications.getExpoPushTokenAsync();
-  return token.data;
+  heldToken = token.data;
+  return heldToken;
 }

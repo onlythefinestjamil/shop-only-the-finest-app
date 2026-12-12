@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CachedImage } from './CachedImage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../lib/theme';
+import { useReducedMotion } from '../lib/useReducedMotion';
 import { formatPrice, type ShopifyProduct } from '../lib/shopify';
 
 export interface ProductCardProps {
@@ -17,7 +18,8 @@ export interface ProductCardProps {
 
 export const ProductCard = React.memo(function ProductCard({ product, onOpen }: ProductCardProps) {
   const theme = useTheme();
-  const s = styles(theme);
+  const reduced = useReducedMotion();
+  const s = styles(theme, reduced);
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
 
   return (
@@ -55,7 +57,7 @@ export const ProductCard = React.memo(function ProductCard({ product, onOpen }: 
   );
 });
 
-const styles = (t: ReturnType<typeof useTheme>) =>
+const styles = (t: ReturnType<typeof useTheme>, reduced: boolean) =>
   StyleSheet.create({
     card: {
       flex: 1,
@@ -64,10 +66,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       borderRadius: t.cardRadius,
       overflow: 'hidden',
     },
-    cardPressed: {
-      opacity: 0.9,
-      transform: [{ scale: 0.98 }],
-    },
+    cardPressed: reduced ? { opacity: 0.9 } : { opacity: 0.9, transform: [{ scale: 0.98 }] },
     imageWrap: {
       width: '100%',
       height: 200,

@@ -126,7 +126,6 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       borderRadius: t.cardRadius,
       padding: 16,
     },
-    cardFeatured: { borderColor: t.secondary, borderWidth: 1.5 },
     iconWrap: {
       width: 44,
       height: 44,
@@ -135,7 +134,6 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    iconWrapFeatured: { width: 50, height: 50, borderRadius: 14 },
     cardTitle: { color: t.text, fontSize: 15, fontWeight: '600', fontFamily: t.fontBodySemiBold, marginBottom: 3 },
     cardSub: { color: t.textMuted, fontSize: 12.5, lineHeight: 17, fontFamily: t.fontBody },
   });

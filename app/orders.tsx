@@ -5,11 +5,12 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
 import { orderTrackingReady } from '../lib/launchFlags';
 import { copy } from '../lib/copy';
+import { customerOrdersResult } from '../lib/customerAccount';
 
 /**
  * Order history scaffold.
- * The live Base44 app returns 404 "Entity schema Orders not found", so this
- * screen does not call entities.Orders. That call was why the list was always empty.
+ * The account service has no Orders schema, and the Customer Account shop id
+ * is still a placeholder, so this screen does not call the network.
  */
 export default function OrdersScreen() {
   const theme = useTheme();
@@ -28,6 +29,12 @@ export default function OrdersScreen() {
       <ScrollView contentContainerStyle={s.content}>
         <Text style={s.title}>{copy.orders.title}</Text>
         <Text style={s.body}>{copy.orders.body}</Text>
+        <Text style={s.body}>{copy.orders.customerAccount}</Text>
+        <Text style={s.body}>
+          {customerOrdersResult().reason === 'unconfigured'
+            ? 'Nothing is loaded until the Customer Account shop id and client id replace the placeholders.'
+            : 'The Customer Account query is not connected, so this list stays empty.'}
+        </Text>
         <Text style={s.body}>
           {orderTrackingReady()
             ? 'Tracking is marked live, but this build still will not query a missing entity.'

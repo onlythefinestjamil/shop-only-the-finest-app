@@ -6,6 +6,7 @@
  */
 
 import { useEffect } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,19 +18,22 @@ import { CatalogProvider } from '../lib/catalogContext';
 import { FavoritesProvider } from '../lib/favoritesContext';
 import { startupElapsedMs } from '../lib/startup';
 import { installCrashHandler } from '../lib/crashReporting';
+import { setReducedMotion } from '../lib/motion';
+import { useReducedMotion } from '../lib/useReducedMotion';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
 
 SplashScreen.preventAutoHideAsync().catch(() => { /* already hidden — fine */ });
 
 function ThemedNavigation() {
   const theme = useTheme();
+  const reduced = useReducedMotion();
   return (
     <>
       <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
-          animation: 'fade',
+          animation: reduced ? 'none' : 'fade',
           presentation: 'card',
           contentStyle: { backgroundColor: theme.abyss },
         }}
@@ -43,6 +47,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     installCrashHandler();
+    AccessibilityInfo.isReduceMotionEnabled().then(setReducedMotion).catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducedMotion);
+    return () => subscription.remove();
   }, []);
 
   useEffect(() => {

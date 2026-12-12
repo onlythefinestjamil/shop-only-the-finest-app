@@ -7,6 +7,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../lib/theme';
+import { useReducedMotion } from '../lib/useReducedMotion';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -32,7 +33,8 @@ export function Button({
   fullWidth = true,
 }: ButtonProps) {
   const theme = useTheme();
-  const s = styles(theme, variant);
+  const reduced = useReducedMotion();
+  const s = styles(theme, variant, reduced);
 
   return (
     <Pressable
@@ -66,7 +68,7 @@ export function Button({
 
 export default Button;
 
-const styles = (t: ReturnType<typeof useTheme>, variant: ButtonVariant) => {
+const styles = (t: ReturnType<typeof useTheme>, variant: ButtonVariant, reduced: boolean) => {
   const isPrimary = variant === 'primary';
   const isDanger = variant === 'danger';
   const isSecondary = variant === 'secondary';
@@ -86,10 +88,7 @@ const styles = (t: ReturnType<typeof useTheme>, variant: ButtonVariant) => {
       paddingHorizontal: 20,
       opacity: 1,
     },
-    pressed: {
-      opacity: 0.85,
-      transform: [{ scale: 0.98 }],
-    },
+    pressed: reduced ? { opacity: 0.85 } : { opacity: 0.85, transform: [{ scale: 0.98 }] },
     disabled: {
       opacity: 0.4,
     },

@@ -14,6 +14,8 @@ import { useCart } from '../../lib/cartContext';
 import { createCheckoutUrl, formatPrice } from '../../lib/shopify';
 import { sanitizeDiscountCode, shippingMessage } from '../../lib/discount';
 import { lineTotal, unavailableLineKeys } from '../../lib/cartMath';
+import { checkoutBlock } from '../../lib/checkoutGate';
+import { hitSlopFor } from '../../lib/a11y';
 import { useCatalog } from '../../lib/catalogContext';
 import { track } from '../../lib/analytics';
 import { copy } from '../../lib/copy';
@@ -41,24 +43,26 @@ export default function CartScreen() {
 
   const handleCheckout = async () => {
     if (lines.length === 0 || checkingOut) return;
-    if (!live) {
-      Alert.alert('Offline', copy.cart.offline);
-      return;
-    }
-    const blocked = unavailableLineKeys(lines, products, live);
-    if (blocked.length > 0) {
-      Alert.alert('Stock check', copy.cart.stock);
-      return;
-    }
-    if (discountDraft.trim() && !sanitizeDiscountCode(discountDraft)) {
-      Alert.alert('Discount', 'Use letters, numbers, or a hyphen.');
-      return;
-    }
     const lineItems = lines
       .filter((l) => l.variantId)
       .map((l) => ({ variantId: l.variantId, quantity: l.quantity }));
-    if (lineItems.length !== lines.length) {
+    const block = checkoutBlock({
+      live,
+      unavailableCount: unavailableLineKeys(lines, products, live).length,
+      discountDraft,
+      lineCount: lines.length,
+      linesWithVariant: lineItems.length,
+    });
+    if (block === 'offline') {
+      Alert.alert('Offline', copy.cart.offline);
+      return;
+    }
+    if (block === 'stock' || block === 'variant') {
       Alert.alert('Stock check', copy.cart.stock);
+      return;
+    }
+    if (block === 'discount') {
+      Alert.alert('Discount', 'Use letters, numbers, or a hyphen.');
       return;
     }
     track('begin_checkout', { value: subtotal, items: count });
@@ -193,7 +197,7 @@ function PressableQty({ label, product, onPress }: { label: string; product: str
       accessibilityRole="button"
       accessibilityLabel={label === '+' ? `Increase quantity of ${product}` : `Decrease quantity of ${product}`}
       onPress={onPress}
-      hitSlop={6}
+      hitSlop={hitSlopFor(28)}
       style={({ pressed }) => ({
         width: 28,
         height: 28,

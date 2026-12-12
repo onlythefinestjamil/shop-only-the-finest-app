@@ -27,6 +27,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 import { copy } from '../../lib/copy';
+import { allowsMotion } from '../../lib/motion';
 import { isJukeMerch } from '../../lib/jukeCatalog';
 import { safeRouteKey, safeStoreUrl } from '../../lib/safeUrl';
 
@@ -136,7 +137,7 @@ export default function ProductDetailScreen() {
     }
     addItem(product, selectedVariant, 1);
     track('add_to_cart', { item_id: product.id, item_name: product.title, price: selectedVariant.price });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    if (allowsMotion()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     maybePromptForDropAlerts('add_to_cart').catch(() => {});
     Alert.alert('Added to cart', `${product.title} added to your cart.`);
   };

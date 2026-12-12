@@ -20,6 +20,7 @@ import { ProductCard } from '../../components/ProductCard';
 import { CachedImage } from '../../components/CachedImage';
 import { iosKeyboardBehavior, searchEntry } from '../../lib/textEntry';
 import { track } from '../../lib/analytics';
+import { hitSlopFor } from '../../lib/a11y';
 
 export default function ShopScreen() {
   const theme = useTheme();
@@ -82,7 +83,7 @@ export default function ShopScreen() {
             }}
           />
           {query.length > 0 && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')} hitSlop={8}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')} hitSlop={hitSlopFor(18)}>
               <Ionicons name="close-circle" size={18} color={theme.textMuted} />
             </Pressable>
           )}

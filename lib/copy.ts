@@ -106,5 +106,6 @@ export const copy = {
     title: 'Order history',
     body: 'Purchases still go through Shopify checkout. This list stays empty until the account service has an Orders entity.',
     tracking: 'Carrier links need a Base44 function named getOrderTracking.',
+    customerAccount: 'Order history will read the Shopify Customer Account API. The shop id and client id are still placeholders, so this screen does not call the network.',
   },
 } as const;
