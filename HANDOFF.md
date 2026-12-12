@@ -3,6 +3,23 @@
 Draft PR: https://github.com/onlythefinestjamil/shop-only-the-finest-app/pull/1
 Branch: `fix/launch-2027` (keep this PR draft).
 
+## Baseline build
+
+The Shop OTF app on Jamil's phone is an uploaded EAS build. Every fix on `fix/launch-2027` applies on top of that build. `git merge-base --is-ancestor 9beeef0d62ee537e12ba0a9474a072c2fa04e48b HEAD` exits 0: that commit is an ancestor of this branch, so no rebase was required.
+
+| Field | Value |
+|---|---|
+| EAS build id | `61603326-17d6-4099-af3c-f8d567a74443` |
+| Profile | `production` |
+| Version | 1.0.0 |
+| Build number | 10 |
+| Distribution | STORE |
+| Created | 2026-11-02T11:23:04Z |
+| Source commit | `9beeef0d62ee537e12ba0a9474a072c2fa04e48b` |
+| Commit subject | feat: fully in-app shopping — WebView checkout (no Safari), in-app membership join, instant 125-product catalog snapshot; store opens instantly |
+
+Also on record, and not the baseline: previous store build `2efc8820-c75c-4070-a2e4-9777529e7290` (build 8, commit `5a1d5d9`); internal standalone builds `ba8318dc-…` (build 8, commit `9beeef0`) and `08818b35-…` (build 7, commit `5a1d5d9`). No new EAS build or submit was made for this handoff.
+
 ## Owners
 
 - **Jamil** — approvals. Apple, Play, EAS, signing, deploys, and the two product decisions below wait on him.
