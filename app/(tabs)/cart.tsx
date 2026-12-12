@@ -5,7 +5,8 @@
  */
 
 import React, { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
@@ -58,7 +59,7 @@ export default function CartScreen() {
               <View key={line.key} style={s.line}>
                 <View style={s.lineImageWrap}>
                   {line.image ? (
-                    <Image source={{ uri: line.image }} style={s.lineImage} resizeMode="cover" />
+                    <CachedImage uri={line.image} style={s.lineImage} accessibilityLabel={line.title} />
                   ) : (
                     <View style={[s.lineImage, { backgroundColor: theme.surfaceMuted, alignItems: 'center', justifyContent: 'center' }]}>
                       <Ionicons name="image-outline" size={22} color={theme.textMuted} />

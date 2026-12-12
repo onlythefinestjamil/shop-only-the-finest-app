@@ -37,6 +37,7 @@
     "expo-dev-client": "~57.0.22",
     "expo-font": "~57.0.4",
     "expo-haptics": "~57.0.3",
+    "expo-image": "~57.0.5",
     "expo-linear-gradient": "~57.0.2",
     "expo-linking": "~57.0.13",
     "expo-router": "~57.0.29",

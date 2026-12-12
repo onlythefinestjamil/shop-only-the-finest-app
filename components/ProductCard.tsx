@@ -4,7 +4,8 @@
  */
 
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CachedImage } from './CachedImage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../lib/theme';
 import { formatPrice, type ShopifyProduct } from '../lib/shopify';
@@ -20,10 +21,15 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
 
   return (
-    <Pressable style={({ pressed }) => [s.card, pressed && s.cardPressed]} onPress={onPress}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${product.title}, ${formatPrice(product.price)}`}
+      style={({ pressed }) => [s.card, pressed && s.cardPressed]}
+      onPress={onPress}
+    >
       <View style={s.imageWrap}>
         {product.image ? (
-          <Image source={{ uri: product.image }} style={s.image} resizeMode="cover" />
+          <CachedImage uri={product.image} style={s.image} accessibilityLabel={product.title} />
         ) : (
           <LinearGradient colors={['#1a1a1a', '#0f0f0f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.image} />
         )}

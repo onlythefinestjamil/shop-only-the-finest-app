@@ -12,6 +12,8 @@ interface CatalogContextValue {
   loading: boolean;
   /** True when the server returned live data (vs. seed fallback). */
   live: boolean;
+  /** Set when the live catalog could not be loaded. */
+  error: string | null;
   refresh: () => void;
   getById: (id: string) => ShopifyProduct | undefined;
   search: (query: string) => ShopifyProduct[];
@@ -23,14 +25,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<ShopifyProduct[]>(SEED_PRODUCTS);
   const [loading, setLoading] = useState(true);
   const [live, setLive] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const applyCatalog = useCallback((fetched: ShopifyProduct[] | null) => {
     if (fetched && fetched.length > 0) {
       setProducts(fetched);
       setLive(true);
+      setError(null);
     } else {
       setProducts(SEED_PRODUCTS);
       setLive(false);
+      setError('Live catalog is unavailable. Showing the saved catalog.');
     }
     setLoading(false);
   }, []);
@@ -60,6 +65,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       products,
       loading,
       live,
+      error,
       refresh,
       getById: (id) => products.find((p) => p.id === id),
       search: (query) => {
@@ -74,7 +80,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         );
       },
     }),
-    [products, loading, live, refresh],
+    [products, loading, live, error, refresh],
   );
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;

@@ -4,7 +4,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +19,7 @@ export default function ShopScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { products, loading, live, search } = useCatalog();
+  const { products, loading, live, error, search, refresh } = useCatalog();
   const { count } = useCart();
   const s = styles(theme);
 
@@ -42,7 +42,12 @@ export default function ShopScreen() {
 
   return (
     <View style={s.screen}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.text} />}
+      >
         {/* Brand header */}
         <View style={s.header}>
           <Text style={s.eyebrow}>ONLY THE FINEST</Text>
@@ -94,6 +99,7 @@ export default function ShopScreen() {
           </Text>
           <Text style={s.statusCount}>· {filtered.length} items</Text>
         </View>
+        {error ? <Text style={s.errorBanner}>{error}</Text> : null}
 
         {/* Design Studio — make your own designs (site feature) */}
         <Pressable style={s.studioCard} onPress={() => { Linking.openURL('https://www.shoponlythefinest.com/design-studio'); }}>
@@ -136,16 +142,16 @@ export default function ShopScreen() {
         <SectionHeader title="Discover" eyebrow="The World of OTF" style={{ marginTop: 28, paddingHorizontal: 20 }} />
         <View style={s.discoverGrid}>
           {[
-            { label: 'Lookbook', icon: 'book', url: 'https://www.shoponlythefinest.com/lookbook' },
+            { label: 'Lookbook', icon: 'book', route: '/lookbook' },
             { label: 'Inner Circle', icon: 'diamond', route: '/membership' },
             { label: 'Membership', icon: 'card', route: '/membership' },
-            { label: 'Ambassador', icon: 'ribbon', url: 'https://www.shoponlythefinest.com/ambassador' },
+            { label: 'Ambassador', icon: 'ribbon', route: '/ambassador' },
             { label: 'Favorites', icon: 'heart', url: 'https://www.shoponlythefinest.com/favorites' },
             { label: 'Track Order', icon: 'locate', url: 'https://www.shoponlythefinest.com/track' },
             { label: 'Affiliate', icon: 'trending-up', url: 'https://www.shoponlythefinest.com/affiliate-dashboard' },
-            { label: 'About', icon: 'information-circle', url: 'https://www.shoponlythefinest.com/about' },
-            { label: 'Contact', icon: 'mail', url: 'https://www.shoponlythefinest.com/contact' },
-            { label: 'FAQ', icon: 'help-circle', url: 'https://www.shoponlythefinest.com/faq' },
+            { label: 'About', icon: 'information-circle', route: '/about' },
+            { label: 'Contact', icon: 'mail', route: '/contact' },
+            { label: 'FAQ', icon: 'help-circle', route: '/faq' },
           ].map((item) => (
             <Pressable
               key={item.label}
@@ -203,6 +209,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     statusDot: { width: 7, height: 7, borderRadius: 3.5 },
     statusText: { color: t.textTertiary, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },
     statusCount: { color: t.textTertiary, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },
+    errorBanner: { color: t.warning, fontSize: 13, lineHeight: 18, paddingHorizontal: 20, marginBottom: 12, fontFamily: t.fontBody },
     grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, gap: 12 },
     gridCell: { width: '47%', flexGrow: 1 },
     studioCard: {

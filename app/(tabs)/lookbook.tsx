@@ -4,6 +4,7 @@
  */
 
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
@@ -12,7 +13,7 @@ const SECTIONS = [
   {
     icon: 'book',
     title: 'The Lookbook',
-    sub: 'Seasonal editorials, campaigns, and styling from Only The Finest.',
+    sub: 'Seasonal editorials and campaigns. The full gallery stays on the website.',
     url: 'https://www.shoponlythefinest.com/lookbook',
     featured: true,
   },
@@ -26,18 +27,25 @@ const SECTIONS = [
     icon: 'information-circle',
     title: 'About the Brand',
     sub: 'The story behind Only The Finest. Crafted for the Chosen.',
-    url: 'https://www.shoponlythefinest.com/about',
+    route: '/about',
   },
   {
     icon: 'help-circle',
     title: 'FAQ',
-    sub: 'Sizing, shipping, returns — everything you need to know.',
-    url: 'https://www.shoponlythefinest.com/faq',
+    sub: 'Sizing, checkout, and account deletion.',
+    route: '/faq',
+  },
+  {
+    icon: 'mail',
+    title: 'Contact',
+    sub: 'Email the house about an order or a size.',
+    route: '/contact',
   },
 ];
 
 export default function LookbookScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const s = styles(theme);
 
   return (
@@ -50,7 +58,9 @@ export default function LookbookScreen() {
           <Pressable
             key={section.title}
             style={[s.card, section.featured && s.cardFeatured]}
-            onPress={() => Linking.openURL(section.url)}
+            accessibilityRole="button"
+            accessibilityLabel={section.title}
+            onPress={() => ('route' in section && section.route ? router.push(section.route as never) : Linking.openURL(section.url!))}
           >
             <View style={[s.iconWrap, section.featured && s.iconWrapFeatured]}>
               <Ionicons name={section.icon as never} size={section.featured ? 24 : 20} color={theme.secondary} />

@@ -4,7 +4,9 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -21,7 +23,7 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getById, live } = useCatalog();
+  const { getById, live, refresh, loading } = useCatalog();
   const { addItem } = useCart();
   const s = styles(theme);
 
@@ -89,6 +91,7 @@ export default function ProductDetailScreen() {
       return;
     }
     addItem(product, selectedVariant, 1);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     Alert.alert('Added to cart', `${product.title} added to your cart.`);
   };
 
@@ -129,11 +132,16 @@ export default function ProductDetailScreen() {
         </Pressable>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.text} />}
+      >
         {/* Hero image */}
         <View style={s.heroWrap}>
           {product.image ? (
-            <Image source={{ uri: product.image }} style={s.heroImage} resizeMode="cover" />
+            <CachedImage uri={product.image} style={s.heroImage} accessibilityLabel={product.title} />
           ) : (
             <LinearGradient colors={['#1a1a1a', '#0f0f0f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.heroImage} />
           )}
