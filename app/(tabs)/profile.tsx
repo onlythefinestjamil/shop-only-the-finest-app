@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useTheme } from '../../lib/theme';
 import { useAuth } from '../../lib/authContext';
 import { getBase44Client } from '../../lib/base44';
@@ -31,6 +32,7 @@ export default function ProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const auth = useAuth();
+  const router = useRouter();
   const s = styles(theme);
 
   const [mode, setMode] = useState<Mode>('login');
@@ -273,14 +275,9 @@ export default function ProfileScreen() {
           </View>
 
           <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 10 }}>
-            <View style={s.legalRow}>
-              <Pressable onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>
-                <Text style={s.privacyLink}>Terms</Text>
-              </Pressable>
-              <Pressable onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>
-                <Text style={s.privacyLink}>Privacy Policy</Text>
-              </Pressable>
-            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Privacy, terms, and account deletion" onPress={() => router.push('/legal')}>
+              <Text style={s.privacyLink}>Privacy, terms, and account deletion</Text>
+            </Pressable>
             {shownError ? (
               <View style={s.errorBox}>
                 <Ionicons name="alert-circle" size={14} color={theme.error} />
@@ -401,6 +398,9 @@ export default function ProfileScreen() {
           )}
         </View>
 
+        <Pressable accessibilityRole="button" accessibilityLabel="Privacy and terms" onPress={() => router.push('/legal')} style={{ marginTop: 18 }}>
+          <Text style={s.privacyLink}>Privacy and terms</Text>
+        </Pressable>
         <Text style={s.authFooter}>
           By continuing you agree to the Only The Finest{' '}
           <Text style={s.footerLink} onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>Terms</Text>
