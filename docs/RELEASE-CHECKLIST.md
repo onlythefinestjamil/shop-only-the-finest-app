@@ -13,6 +13,9 @@ Docs only. Do not run a build, submit, or publish from this checklist until Jami
 ## Jamil's approvals
 
 - Membership product ids created in App Store Connect and Play Console, Paid Applications Agreement accepted, and server keys kept off the app. See `HANDOFF.md`.
+- A new EAS build, only after Jamil approves it, on image `macos-tahoe-26.6-xcode-27.1`. The `9beeef0` store binary has no scene manifest.
+- Customer Account shop id and client id stay placeholders until Jamil supplies them. Do not invent them.
+- APNs and FCM keys stay out of the repo. Push stays off.
 - Ad-hoc iOS credentials before a preview build can queue.
 - Google redirect URI `https://app.base44.com/api/apps/auth/callback` on the OAuth client that starts `52310832602-6eg7`.
 - Publish `docs/site-files/` on the apex and www hosts. `www` must not 301 the association file.

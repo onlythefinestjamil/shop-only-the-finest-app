@@ -3,6 +3,20 @@
 Draft PR: https://github.com/onlythefinestjamil/shop-only-the-finest-app/pull/1
 Branch: `fix/launch-2027` (keep this PR draft).
 
+## Jamil-only blockers
+
+Nobody else can clear these. Do not start an EAS build, submit, or publish from this branch.
+
+- The store binary from commit `9beeef0` has no `UIApplicationSceneManifest`. Jamil has to approve a new EAS build on the Xcode 27 image `macos-tahoe-26.6-xcode-27.1` before that binary can be replaced. This branch only opts in with `ios.enableSceneSupport`. It does not start the build.
+- Ad-hoc iOS credentials so a preview build can queue (`eas credentials` or `eas device:create`). The preview from `39875e7` never queued.
+- Google OAuth: add `https://app.base44.com/api/apps/auth/callback` on the client that starts `52310832602-6eg7`.
+- Publish `docs/site-files/` on the apex and on `www` with no redirect. Add the Play signing SHA-256. Enable Associated Domains on the App ID.
+- Create the five Inner Circle subscription products, accept the Paid Applications Agreement, and keep the App Store Server API key and Play service account off the app.
+- Confirm account deletion for a signed-in user, or add a self-delete function. Base44 may 403 a user-role delete.
+- Rotate the Apple submit identity that used to be in `eas.json` and store the replacement in EAS. Add the Play service-account key in EAS (track `internal`).
+- Supply `EXPO_PUBLIC_STAGING_BASE44_APP_ID`, the Customer Account shop id, and the Customer Account client id. The placeholders must not be invented here.
+- APNs and FCM keys, only if push is turned on later. The flag stays `off`. No keys are committed.
+
 ## Baseline build
 
 The Shop OTF app on Jamil's phone is an uploaded EAS build. Every fix on `fix/launch-2027` applies on top of that build. `git merge-base --is-ancestor 9beeef0d62ee537e12ba0a9474a072c2fa04e48b HEAD` exits 0: that commit is an ancestor of this branch, so no rebase was required.
@@ -151,6 +165,7 @@ Flags live in `lib/launchFlags.ts`.
 - Catalog, checkout, and auth callbacks are parsed with zod. A bad payload throws `ExternalResponseError` and the UI keeps the saved catalog or the cart permalink. CI prints a coverage report with no minimum. `expo-doctor` is 21/21. Unused `expo-blur` is removed.
 - First launch shows a welcome screen. Drop alerts stay behind the push flag. Empty search points at the Hero collection. Light and dark themes share `lib/designTokens.ts`. Offline checkout and sign-in are not queued. App Review notes are in `store/APP-REVIEW-NOTES.md`. The Orders schema and `getOrderTracking` spec are in `docs/backend/orders.md`. English copy lives in `lib/copy.ts`.
 - Product pages include the size guide from config, related products, and recently viewed handles. Out-of-stock options are disabled. The cart sends a discount code on the Shopify `/discount` permalink and shows the free-shipping line from `FREE_SHIPPING_THRESHOLD`. The Base44 `createCheckout` function is also sent `discountCode`, and it is not confirmed to read that field. Ambassador explains the program in the app and leaves the application form on the website. `CHANGELOG.md`, `docs/VERSIONING.md`, and `docs/RELEASE-CHECKLIST.md` are docs only. Cart lines cap at 10, and a non-positive price cannot be bought. `jest-expo` 57.0.6 was installed and `expo-doctor` stayed 21/21, then removed: `npm audit` went from 8 moderate to 29 moderate even with dev dependencies omitted, because the Jest tree is not isolated. Screen tests stay on the node runner.
+- Checkout blocks are one function: offline, stock, a bad discount code, or a missing variant. Order history uses the Customer Account API shape with placeholder ids and does not call the network. Drop alerts stay off and never post a token. Hit targets under 44pt grow with hit slop. Reduce motion skips scaling, haptics, and stack fades. `npm audit` stays 8 moderate; there is no compatible fix, and `--force` was not used. Jamil-only blockers are listed at the top, including a new EAS build on `macos-tahoe-26.6-xcode-27.1` because `9beeef0` has no scene manifest. No build was started.
 - Light-mode success, warning, and error colors are dark enough to read on the paper background. Product titles wrap to two lines. The crash boundary and a no-op adapter run with no SDK key (`docs/ERROR-REPORTING.md`). The iOS Metro export is 3,616,761 bytes of minified JavaScript and 4,785,682 bytes of Hermes bytecode. A bad discount code was already refused before checkout.
 - Shop, collections, and favorites virtualize with FlashList. Product cards take a stable open handler. The first 12 catalog photos are prefetched. `docs/performance.md` records the 510,976-byte seed and that a Metro bundle was not exported. Store subtitle, keywords, screenshot sizes, and an age-rating draft are in `docs/store/LISTING.md`. Analytics events, including `purchase` on the thank-you page, are in `docs/ANALYTICS.md` and still no-op. A bad discount code is refused before checkout. Search submits a length, not the query text.
 - Lookbook, favorites, and collections show loading and empty states. Design Studio shows a retry when the page fails. About, contact, FAQ, and those empty states read `lib/copy.ts`. Collection grids use FlashList. Lookbook thumbnails request a smaller CDN width. Privacy labels and Play Data safety answers are in `store/`. The storage and auth write-up is `docs/SECURITY-AUDIT.md`.

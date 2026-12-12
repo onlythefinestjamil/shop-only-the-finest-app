@@ -20,6 +20,15 @@ Suggested fields, all optional except `id`:
 
 The app mapper is `mapStoreOrder` in `lib/orders.ts`. It already reads those names.
 
+## Customer Account API
+
+The screen is shaped for Shopify's Customer Account API, not a Base44 list call. Placeholders live in the environment, not as secrets:
+
+- `EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_SHOP_ID` = `REPLACE_WITH_SHOPIFY_CUSTOMER_ACCOUNT_SHOP_ID`
+- `EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` = `REPLACE_WITH_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID`
+
+While either value is still the placeholder, `resolveCustomerAccount` is not configured and `customerOrdersResult` returns no rows. The GraphQL URL, once configured, is `https://shopify.com/{shopId}/account/customer/api/2025-10/graphql`. The app does not send that query yet. It must not call `entities.Orders`. `mapCustomerAccountOrders` reads `customer.orders.nodes` (`id`, `name`, `totalPrice.amount`, `processedAt`, `lineItems.nodes`) into the same `StoreOrder` shape.
+
 ## Function: getOrderTracking
 
 ```

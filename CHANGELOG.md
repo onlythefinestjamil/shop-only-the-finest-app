@@ -11,3 +11,8 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - Product pages show a size guide, related products, and recently viewed items. Out-of-stock options cannot be selected.
 - The cart accepts a discount code on the Shopify permalink and shows the free-shipping threshold from config.
 - The Ambassador tab explains the program in the app. The application form stays on the website.
+- Checkout refuses to start while offline, out of stock, or holding a bad discount code.
+- Reduce motion turns off press scaling, haptics, and stack fades. Touch targets under 44pt gain hit slop.
+- Drop-alert permission stays behind the push flag. A token is not requested and is never sent to a server.
+- Order history is a Customer Account API scaffold with placeholder shop and client ids. It does not call the network.
+- The store binary from `9beeef0` has no scene manifest. A new EAS build needs Jamil's approval on the Xcode 27 image. No build was started.

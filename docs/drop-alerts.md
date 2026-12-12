@@ -7,6 +7,6 @@
 1. Jamil sets the flag to `on` in a later change. This file does not do that.
 2. The next native build needs `expo-notifications` (already a dependency) plus his APNs key and FCM credentials in EAS. Do not commit those keys.
 3. `maybePromptForDropAlerts` runs after the first add-to-cart, not at launch. Sign-in is the other allowed moment.
-4. The Expo push token would be registered with a Base44 function that does not exist yet. Name it `registerPushToken`. Until that function exists, the token stays on the device.
+4. If the flag is on, `maybePromptForDropAlerts` asks for permission and reads an Expo push token. The token is held in memory for that process only. The module does not `fetch` it anywhere. A later Base44 function named `registerPushToken` could accept it. That function does not exist, and this app does not call it.
 
 The plan is drop alerts only: a new product is published, the server sends one notification. No marketing blasts are specified here.
