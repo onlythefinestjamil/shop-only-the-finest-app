@@ -13,6 +13,17 @@ export function buildSocialLoginUrl(appBaseUrl: string, appId: string, provider:
   return `${origin}/api/apps/auth${path}/login?app_id=${encodeURIComponent(appId)}&from_url=${encodeURIComponent(redirect)}`;
 }
 
+/**
+ * Shown when the browser session does not hand a URL back.
+ * Universal links cannot return until apple-app-site-association lists this app.
+ */
+export function socialSessionFailureMessage(resultType: string): string {
+  if (resultType === 'cancel' || resultType === 'dismiss') {
+    return 'Sign-in did not return to the app. Email and password still work. Google sign-in also needs the Base44 callback added in Google Cloud, and the site still needs the Apple association file for /auth.';
+  }
+  return 'Sign-in did not return a session.';
+}
+
 export function readAccessToken(callbackUrl: string): string | null {
   const hashIndex = callbackUrl.indexOf('#');
   if (hashIndex >= 0) {

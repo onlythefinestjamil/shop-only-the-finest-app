@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildSocialLoginUrl, readAccessToken } from '../lib/authToken';
+import { buildSocialLoginUrl, readAccessToken, socialSessionFailureMessage } from '../lib/authToken';
 
 test('prefers the token in the fragment over the query string', () => {
   const token = readAccessToken('https://www.shoponlythefinest.com/auth?access_token=query#access_token=fragment');
@@ -24,6 +24,13 @@ test('apple and facebook use their own login path', () => {
   assert.equal(google.includes('/auth/google'), false);
   assert.match(apple, /from_url=https%3A%2F%2Fwww\.shoponlythefinest\.com%2Fauth/);
   assert.match(facebook, /app_id=app%20id/);
+});
+
+test('a dismissed social session explains the missing return file', () => {
+  const message = socialSessionFailureMessage('cancel');
+  assert.match(message, /Email and password still work/);
+  assert.match(message, /Google Cloud/);
+  assert.match(message, /Apple association file/);
 });
 
 test('returns null when the callback has no token', () => {

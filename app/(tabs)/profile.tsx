@@ -1,32 +1,22 @@
 /**
  * Profile — customer accounts (sign in / register / OTP verify) and order
- * history. Auth goes through Base44. Order history is fetched from Base44
- * entities (Orders) when the user is signed in; shows an empty state otherwise.
+ * history. The live Base44 app has no Orders entity, so this screen does not
+ * call entities.Orders. Email sign-in shows validation and server errors.
  */
 
-import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../lib/theme';
 import { useAuth } from '../../lib/authContext';
-import { getBase44Client } from '../../lib/base44';
 import { Button } from '../../components/Button';
 import { SectionHeader } from '../../components/SectionHeader';
 import { authErrorMessage } from '../../lib/authSession';
-import { CATALOG_URL, config } from '../../lib/config';
+import { config } from '../../lib/config';
 
 type Mode = 'login' | 'register' | 'otp' | 'reset';
-
-interface Order {
-  id: string;
-  number: string;
-  total: number;
-  status: string;
-  date: string;
-  items: number;
-}
 
 export default function ProfileScreen() {
   const theme = useTheme();
@@ -42,9 +32,6 @@ export default function ProfileScreen() {
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [ordersLoading, setOrdersLoading] = useState(false);
-
   const shownError = localError || auth.error;
 
   const handleLogin = async () => {
@@ -170,39 +157,8 @@ export default function ProfileScreen() {
 
   const handleLogout = async () => {
     await auth.logout();
-    setOrders([]);
     setMode('login');
   };
-
-  // Fetch order history once signed in.
-  React.useEffect(() => {
-    if (auth.status !== 'signed_in') return;
-    let active = true;
-    (async () => {
-      setOrdersLoading(true);
-      const client = getBase44Client();
-      try {
-        const list = await client.entities.Orders.list('-created_date', 20);
-        if (!active) return;
-        const mapped = (list as Record<string, unknown>[]).map((o) => ({
-          id: String(o.id ?? ''),
-          number: String(o.order_number ?? o.number ?? '—'),
-          total: typeof o.total_price === 'number' ? o.total_price : 0,
-          status: String(o.fulfillment_status ?? o.status ?? 'Processing'),
-          date: String(o.created_date ?? o.created_at ?? ''),
-          items: typeof o.item_count === 'number' ? o.item_count : 0,
-        }));
-        setOrders(mapped);
-      } catch {
-        setOrders([]);
-      } finally {
-        if (active) setOrdersLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [auth.status]);
 
   // Signed-in view
   if (auth.status === 'signed_in' && auth.user) {
@@ -231,7 +187,7 @@ export default function ProfileScreen() {
             </View>
             <View style={s.statRow}>
               <View style={s.stat}>
-                <Text style={s.statValue}>{orders.length}</Text>
+                <Text style={s.statValue}>—</Text>
                 <Text style={s.statLabel}>Orders</Text>
               </View>
               <View style={s.statDivider} />
@@ -244,34 +200,14 @@ export default function ProfileScreen() {
 
           <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
             <SectionHeader title="Order History" eyebrow="YOUR PURCHASES" />
-            {ordersLoading ? (
-              <View style={s.ordersLoading}>
-                <ActivityIndicator color={theme.text} />
-                <Text style={s.loadingText}>Loading orders…</Text>
-              </View>
-            ) : orders.length === 0 ? (
-              <View style={s.emptyOrders}>
-                <Ionicons name="cube-outline" size={40} color={theme.textMuted} />
-                <Text style={s.emptyOrdersTitle}>No orders yet</Text>
-                <Text style={s.emptyOrdersSub}>Your purchases will appear here.</Text>
-                <Pressable style={s.shopLink} onPress={() => Linking.openURL(CATALOG_URL).catch(() => {})}>
-                  <Text style={s.shopLinkText}>Shop the catalog →</Text>
-                </Pressable>
-              </View>
-            ) : (
-              <View style={{ gap: 10, marginTop: 8 }}>
-                {orders.map((o) => (
-                  <View key={o.id} style={s.orderCard}>
-                    <View>
-                      <Text style={s.orderNumber}>#{o.number}</Text>
-                      <Text style={s.orderDate}>{o.date ? new Date(o.date).toLocaleDateString() : '—'}</Text>
-                      <Text style={s.orderItems}>{o.items} items · {o.status}</Text>
-                    </View>
-                    <Text style={s.orderTotal}>${o.total.toFixed(2)}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
+            <View style={s.emptyOrders}>
+              <Ionicons name="cube-outline" size={40} color={theme.textMuted} />
+              <Text style={s.emptyOrdersTitle}>Order history is not connected</Text>
+              <Text style={s.emptyOrdersSub}>The account service has no Orders entity, so this list cannot load. Checkout still works. Carrier tracking needs a getOrderTracking function.</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Order history details" style={s.shopLink} onPress={() => router.push('/orders')}>
+                <Text style={s.shopLinkText}>What is missing →</Text>
+              </Pressable>
+            </View>
           </View>
 
           <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 10 }}>
@@ -294,8 +230,8 @@ export default function ProfileScreen() {
 
   // Signed-out / auth views
   return (
-    <View style={s.screen}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 120, paddingHorizontal: 20 }} showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 120, paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={s.brandMark}>
           <View style={s.logoBox}>
             <Text style={s.logoText}>OTF</Text>
@@ -408,7 +344,7 @@ export default function ProfileScreen() {
           <Text style={s.footerLink} onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>Privacy Policy</Text>.
         </Text>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
