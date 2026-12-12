@@ -27,7 +27,7 @@ The screen is shaped for Shopify's Customer Account API, not a Base44 list call.
 - `EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_SHOP_ID` = `REPLACE_WITH_SHOPIFY_CUSTOMER_ACCOUNT_SHOP_ID`
 - `EXPO_PUBLIC_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID` = `REPLACE_WITH_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID`
 
-While either value is still the placeholder, `resolveCustomerAccount` is not configured and `customerOrdersResult` returns no rows. The GraphQL URL, once configured, is `https://shopify.com/{shopId}/account/customer/api/2025-10/graphql`. The app does not send that query yet. It must not call `entities.Orders`. `mapCustomerAccountOrders` reads `customer.orders.nodes` (`id`, `name`, `totalPrice.amount`, `processedAt`, `lineItems.nodes`) into the same `StoreOrder` shape.
+While either value is still the placeholder, `resolveCustomerAccount` is not configured and `customerOrdersResult` returns no rows, even if a payload is passed in. After both ids are real and a customer access token is present, the same function maps `customer.orders.nodes` through `mapCustomerAccountOrders`. Without that payload it stays empty with reason `not-connected`. The GraphQL URL, once configured, is `https://shopify.com/{shopId}/account/customer/api/2025-10/graphql`. The app does not send that query. It must not call `entities.Orders`. The mapper reads `id`, `name`, `totalPrice.amount`, `processedAt`, and `lineItems.nodes` into the same `StoreOrder` shape. The orders screen renders those rows and does not fetch.
 
 ## Function: getOrderTracking
 

@@ -72,8 +72,11 @@ function lineCount(value: unknown): number {
 export function customerOrdersResult(
   config: CustomerAccountConfig = resolveCustomerAccount(),
   accessToken: string | null = null,
-): { orders: StoreOrder[]; reason: 'unconfigured' | 'needs-token' | 'not-connected' } {
+  payload: unknown = null,
+): { orders: StoreOrder[]; reason: 'unconfigured' | 'needs-token' | 'not-connected' | 'ready' } {
   if (!config.configured) return { orders: [], reason: 'unconfigured' };
   if (!accessToken) return { orders: [], reason: 'needs-token' };
-  return { orders: [], reason: 'not-connected' };
+  const orders = mapCustomerAccountOrders(payload);
+  if (orders.length === 0) return { orders: [], reason: 'not-connected' };
+  return { orders, reason: 'ready' };
 }

@@ -41,7 +41,7 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
   };
 
   return (
-    <View style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View accessibilityViewIsModal style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={[styles.bar, { borderBottomColor: theme.border }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close checkout" onPress={() => onClose(false)} hitSlop={12} style={styles.closeWrap}>
           <Ionicons name="close" size={22} color={palette.white} />

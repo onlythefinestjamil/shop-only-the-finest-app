@@ -16,6 +16,7 @@ export default function OrdersScreen() {
   const theme = useTheme();
   const router = useRouter();
   const s = styles(theme);
+  const history = customerOrdersResult();
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
@@ -30,11 +31,26 @@ export default function OrdersScreen() {
         <Text style={s.title}>{copy.orders.title}</Text>
         <Text style={s.body}>{copy.orders.body}</Text>
         <Text style={s.body}>{copy.orders.customerAccount}</Text>
-        <Text style={s.body}>
-          {customerOrdersResult().reason === 'unconfigured'
-            ? 'Nothing is loaded until the Customer Account shop id and client id replace the placeholders.'
-            : 'The Customer Account query is not connected, so this list stays empty.'}
-        </Text>
+        {history.orders.length === 0 ? (
+          <Text style={s.body}>
+            {history.reason === 'unconfigured'
+              ? 'Nothing is loaded until the Customer Account shop id and client id replace the placeholders.'
+              : 'The Customer Account query is not connected, so this list stays empty.'}
+          </Text>
+        ) : (
+          history.orders.map((order) => (
+            <Pressable
+              key={order.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Order ${order.number}`}
+              onPress={() => router.push({ pathname: '/orders/[id]', params: { id: order.id } })}
+              style={s.row}
+            >
+              <Text style={s.rowTitle}>{order.number}</Text>
+              <Text style={s.body}>{order.status}</Text>
+            </Pressable>
+          ))
+        )}
         <Text style={s.body}>
           {orderTrackingReady()
             ? 'Tracking is marked live, but this build still will not query a missing entity.'
@@ -53,4 +69,6 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     content: { padding: 20, paddingBottom: 80 },
     title: { color: t.text, fontSize: 36, fontFamily: t.fontHeading, marginBottom: 12 },
     body: { color: t.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: t.fontBody, marginBottom: 12 },
+    row: { paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.border },
+    rowTitle: { color: t.text, fontSize: 18, fontFamily: t.fontBodySemiBold, marginBottom: 4 },
   });
