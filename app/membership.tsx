@@ -1,8 +1,8 @@
 /**
  * Membership — Inner Circle tiers, described in the app.
- * Paid digital subscriptions are not sold here. App Store guideline 3.1.1
- * requires In-App Purchase for digital subscriptions; this screen does not
- * open a WebView checkout or an external payment link.
+ * Paid digital subscriptions stay off this screen until Jamil chooses
+ * in-app purchase or web checkout. See lib/launchFlags.ts.
+ * This screen describes the tiers. It does not open a checkout.
  */
 
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
@@ -103,8 +103,8 @@ export default function MembershipScreen() {
           <Text style={s.titleAccent}>Circle</Text>
         </Text>
         <Text style={s.sub}>
-          Paid memberships are not sold in this app. The tiers below describe the program. Purchasing a
-          subscription inside the app requires App Store In-App Purchase, which is not offered in this version.
+          The tiers below describe the program. Purchasing a membership is undecided: this version has
+          neither in-app purchase nor web checkout for these tiers.
         </Text>
 
         {TIERS.map((tier) => (

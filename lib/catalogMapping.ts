@@ -100,7 +100,7 @@ export function hydrateProductOptions<T extends { title: string; selectedOptions
 }
 
 export function hydrateProduct<
-  P extends { options: OptionDef[]; variants: Array<{ title: string; selectedOptions: SelectedOption[] }> },
+  P extends { options: OptionDef[]; variants: { title: string; selectedOptions: SelectedOption[] }[] },
 >(product: P): P {
   return {
     ...product,
@@ -154,6 +154,15 @@ export function isAdminCatalogProduct(product: Record<string, unknown>): boolean
 export function includeInStorefront(product: Record<string, unknown>): boolean {
   if (!isAdminCatalogProduct(product)) return true;
   return isStorefrontAdminProduct(product);
+}
+
+export type StockLabel = 'IN STOCK' | 'SOLD OUT' | 'NOT FOR SALE' | 'UNAVAILABLE';
+
+/** Sample rows are not live stock. A missing variant is not the same as a tracked zero. */
+export function catalogStockLabel(live: boolean, variant: { available: boolean } | null): StockLabel {
+  if (!live) return 'NOT FOR SALE';
+  if (!variant) return 'UNAVAILABLE';
+  return variant.available ? 'IN STOCK' : 'SOLD OUT';
 }
 
 export function stripHtml(html: string): string {

@@ -47,7 +47,6 @@ holds the token and proxies to the Shopify Storefront API:
 | App call | Base44 server function |
 |---|---|
 | `fetchProducts()` | `getShopifyProducts` |
-| `fetchCollections()` | `getShopifyCollections` |
 | `createCheckoutUrl(lineItems)` | `createCheckout` |
 
 The app calls `base44.functions.invoke(name, payload)`; the server returns
@@ -70,6 +69,8 @@ cp .env.example .env.local
 npm install
 npm start            # Expo dev server
 npm run typecheck    # tsc --noEmit
+npm run lint         # app, components, lib, plugins, scripts
+npm test             # node:test
 npm run doctor       # expo-doctor
 npm run ios          # iOS build (requires macOS + Xcode)
 npm run android      # Android build (requires Android SDK)

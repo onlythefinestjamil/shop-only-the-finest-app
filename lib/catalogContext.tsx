@@ -24,9 +24,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [live, setLive] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const fetched = await fetchProducts();
+  const applyCatalog = useCallback((fetched: ShopifyProduct[] | null) => {
     if (fetched && fetched.length > 0) {
       setProducts(fetched);
       setLive(true);
@@ -37,16 +35,32 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
+  const refresh = useCallback(() => {
+    setLoading(true);
+    fetchProducts().then(applyCatalog, () => applyCatalog(null));
+  }, [applyCatalog]);
+
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    fetchProducts().then(
+      (fetched) => {
+        if (!cancelled) applyCatalog(fetched);
+      },
+      () => {
+        if (!cancelled) applyCatalog(null);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [applyCatalog]);
 
   const value = useMemo<CatalogContextValue>(
     () => ({
       products,
       loading,
       live,
-      refresh: load,
+      refresh,
       getById: (id) => products.find((p) => p.id === id),
       search: (query) => {
         const q = query.trim().toLowerCase();
@@ -60,7 +74,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         );
       },
     }),
-    [products, loading, live, load],
+    [products, loading, live, refresh],
   );
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;

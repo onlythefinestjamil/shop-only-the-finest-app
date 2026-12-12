@@ -130,7 +130,7 @@ export default function ShopScreen() {
         <View style={s.discoverGrid}>
           {[
             { label: 'Lookbook', icon: 'book', url: 'https://www.shoponlythefinest.com/lookbook' },
-            { label: 'Inner Circle', icon: 'diamond', url: 'https://www.shoponlythefinest.com/inner-circle' },
+            { label: 'Inner Circle', icon: 'diamond', route: '/membership' },
             { label: 'Membership', icon: 'card', route: '/membership' },
             { label: 'Ambassador', icon: 'ribbon', url: 'https://www.shoponlythefinest.com/ambassador' },
             { label: 'Favorites', icon: 'heart', url: 'https://www.shoponlythefinest.com/favorites' },

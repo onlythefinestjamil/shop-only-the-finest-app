@@ -1,7 +1,7 @@
 /**
  * Cart — shopping cart with quantity controls, subtotal, and checkout.
  * Checkout creates a Shopify checkout URL via the Base44 server function and
- * opens it in the system browser. Falls back to a cart permalink.
+ * opens it in the in-app checkout. Falls back to a cart permalink.
  */
 
 import React, { useState } from 'react';

@@ -1,7 +1,7 @@
 /**
  * Ambassador tab — hub for the brand's community programs.
- * Ambassador program, Inner Circle, Membership, and Affiliate dashboard —
- * each opens the matching live site section in the browser.
+ * Ambassador and affiliate open the matching site pages.
+ * Inner Circle and Membership stay on the in-app description until purchase is decided.
  */
 
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,8 +21,8 @@ const SECTIONS = [
   {
     icon: 'diamond',
     title: 'Inner Circle',
-    sub: 'The private community — early access, exclusives, and members-only content.',
-    url: 'https://www.shoponlythefinest.com/inner-circle',
+    sub: 'The private community — early access, exclusives, and members-only content. Purchase is not offered in this version.',
+    route: '/membership',
   },
   {
     icon: 'card',

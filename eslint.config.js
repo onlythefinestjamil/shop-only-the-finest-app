@@ -7,4 +7,19 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*', 'ios/*', 'android/*', 'node_modules/*'],
   },
+  {
+    files: ['scripts/**/*.js', 'plugins/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {
+        __dirname: 'readonly',
+        __filename: 'readonly',
+        module: 'readonly',
+        require: 'readonly',
+        process: 'readonly',
+        exports: 'readonly',
+        console: 'readonly',
+      },
+    },
+  },
 ]);

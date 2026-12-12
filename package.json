@@ -8,7 +8,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint",
+    "lint": "expo lint app components lib plugins scripts --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "doctor": "npx expo-doctor",

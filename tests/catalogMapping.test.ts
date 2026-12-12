@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  catalogStockLabel,
   compareAtPriceFromAdmin,
   deriveSelectedOptions,
   findVariantForSelection,
@@ -144,6 +145,13 @@ test('empty selectedOptions do not checkout variant 0', () => {
     { Size: 'M' },
   );
   assert.equal(unparsed, null);
+});
+
+test('sample catalog is labeled not for sale, and a missing variant is unavailable', () => {
+  assert.equal(catalogStockLabel(false, { available: true }), 'NOT FOR SALE');
+  assert.equal(catalogStockLabel(true, null), 'UNAVAILABLE');
+  assert.equal(catalogStockLabel(true, { available: false }), 'SOLD OUT');
+  assert.equal(catalogStockLabel(true, { available: true }), 'IN STOCK');
 });
 
 test('compare-at parses admin strings and ignores blanks', () => {

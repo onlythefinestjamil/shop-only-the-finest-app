@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import {
+  ADMIN_CATALOG_PROXY,
+  MEMBERSHIP_CHECKOUT,
+  adminCatalogProxyEnabled,
+  membershipPurchaseEnabled,
+} from '../lib/launchFlags';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CODE_DIRS = ['app', 'components', 'lib', 'plugins', 'scripts'];
+
+function sourceFiles(dir: string): string[] {
+  const abs = path.join(ROOT, dir);
+  return fs.readdirSync(abs, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(abs, entry.name);
+    if (entry.isDirectory()) return sourceFiles(path.relative(ROOT, full));
+    return /\.(ts|tsx|js|jsx)$/.test(entry.name) ? [full] : [];
+  });
+}
+
+test('membership purchase and the admin catalog proxy stay undecided', () => {
+  assert.equal(MEMBERSHIP_CHECKOUT, 'undecided');
+  assert.equal(ADMIN_CATALOG_PROXY, 'undecided');
+  assert.equal(membershipPurchaseEnabled(), false);
+  assert.equal(adminCatalogProxyEnabled(), false);
+});
+
+test('app code does not reference the public admin catalog proxy', () => {
+  for (const dir of CODE_DIRS) {
+    for (const file of sourceFiles(dir)) {
+      const text = fs.readFileSync(file, 'utf8');
+      assert.equal(text.includes('onrender.com'), false, file);
+      assert.equal(/\bCATALOG_PROXY\b/.test(text), false, file);
+    }
+  }
+});

@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
 import { useCart } from '../../lib/cartContext';
-import { findVariantForSelection } from '../../lib/catalogMapping';
+import { catalogStockLabel, findVariantForSelection } from '../../lib/catalogMapping';
 import { formatPrice, createCheckoutUrl } from '../../lib/shopify';
 import { Button } from '../../components/Button';
 
@@ -68,7 +68,16 @@ export default function ProductDetailScreen() {
   }
 
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
-  const available = Boolean(live && selectedVariant?.available);
+  const stockLabel = catalogStockLabel(live, selectedVariant);
+  const canBuy = stockLabel === 'IN STOCK';
+  const stockColor = canBuy ? theme.success : stockLabel === 'SOLD OUT' ? theme.error : theme.warning;
+  const actionLabel = canBuy
+    ? 'Add to Cart'
+    : stockLabel === 'NOT FOR SALE'
+      ? 'Not for sale'
+      : stockLabel === 'UNAVAILABLE'
+        ? 'Unavailable'
+        : 'Sold Out';
 
   const handleAdd = () => {
     if (!live) {
@@ -148,8 +157,8 @@ export default function ProductDetailScreen() {
           <View style={s.priceRow}>
             <Text style={s.price}>{formatPrice(selectedVariant?.price ?? product.price)}</Text>
             {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
-            <View style={[s.stockPill, available ? { borderColor: theme.success } : { borderColor: theme.error }]}>
-              <Text style={[s.stockPillText, { color: available ? theme.success : theme.error }]}>{available ? 'IN STOCK' : 'SOLD OUT'}</Text>
+            <View style={[s.stockPill, { borderColor: stockColor }]}>
+              <Text style={[s.stockPillText, { color: stockColor }]}>{stockLabel}</Text>
             </View>
           </View>
 
@@ -205,11 +214,11 @@ export default function ProductDetailScreen() {
           {/* Actions */}
           <View style={s.actions}>
             <Button
-              label={available ? 'Add to Cart' : 'Sold Out'}
-              icon={available ? 'cart' : 'ban-outline'}
-              variant={available ? 'primary' : 'ghost'}
+              label={actionLabel}
+              icon={canBuy ? 'cart' : 'ban-outline'}
+              variant={canBuy ? 'primary' : 'ghost'}
               onPress={handleAdd}
-              disabled={!available}
+              disabled={!canBuy}
               style={{ flex: 1 }}
             />
             <Button
@@ -218,7 +227,7 @@ export default function ProductDetailScreen() {
               variant="secondary"
               onPress={handleBuyNow}
               loading={busy}
-              disabled={!available}
+              disabled={!canBuy}
               style={{ flex: 1, marginTop: 10 }}
             />
           </View>

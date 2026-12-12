@@ -273,9 +273,14 @@ export default function ProfileScreen() {
           </View>
 
           <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 10 }}>
-            <Pressable onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>
-              <Text style={s.privacyLink}>Privacy Policy</Text>
-            </Pressable>
+            <View style={s.legalRow}>
+              <Pressable onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>
+                <Text style={s.privacyLink}>Terms</Text>
+              </Pressable>
+              <Pressable onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>
+                <Text style={s.privacyLink}>Privacy Policy</Text>
+              </Pressable>
+            </View>
             {shownError ? (
               <View style={s.errorBox}>
                 <Ionicons name="alert-circle" size={14} color={theme.error} />
@@ -467,6 +472,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${t.error}18`, borderColor: `${t.error}44`, borderWidth: 1, borderRadius: t.buttonRadius, paddingHorizontal: 12, paddingVertical: 10, marginTop: 14 },
     errorText: { color: t.error, fontSize: 12, fontWeight: '600', flex: 1 },
     noticeText: { color: t.textSecondary, fontSize: 13, fontWeight: '600', marginTop: 14, lineHeight: 18 },
+    legalRow: { flexDirection: 'row', justifyContent: 'center', gap: 20 },
     privacyLink: { color: t.secondary, fontSize: 14, fontWeight: '700', textAlign: 'center', paddingVertical: 8 },
     footerLink: { color: t.secondary, fontSize: 11, fontWeight: '700', textDecorationLine: 'underline' },
     socialRow: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 14 },

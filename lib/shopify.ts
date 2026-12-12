@@ -25,6 +25,7 @@ import {
   type SelectedOption,
 } from './catalogMapping';
 import { SHOP_DOMAIN } from './config';
+import { adminCatalogProxyEnabled } from './launchFlags';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -82,8 +83,6 @@ export interface ShopifyCollection {
 // ---------------------------------------------------------------------------
 
 const BRAND = 'Only The Finest';
-
-const img = (u: string): ShopifyImage => ({ url: u, altText: null });
 
 const RAW_SEED_PRODUCTS: ShopifyProduct[] = [
   {"id": "15392021119126", "handle": "athos-peak-mens-momentum-kit-bundle", "title": "Athos Peak Men's Momentum Kit Bundle", "description": "Athos Peak Men's Momentum Kit Bundle Train with intent. Move with momentum. Athos Peak Men's Momentum Kit Bundle belongs to Athos Peak / Momentum Labs, where performance design meets a clean technical aesthetic built for training, recovery ", "price": 109.99, "compareAtPrice": null, "image": "https://cdn.shopify.com/s/files/1/0551/3868/0982/files/athos-peak-mens-momentum-kit.jpg?v=1791350459", "images": [{"url": "https://cdn.shopify.com/s/files/1/0551/3868/0982/files/athos-peak-mens-momentum-kit.jpg?v=1791350459", "altText": "Athos Peak Men's Momentum Kit Bundle"}], "variants": [{
@@ -2546,6 +2545,7 @@ function filterCatalog(catalog: ShopifyProduct[], query?: string, collection?: s
 }
 
 export async function fetchProducts(query?: string, collection?: string): Promise<ShopifyProduct[] | null> {
+  if (adminCatalogProxyEnabled()) return null;
   const client = getBase44Client();
   try {
     const result = await client.functions.invoke('getShopifyProducts', {
