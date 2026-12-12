@@ -49,6 +49,10 @@ Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plug
 - Apple ID, Team ID, and ASC app id are out of `eas.json`.
 - GitHub Actions workflow (`.github/workflows/ci.yml`) runs install, typecheck, lint, and test. Locally those four steps pass (17 tests).
 
+## Blockers
+
+- Preview EAS build from `39875e7` failed to queue: there are no ad-hoc iOS credentials. Jamil has to set those up interactively (`eas credentials`, or provisioning devices with `eas device:create`).
+
 ## Open
 
 - Host `apple-app-site-association` and `assetlinks.json` for `www.shoponlythefinest.com` and `shoponlythefinest.com` (`/auth`), and enable Associated Domains on the App ID. Base44 still puts `access_token` in the query string; a fragment or one-time code is safer.
@@ -67,3 +71,7 @@ Flags live in `lib/launchFlags.ts`. Both stay `undecided`. Neither side is built
 2. **Shop OTF Admin catalog proxy (`https://otf-shopify-assistant.onrender.com`).** Shutting it down removes a public Admin API (SKUs, inventory ids, quantities, drafts, archived products); keeping it requires authentication, or the live catalog stays on the Base44 `getShopifyProducts` storefront function with a labeled sample fallback.
 
 Inner Circle and Membership in the app open the in-app tier list. They do not start a purchase.
+
+## Log
+
+- Recorded the preview-build blocker: no ad-hoc iOS credentials, so the build from `39875e7` never queued. Jamil sets those up with `eas credentials` or `eas device:create`.
