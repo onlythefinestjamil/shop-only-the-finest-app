@@ -9,4 +9,8 @@ test('english copy keeps the strings Maestro and review notes look for', () => {
   assert.equal(copy.profile.signIn, 'Sign In');
   assert.equal(copy.profile.privacy, 'Privacy and terms');
   assert.equal(copy.shop.seeHero, 'Show the catalog');
+  assert.equal(copy.cart.emptyTitle, 'Your cart is empty');
+  assert.equal(copy.favorites.emptyTitle, 'No favorites yet');
+  assert.equal(copy.studio.retry, 'Try again');
+  assert.match(copy.about.catalog, /in-app subscription/);
 });

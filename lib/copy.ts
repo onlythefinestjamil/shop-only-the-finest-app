@@ -16,6 +16,8 @@ export const copy = {
     offline: 'Checkout needs a connection. Your cart stays on this device.',
     stock: 'An item in your cart is unavailable. Remove it before checkout.',
     jukeDropped: 'Juke The Movement pieces were removed from your cart. They are sold in the Juke app, not here.',
+    emptyTitle: 'Your cart is empty',
+    emptyBody: 'Browse the catalog to add the finest pieces.',
   },
   welcome: {
     eyebrow: 'ONLY THE FINEST',
@@ -50,6 +52,54 @@ export const copy = {
   crash: {
     title: 'Something went wrong',
     body: 'The shop hit an unexpected error. Your cart is still on this device.',
+    retry: 'Try again',
+  },
+  lookbook: {
+    title: 'Lookbook',
+    subtitle: 'Pinch a photo to zoom. Campaign films stay on the website until an editorial feed exists.',
+    empty: 'No photos in the saved catalog yet.',
+    loading: 'Loading photos…',
+  },
+  favorites: {
+    title: 'Favorites',
+    local: 'Saved on this device. Account sync needs a Base44 Favorite entity, which this app does not have yet.',
+    synced: 'Saved on this device and on your account.',
+    emptyTitle: 'No favorites yet',
+    emptyBody: 'Tap the heart on a product to keep it here.',
+    loading: 'Loading saved pieces…',
+  },
+  collections: {
+    empty: 'Nothing in this collection yet.',
+    unknown: 'That collection is not in this shop.',
+    loading: 'Loading the collection…',
+  },
+  about: {
+    eyebrow: 'The Brand',
+    title: 'Crafted for the chosen',
+    body: 'Only The Finest is a premium streetwear house. Drops are limited, the cuts are considered, and the point is to wear the culture instead of chasing it.',
+    catalog: 'The shop in this app is the same catalog as shoponlythefinest.com. Inner Circle is an in-app subscription. Juke The Movement pieces are not sold here.',
+  },
+  contact: {
+    eyebrow: 'Contact',
+    title: 'Talk to the house',
+    body: 'Orders, sizing, and account questions go to the brand team.',
+    email: 'Email support',
+    mailFailed: 'Could not open mail. The address is on this screen.',
+  },
+  faq: {
+    eyebrow: 'FAQ',
+    sizesQ: 'How do sizes work?',
+    sizesA: 'Each product lists its own sizes. Pick every option before adding to the cart. If a combination is missing, that variant is not available.',
+    cartQ: 'When does the cart clear?',
+    cartA: 'The cart clears after Shopify reaches its thank-you page. Closing checkout early leaves the cart as it was.',
+    deleteQ: 'Can I delete my account?',
+    deleteA: 'Yes. Profile, then Privacy and terms, then Delete account. You need to be signed in. The app clears this device only after the server accepts the deletion.',
+    shippingQ: 'Where are shipping and returns?',
+    shippingA: 'The full shipping, return, and refund policies are on the website. Open Privacy and terms from Profile for the policy links.',
+  },
+  studio: {
+    title: 'Design Studio',
+    failed: 'Design Studio did not load. Check the connection and try again.',
     retry: 'Try again',
   },
   orders: {

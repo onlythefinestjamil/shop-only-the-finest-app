@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
+import { copy } from '../lib/copy';
 
 export default function AboutScreen() {
   const theme = useTheme();
@@ -15,17 +16,13 @@ export default function AboutScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={s.headerEyebrow}>The Brand</Text>
+        <Text style={s.headerEyebrow}>{copy.about.eyebrow}</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>Crafted for the chosen</Text>
-        <Text style={s.body}>
-          Only The Finest is a premium streetwear house. Drops are limited, the cuts are considered, and the point is to wear the culture instead of chasing it.
-        </Text>
-        <Text style={s.body}>
-          The shop in this app is the same catalog as shoponlythefinest.com. Membership purchase is not offered here until that decision is made.
-        </Text>
+        <Text style={s.title}>{copy.about.title}</Text>
+        <Text style={s.body}>{copy.about.body}</Text>
+        <Text style={s.body}>{copy.about.catalog}</Text>
       </ScrollView>
     </SafeAreaView>
   );

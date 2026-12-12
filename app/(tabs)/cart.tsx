@@ -86,8 +86,8 @@ export default function CartScreen() {
         {lines.length === 0 ? (
           <View style={s.emptyCard}>
             <Ionicons name="bag-outline" size={56} color={theme.textMuted} />
-            <Text style={s.emptyTitle}>Your cart is empty</Text>
-            <Text style={s.emptySub}>Browse the catalog to add the finest pieces.</Text>
+            <Text style={s.emptyTitle}>{copy.cart.emptyTitle}</Text>
+            <Text style={s.emptySub}>{copy.cart.emptyBody}</Text>
           </View>
         ) : (
           <View style={s.list}>

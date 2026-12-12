@@ -3,13 +3,14 @@
  * Opens the live site sections (Lookbook, About) in the browser.
  */
 
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
 import { CachedImage } from '../../components/CachedImage';
+import { copy } from '../../lib/copy';
 
 const SECTIONS = [
   {
@@ -41,15 +42,24 @@ const SECTIONS = [
 export default function LookbookScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const { products } = useCatalog();
+  const { products, loading, error } = useCatalog();
   const s = styles(theme);
   const shots = products.filter((product) => product.image).slice(0, 24);
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        <Text style={s.headerTitle} maxFontSizeMultiplier={1.6}>Lookbook</Text>
-        <Text style={s.headerSub}>Pinch a photo to zoom. Campaign films stay on the website until an editorial feed exists.</Text>
+        <Text style={s.headerTitle} maxFontSizeMultiplier={1.6}>{copy.lookbook.title}</Text>
+        <Text style={s.headerSub}>{copy.lookbook.subtitle}</Text>
+        {error ? <Text style={s.headerSub}>{error}</Text> : null}
+        {loading && shots.length === 0 ? (
+          <View style={s.loading}>
+            <ActivityIndicator color={theme.text} />
+            <Text style={s.headerSub}>{copy.lookbook.loading}</Text>
+          </View>
+        ) : shots.length === 0 ? (
+          <Text style={s.headerSub}>{copy.lookbook.empty}</Text>
+        ) : null}
         <View style={s.gallery}>
           {shots.map((product) => (
             <Pressable
@@ -59,7 +69,7 @@ export default function LookbookScreen() {
               style={s.shot}
               onPress={() => router.push({ pathname: '/viewer', params: { uri: product.image ?? '', title: product.title } })}
             >
-              <CachedImage uri={product.image} width={480} accessibilityLabel={product.title} />
+              <CachedImage uri={product.image} width={360} accessibilityLabel={product.title} />
             </Pressable>
           ))}
         </View>
@@ -101,6 +111,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginBottom: 4,
     },
     headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 16 },
+    loading: { alignItems: 'center', paddingVertical: 24, gap: 8 },
     gallery: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, gap: 8, marginBottom: 18 },
     shot: { width: '31%', aspectRatio: 0.8, borderRadius: 10, overflow: 'hidden', backgroundColor: t.surface },
     card: {

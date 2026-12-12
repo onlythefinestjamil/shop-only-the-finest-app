@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
+import { copy } from '../lib/copy';
 import { Button } from '../components/Button';
 
 const SUPPORT_EMAIL = 'support@shoponlythefinest.com';
@@ -18,16 +19,16 @@ export default function ContactScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={s.headerEyebrow}>Contact</Text>
+        <Text style={s.headerEyebrow}>{copy.contact.eyebrow}</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>Talk to the house</Text>
-        <Text style={s.body}>Orders, sizing, and account questions go to the brand team.</Text>
+        <Text style={s.title}>{copy.contact.title}</Text>
+        <Text style={s.body}>{copy.contact.body}</Text>
         <Button
-          label="Email support"
+          label={copy.contact.email}
           icon="mail"
-          onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => Alert.alert('Mail', SUPPORT_EMAIL))}
+          onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => Alert.alert(copy.contact.email, copy.contact.mailFailed))}
         />
         <Text style={s.email}>{SUPPORT_EMAIL}</Text>
       </ScrollView>

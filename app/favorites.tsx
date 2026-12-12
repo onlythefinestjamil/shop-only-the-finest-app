@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -7,6 +7,7 @@ import { useCatalog } from '../lib/catalogContext';
 import { useFavorites } from '../lib/favoritesContext';
 import { ProductCard } from '../components/ProductCard';
 import { favoritesSyncEnabled } from '../lib/launchFlags';
+import { copy } from '../lib/copy';
 
 export default function FavoritesScreen() {
   const theme = useTheme();
@@ -26,17 +27,18 @@ export default function FavoritesScreen() {
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>Favorites</Text>
-        <Text style={s.body}>
-          {favoritesSyncEnabled()
-            ? 'Saved on this device and on your account.'
-            : 'Saved on this device. Account sync needs a Base44 Favorite entity, which this app does not have yet.'}
-        </Text>
-        {saved.length === 0 ? (
+        <Text style={s.title}>{copy.favorites.title}</Text>
+        <Text style={s.body}>{favoritesSyncEnabled() ? copy.favorites.synced : copy.favorites.local}</Text>
+        {!favorites.ready ? (
+          <View style={s.empty}>
+            <ActivityIndicator color={theme.text} />
+            <Text style={s.emptyBody}>{copy.favorites.loading}</Text>
+          </View>
+        ) : saved.length === 0 ? (
           <View style={s.empty}>
             <Ionicons name="heart-outline" size={42} color={theme.textMuted} />
-            <Text style={s.emptyTitle}>No favorites yet</Text>
-            <Text style={s.emptyBody}>Tap the heart on a product to keep it here.</Text>
+            <Text style={s.emptyTitle}>{copy.favorites.emptyTitle}</Text>
+            <Text style={s.emptyBody}>{copy.favorites.emptyBody}</Text>
           </View>
         ) : (
           <View style={s.grid}>

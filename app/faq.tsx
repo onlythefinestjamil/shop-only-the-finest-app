@@ -3,24 +3,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
+import { copy } from '../lib/copy';
 
 const ITEMS = [
-  {
-    q: 'How do sizes work?',
-    a: 'Each product lists its own sizes. Pick every option before adding to the cart. If a combination is missing, that variant is not available.',
-  },
-  {
-    q: 'When does the cart clear?',
-    a: 'The cart clears after Shopify reaches its thank-you page. Closing checkout early leaves the cart as it was.',
-  },
-  {
-    q: 'Can I delete my account?',
-    a: 'Yes. Profile, then Privacy and terms, then Delete account. You need to be signed in. The app clears this device only after the server accepts the deletion.',
-  },
-  {
-    q: 'Where are shipping and returns?',
-    a: 'The full shipping, return, and refund policies are on the website. Open Privacy and terms from Profile for the policy links.',
-  },
+  { q: copy.faq.sizesQ, a: copy.faq.sizesA },
+  { q: copy.faq.cartQ, a: copy.faq.cartA },
+  { q: copy.faq.deleteQ, a: copy.faq.deleteA },
+  { q: copy.faq.shippingQ, a: copy.faq.shippingA },
 ];
 
 export default function FaqScreen() {
@@ -34,7 +23,7 @@ export default function FaqScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={s.headerEyebrow}>FAQ</Text>
+        <Text style={s.headerEyebrow}>{copy.faq.eyebrow}</Text>
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={s.content}>
