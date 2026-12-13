@@ -136,7 +136,8 @@ export function mapServerProduct(p: Record<string, unknown>): ShopifyProduct {
         altText: (i.altText as string | null) ?? (i.alt as string | null) ?? null,
       }))
     : [];
-  const image = typeof p.image === 'string' ? p.image : images[0]?.url ?? null;
+  const rawImage = typeof p.image === 'string' && p.image.trim() ? p.image.trim() : images.find((item) => item.url.trim())?.url ?? null;
+  const image = rawImage && rawImage.trim() ? rawImage.trim() : null;
   const compareAt = typeof p.compareAtPrice === 'number'
     ? p.compareAtPrice
     : typeof p.compare_at_price === 'string' || typeof p.compare_at_price === 'number'

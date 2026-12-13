@@ -41,6 +41,7 @@ test('server products keep options, prices, and images', () => {
   assert.equal(product.variants[0].selectedOptions[0].value, 'M');
   assert.match(product.url, /\/products\/tee$/);
   assert.equal(product.image?.includes('cdn.shopify.com'), true);
+  assert.equal(mapServerProduct({ id: '2', handle: 'plain', title: 'Plain', image: '   ', images: [] }).image, null);
 });
 
 test('admin rows and catalog search stay on the storefront shape', () => {

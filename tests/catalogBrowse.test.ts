@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogStatusLabel, filterByCollection, heroProducts, productMatchesCollection, sortProducts } from '../lib/catalogBrowse';
+import { catalogStatusLabel, collectionChips, filterByCollection, heroProducts, productMatchesCollection, sortProducts } from '../lib/catalogBrowse';
 import { SHOP_COLLECTIONS } from '../lib/config';
 import { shopifyCdnWidth } from '../lib/images';
 import { mapStoreOrder } from '../lib/orders';
@@ -47,6 +47,14 @@ test('catalog status stays in shopper language', () => {
   assert.equal(catalogStatusLabel({ configured: true, staging: false, live: true }), 'Live inventory');
 });
 
+test('a new collection name becomes a chip and a missing price sorts last', () => {
+  const fresh = { ...tee, id: '9', handle: 'cap', title: 'Cap', collection: 'Headwear', productType: 'Hat', price: Number.NaN } as ShopifyProduct;
+  const chips = collectionChips([tee, fresh]);
+  assert.equal(chips.some((item) => item.handle === 'headwear'), true);
+  assert.equal(filterByCollection([fresh], 'headwear', chips).length, 1);
+  assert.equal(sortProducts([fresh, tee], 'price-asc')[0].id, '1');
+});
+
 test('hero falls back until a hero tag exists', () => {
   const result = heroProducts([tee, set], 1);
   assert.equal(result.fallback, true);
@@ -85,7 +93,8 @@ test('order mapper keeps tracking fields when the entity has them', () => {
 test('favorites toggle and stock check', () => {
   assert.deepEqual(toggleFavoriteId(['a'], 'b'), ['a', 'b']);
   assert.deepEqual(toggleFavoriteId(['a', 'b'], 'a'), ['b']);
-  assert.deepEqual(toggleFavorite([], { id: 'gid://1', handle: 'heavyweight-tee' }), ['heavyweight-tee']);
+  assert.deepEqual(toggleFavorite([], { id: 'gid://1', handle: 'heavyweight-tee' }), ['heavyweight-tee', 'gid://1']);
+  assert.equal(isFavorite(['gid://1'], { id: 'gid://1', handle: 'renamed-tee' }), true);
   assert.equal(isFavorite(['heavyweight-tee'], { id: 'gid://live', handle: 'heavyweight-tee' }), true);
   assert.equal(isFavorite(['gid://seed'], { id: 'gid://live', handle: 'heavyweight-tee' }), false);
   assert.equal(isFavorite(['gid://seed'], { id: 'gid://seed', handle: 'heavyweight-tee' }), true);

@@ -28,12 +28,30 @@ export function filterByCollection(
   return products.filter((product) => productMatchesCollection(product, collection));
 }
 
+function sellablePrice(price: number): number {
+  return Number.isFinite(price) ? price : Number.POSITIVE_INFINITY;
+}
+
 export function sortProducts(products: ShopifyProduct[], sort: SortKey): ShopifyProduct[] {
   const next = [...products];
-  if (sort === 'price-asc') next.sort((a, b) => a.price - b.price);
-  if (sort === 'price-desc') next.sort((a, b) => b.price - a.price);
+  if (sort === 'price-asc') next.sort((a, b) => sellablePrice(a.price) - sellablePrice(b.price));
+  if (sort === 'price-desc') next.sort((a, b) => sellablePrice(b.price) - sellablePrice(a.price) || sellablePrice(a.price) - sellablePrice(b.price));
   if (sort === 'name') next.sort((a, b) => a.title.localeCompare(b.title));
   return next;
+}
+
+/** Configured chips, plus any collection name the live catalog added. */
+export function collectionChips(products: ShopifyProduct[]): ShopCollection[] {
+  const known = new Set(SHOP_COLLECTIONS.flatMap((item) => [item.handle, item.title.toLowerCase()]));
+  const extra = new Map<string, ShopCollection>();
+  for (const product of products) {
+    const title = (product.collection ?? '').trim();
+    if (!title || known.has(title.toLowerCase())) continue;
+    const handle = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+    if (!handle || known.has(handle) || extra.has(handle)) continue;
+    extra.set(handle, { handle, title, match: [title.toLowerCase()] });
+  }
+  return [...SHOP_COLLECTIONS, ...extra.values()];
 }
 
 /** Other products that share a collection or product type. */

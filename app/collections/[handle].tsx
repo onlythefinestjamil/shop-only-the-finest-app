@@ -3,9 +3,8 @@ import { FlashList } from '@shopify/flash-list';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SHOP_COLLECTIONS } from '../../lib/config';
+import { collectionChips, filterByCollection } from '../../lib/catalogBrowse';
 import { safeRouteKey } from '../../lib/safeUrl';
-import { filterByCollection } from '../../lib/catalogBrowse';
 import { useCatalog } from '../../lib/catalogContext';
 import { useTheme } from '../../lib/theme';
 import { ProductCard } from '../../components/ProductCard';
@@ -18,8 +17,9 @@ export default function CollectionScreen() {
   const routeKey = safeRouteKey(handle);
   const { products, loading, error } = useCatalog();
   const s = styles(theme);
-  const collection = SHOP_COLLECTIONS.find((item) => item.handle === routeKey);
-  const list = collection ? filterByCollection(products, collection.handle) : [];
+  const chips = collectionChips(products);
+  const collection = chips.find((item) => item.handle === routeKey);
+  const list = collection ? filterByCollection(products, collection.handle, chips) : [];
   const openProduct = (handle: string) => {
     router.push({ pathname: '/product/[id]', params: { id: handle } });
   };

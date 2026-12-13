@@ -15,7 +15,7 @@ export function isFavorite(ids: string[], product: FavoriteProduct): boolean {
 export function toggleFavorite(ids: string[], product: FavoriteProduct): string[] {
   const keys = favoriteKeys(product);
   if (ids.some((id) => keys.includes(id))) return ids.filter((id) => !keys.includes(id));
-  return [...ids, product.handle || product.id];
+  return [...new Set([...ids, ...keys])];
 }
 
 export function toggleFavoriteId(ids: string[], productId: string): string[] {
