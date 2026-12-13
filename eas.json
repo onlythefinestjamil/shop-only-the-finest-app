@@ -13,6 +13,9 @@
     },
     "preview": {
       "distribution": "internal",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "env": {
         "EAS_BUILD_PROFILE": "preview",
         "EXPO_PUBLIC_APP_ENV": "staging",
@@ -21,6 +24,9 @@
     },
     "production": {
       "autoIncrement": true,
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "env": {
         "EAS_BUILD_PROFILE": "production",
         "EXPO_PUBLIC_APP_ENV": "production"
@@ -28,6 +34,9 @@
     },
     "standalone": {
       "distribution": "internal",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "android": {
         "buildType": "apk"
       },

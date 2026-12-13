@@ -34,6 +34,8 @@ test('android app links and the internal play track are configured', () => {
   assert.match(checkout, /hardwareBackPress/);
 
   const eas = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
+  assert.equal(eas.build.production.ios.image, 'macos-tahoe-26.6-xcode-27.1');
+  assert.equal(eas.build.preview.ios.image, 'macos-tahoe-26.6-xcode-27.1');
   assert.equal(eas.submit.production.android.track, 'internal');
   assert.equal(eas.submit.preview.android.track, 'internal');
   assert.equal(JSON.stringify(eas).includes('serviceAccountKey'), false);
