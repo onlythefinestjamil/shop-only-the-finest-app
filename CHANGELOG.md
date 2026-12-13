@@ -41,4 +41,5 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - Shopify `/products/{handle}` links open the in-app product screen. Every in-app route has a deep-link test.
 - `docs/backend/juke-filter.md` is the spec for dropping the 24 Juke products inside `getShopifyProducts` and `getShopifyProductByHandle` on Base44 app `69ddebfc0f7c323042ac3a0c`. Neither function was changed. Tab screens include the bottom safe-area inset.
 - A renamed product still matches a saved favorite by id. A new collection name gets a chip. A blank product photo is treated as missing. A price that is not a number sorts last.
+- The go-live order is `docs/release/GO-LIVE.md`. Production, preview, and standalone iOS builds are pinned to image `macos-tahoe-26.6-xcode-27.1`. No build was started.
 - `npm audit` is 8 moderate. There is no compatible fix. `npm audit fix --force` was not used.
