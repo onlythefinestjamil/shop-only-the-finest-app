@@ -3,6 +3,23 @@
 Draft PR: https://github.com/onlythefinestjamil/shop-only-the-finest-app/pull/1
 Branch: `fix/launch-2027` (keep this PR draft).
 
+## Launch readiness
+
+| Item | State |
+|---|---|
+| Catalog, cart, checkout handoff, Juke filter, favorites | Done in the app. Checkout stays off while the sample catalog is showing. |
+| Live catalog edits Jamil makes tonight | The app keeps saved lines, drops a missing photo, and adds a chip for a new collection name. It does not write to Shopify. |
+| Auth, legal, deletion UI, copy, accessibility, deep links | Done in the app. Social return still needs the site files. |
+| Inner Circle IAP scaffold | Done in the app. Products, the Paid Applications Agreement, and receipt confirmation are blocked on Jamil. |
+| Order history | Scaffold only. Customer Account ids are blocked on Jamil. |
+| Push | Off. No keys in the repo. |
+| Android Play SDK 36, back button, edge-to-edge insets | Done in the app. |
+| `lib/` unit coverage | 96.43% lines, 85.80% branches on the loaded files. 72 tests. Table under Coverage. |
+| expo-doctor and iOS/Android export | 21/21, and both exports finished. Folders were not committed. |
+| New EAS binary, scene manifest, ad-hoc credentials | Blocked on Jamil. No build was started. |
+| Google redirect URI, AASA, Play SHA-256, Apple identity | Blocked on Jamil. |
+| Server-side Juke filter | Spec only, in `docs/backend/juke-filter.md`. Base44 was not changed. |
+
 ## Jamil-only blockers
 
 Nobody else can clear these. Do not start an EAS build, submit, or publish from this branch.
@@ -61,7 +78,27 @@ Verified on this branch (typecheck, lint of `app` / `components` / `lib` / `plug
 - `expo-dev-client` stays off autolinking except the EAS development profile. Store config drops the Dev Launcher network string and `_expo._tcp`.
 - Splash uses the `expo-splash-screen` plugin. The 1024 icon is opaque RGB. Privacy policy and terms are links (signed-out footer and signed-in profile). Android `versionCode` is 1. `eas.json` `standalone` sets `EAS_BUILD_PROFILE`, and internal profiles use the `.standalone` bundle id.
 - Apple ID, Team ID, and ASC app id are out of `eas.json`.
-- GitHub Actions workflow (`.github/workflows/ci.yml`) runs install, typecheck, lint, and test. Locally those four steps pass (17 tests).
+- GitHub Actions workflow (`.github/workflows/ci.yml`) runs install, typecheck, lint, and test. Locally those steps pass (72 tests).
+
+## Coverage
+
+Measured 12 Dec 2026 with `node --import tsx --test --experimental-test-coverage --test-coverage-include='lib/**/*.ts' tests/*.test.ts`, then 72 tests after the catalog-tolerance pass. Only `lib/` files the tests load are counted. Line and branch percentages below are from the 71-test run; the later tests cover new collection chips, renamed favorites, and blank photos.
+
+| Area | File | Line | Branch |
+|---|---|---|---|
+| Cart | `lib/cartMath.ts` | 100.00 | 95.16 |
+| Checkout gate | `lib/checkoutGate.ts` | 100.00 | 96.55 |
+| Thank-you detection | `lib/checkoutComplete.ts` | 100.00 | 100.00 |
+| Discount and shipping | `lib/discount.ts` | 100.00 | 93.33 |
+| Checkout and auth parsers | `lib/externalParse.ts` | 98.59 | 97.50 |
+| Auth callback token | `lib/authToken.ts` | 100.00 | 96.15 |
+| Juke filter | `lib/jukeCatalog.ts` | 98.63 | 89.19 |
+| IAP entitlements | `lib/membershipCatalog.ts` | 95.31 | 95.83 |
+| Deep links | `lib/deepLinks.ts` | 98.75 | 92.00 |
+| Catalog mapper | `lib/shopify.ts` | 88.48 | 58.00 |
+| All loaded `lib/` files | | 96.43 | 85.80 |
+
+`fetchProducts` and a checkout that has variant ids call Base44, so those calls are not executed. `lib/membershipIap.ts` is not in the table because loading it starts the native store module. The same numbers are in `docs/qa/coverage-2026-12-12.md`.
 
 ## Blockers
 
@@ -165,6 +202,7 @@ Flags live in `lib/launchFlags.ts`.
 - Catalog, checkout, and auth callbacks are parsed with zod. A bad payload throws `ExternalResponseError` and the UI keeps the saved catalog or the cart permalink. CI prints a coverage report with no minimum. `expo-doctor` is 21/21. Unused `expo-blur` is removed.
 - First launch shows a welcome screen. Drop alerts stay behind the push flag. Empty search points at the Hero collection. Light and dark themes share `lib/designTokens.ts`. Offline checkout and sign-in are not queued. App Review notes are in `store/APP-REVIEW-NOTES.md`. The Orders schema and `getOrderTracking` spec are in `docs/backend/orders.md`. English copy lives in `lib/copy.ts`.
 - Product pages include the size guide from config, related products, and recently viewed handles. Out-of-stock options are disabled. The cart sends a discount code on the Shopify `/discount` permalink and shows the free-shipping line from `FREE_SHIPPING_THRESHOLD`. The Base44 `createCheckout` function is also sent `discountCode`, and it is not confirmed to read that field. Ambassador explains the program in the app and leaves the application form on the website. `CHANGELOG.md`, `docs/VERSIONING.md`, and `docs/RELEASE-CHECKLIST.md` are docs only. Cart lines cap at 10, and a non-positive price cannot be bought. `jest-expo` 57.0.6 was installed and `expo-doctor` stayed 21/21, then removed: `npm audit` went from 8 moderate to 29 moderate even with dev dependencies omitted, because the Jest tree is not isolated. Screen tests stay on the node runner.
+- `docs/backend/juke-filter.md` specs `getShopifyProducts` and `getShopifyProductByHandle` on Base44 app `69ddebfc0f7c323042ac3a0c`. Both should drop the 24 Juke products. Neither function was changed. Tab screens add the bottom inset to their scroll padding. `npx expo-doctor` was 21/21 again.
 - Android Play target SDK is 36. Camera, location, microphone, and storage permissions are blocked. Hardware back closes checkout. Stack screens pad the bottom inset because Android 16 is edge-to-edge and `edgeToEdgeEnabled` is not set. Every in-app route resolves in `lib/deepLinks.ts`, including Shopify `/products/{handle}`. `docs/backend/get-shopify-products.md` specs a server-side Juke filter. The Base44 function was not changed. Loaded `lib/` line coverage is 96.43%. `shopify.ts` is 88.48% lines. `npx expo-doctor` was 21/21.
 - Second screen pass: shop status and sort labels, collection unknown state, Design Studio HTTP retry, Profile tier no longer shows a Base44 role, and lookbook titles keep apostrophes. Shopper copy no longer names Orders, getOrderTracking, or a Favorite entity. `lib/` line coverage on the loaded files is 92.61% (`docs/qa/coverage-2026-12-12.md`). Cart, checkout helpers, Juke, auth callbacks, and IAP entitlement rules are above 80% lines. `npx expo-doctor` was 21/21. iOS and Android `expo export` both finished and were not committed. Changelog and the release checklist now cover the work since `9beeef0`.
 - Checkout blocks a line with no sellable price, and a second tap cannot start another checkout. The free-shipping line stays muted until the threshold is met. A broken percent-encoding in a product URL no longer throws in the Juke filter. `/auth` is a return screen that does not read the callback. Membership purchase ignores a non-membership product id and refuses a second purchase while one is in flight. Tab fades follow Reduce Motion. Notes are in `docs/qa/sweep-2026-12-12.md` and `docs/accessibility.md`.
