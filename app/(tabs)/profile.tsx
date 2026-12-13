@@ -1,10 +1,8 @@
 /**
- * Profile — customer accounts (sign in / register / OTP verify) and order
- * history. The live Base44 app has no Orders entity, so this screen does not
- * call entities.Orders. Email sign-in shows validation and server errors.
+ * Profile is the settings screen for a guest shopper. There is no sign-in.
+ * Account deletion is a mail request. This screen does not delete a website account.
  */
 
-import { useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +12,7 @@ import { useAuth } from '../../lib/authContext';
 import { useCatalog } from '../../lib/catalogContext';
 import { Button } from '../../components/Button';
 import { SectionHeader } from '../../components/SectionHeader';
-import { authErrorMessage } from '../../lib/authSession';
+import { accountDeletionMailto } from '../../lib/accountDeletion';
 import { copy } from '../../lib/copy';
 import { displayMembershipTier } from '../../lib/membershipCatalog';
 import { config } from '../../lib/config';
@@ -27,29 +25,8 @@ export default function ProfileScreen() {
   const router = useRouter();
   const s = styles(theme);
 
-  const [busy, setBusy] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
-  const shownError = localError || auth.error;
-
-  const handleDeleteAccount = () => {
-    setLocalError(null);
-    Alert.alert(
-      copy.legal.deleteSection,
-      copy.legal.deleteConfirm,
-      [
-        { text: copy.legal.cancel, style: 'cancel' },
-        {
-          text: copy.legal.deleteAction,
-          style: 'destructive',
-          onPress: () => {
-            setBusy(true);
-            auth.deleteAccount()
-              .catch((error) => setLocalError(authErrorMessage(error)))
-              .finally(() => setBusy(false));
-          },
-        },
-      ],
-    );
+  const requestDeletion = () => {
+    Linking.openURL(accountDeletionMailto()).catch(() => Alert.alert(copy.legal.unableTitle, copy.contact.mailFailed));
   };
 
   const handleLogout = async () => {
@@ -107,23 +84,18 @@ export default function ProfileScreen() {
           </View>
 
           <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 10 }}>
+            <Text style={s.settingsLabel}>{copy.profile.settings}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Privacy, terms, and account deletion" onPress={() => router.push('/legal')}>
               <Text style={s.privacyLink}>Privacy, terms, and account deletion</Text>
             </Pressable>
-            {shownError ? (
-              <View style={s.errorBox}>
-                <Ionicons name="alert-circle" size={14} color={theme.error} />
-                <Text style={s.errorText}>{shownError}</Text>
-              </View>
-            ) : null}
             <Button
               label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}
               icon="contrast"
               variant="secondary"
               onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
             />
+            <Button label={copy.profile.deleteRequest} icon="mail" variant="secondary" onPress={requestDeletion} />
             <Button label={copy.profile.signOut} icon="log-out-outline" variant="ghost" onPress={handleLogout} />
-            <Button label={copy.profile.delete} icon="trash-outline" variant="ghost" onPress={handleDeleteAccount} loading={busy} />
           </View>
         </ScrollView>
       </View>
@@ -138,14 +110,16 @@ export default function ProfileScreen() {
       <Text style={s.authSub}>
         Browse and check out without an account. This app does not create a sign-in. Purchases happen in Shopify checkout.
       </Text>
+      <Text style={s.settingsLabel}>{copy.profile.settings}</Text>
       <Button
         label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}
         icon="contrast"
         variant="secondary"
         onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
-        style={{ marginTop: 18 }}
+        style={{ marginTop: 8 }}
       />
       <Button label={copy.profile.privacy} icon="shield-checkmark" variant="secondary" onPress={() => router.push('/legal')} style={{ marginTop: 12 }} />
+      <Button label={copy.profile.deleteRequest} icon="mail" variant="secondary" onPress={requestDeletion} style={{ marginTop: 12 }} />
       <Text style={s.authFooter}>
         By continuing you agree to the Only The Finest{' '}
         <Text style={s.footerLink} onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>Terms</Text>
@@ -217,6 +191,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     errorText: { color: t.error, fontSize: 12, fontWeight: '600', flex: 1 },
     noticeText: { color: t.textSecondary, fontSize: 13, fontWeight: '600', marginTop: 14, lineHeight: 18 },
     legalRow: { flexDirection: 'row', justifyContent: 'center', gap: 20 },
+    settingsLabel: { color: t.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.3, textAlign: 'center', marginTop: 28 },
     privacyLink: { color: t.secondary, fontSize: 14, fontWeight: '700', textAlign: 'center', paddingVertical: 8 },
     footerLink: { color: t.secondary, fontSize: 11, fontWeight: '700', textDecorationLine: 'underline' },
     socialRow: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 14 },

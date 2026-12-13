@@ -70,8 +70,8 @@ Run this on the production binaries after submit, and once on a phone before sub
 29. **Jamil or Forge:** first launch shows the welcome screen, then the shop. Reduce Motion and light theme still switch.
 30. Open a product that has a photo, and one that does not. The missing photo does not crash. A Juke link says the piece is not sold here.
 31. Add to cart, change quantity, and start checkout. The sheet stays in the app. Android hardware back closes the sheet. The cart clears only on the Shopify thank-you page.
-32. Sign in with email and password. Google, Apple, and Facebook return to the app only after steps 13–18.
-33. Profile → Privacy and terms → Delete account. **Jamil:** confirm the server accepts the deletion for a signed-in user. A 403 leaves the session on the device.
+32. Profile says shop as a guest. Social sign-in stays off. A link to `/auth` returns to the shop and does not show a token.
+33. Profile → Settings → Request account deletion opens a mail request to support. The same request is under Privacy and terms. The app does not call Base44 `User.delete`.
 34. Inner Circle shows Subscribe disabled until step 19 is done. Restore does not unlock a tier.
 35. Order history stays empty and does not spin on a network error.
 36. Push permission is not requested.

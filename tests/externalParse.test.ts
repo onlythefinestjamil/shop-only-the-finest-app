@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createSocialAttemptGate } from '../lib/authToken';
 import { ExternalResponseError, parseAuthCallback, parseCatalogProducts, parseCheckoutUrl } from '../lib/externalParse';
 
 test('catalog parser keeps product objects and rejects a bad envelope', () => {
@@ -16,17 +17,30 @@ test('checkout parser accepts only https store and shopify urls', () => {
   assert.throws(() => parseCheckoutUrl(['nope']), ExternalResponseError);
 });
 
-test('auth callback parser requires a storefront token', () => {
+test('auth callback parser accepts only an openAuthSessionAsync result', () => {
   const token = 'abcdefghijklmnopqrstuvwxyz';
-  assert.equal(parseAuthCallback(`https://www.shoponlythefinest.com/auth#access_token=${token}`), token);
-  assert.equal(parseAuthCallback(`https://shoponlythefinest.com/auth/?access_token=${token}`), token);
-  assert.equal(parseAuthCallback(`https://www.shoponlythefinest.com/auth?access_token=querytokenquerytoken#access_token=${token}`), token);
-  assert.throws(() => parseAuthCallback('https://shop.example/auth#access_token=abcdefghijklmnopqrstuvwxyz'), ExternalResponseError);
-  assert.throws(() => parseAuthCallback('https://user:pass@www.shoponlythefinest.com/auth#access_token=abcdefghijklmnopqrstuvwxyz'), ExternalResponseError);
-  assert.throws(() => parseAuthCallback('http://www.shoponlythefinest.com/auth#access_token=abcdefghijklmnopqrstuvwxyz'), ExternalResponseError);
-  assert.throws(() => parseAuthCallback('https://www.shoponlythefinest.com/auth#access_token=short'), ExternalResponseError);
-  assert.throws(() => parseAuthCallback('not a url'), ExternalResponseError);
-  assert.throws(() => parseAuthCallback('https://shop.example/auth'), (error: unknown) => {
+  const state = '0123456789abcdef0123456789abcdef';
+  const now = 50;
+  const bytes = Uint8Array.from(Buffer.from(state, 'hex'));
+  const attempt = () => {
+    const gate = createSocialAttemptGate();
+    gate.begin(now, bytes);
+    return gate;
+  };
+  const result = (url: string) => ({ type: 'success', url, source: 'openAuthSessionAsync' });
+  assert.equal(parseAuthCallback(result(`https://www.shoponlythefinest.com/auth#access_token=${token}&state=${state}`), attempt(), now), token);
+  assert.equal(parseAuthCallback(result(`https://shoponlythefinest.com/auth/?access_token=${token}&state=${state}`), attempt(), now), token);
+  assert.equal(
+    parseAuthCallback(result(`https://www.shoponlythefinest.com/auth?access_token=querytokenquerytoken&state=other#access_token=${token}&state=${state}`), attempt(), now),
+    token,
+  );
+  assert.throws(() => parseAuthCallback(`https://www.shoponlythefinest.com/auth#access_token=${token}&state=${state}`, attempt(), now), ExternalResponseError);
+  assert.throws(() => parseAuthCallback(result('https://shop.example/auth#access_token=abcdefghijklmnopqrstuvwxyz&state=' + state), attempt(), now), ExternalResponseError);
+  assert.throws(() => parseAuthCallback(result(`https://user:pass@www.shoponlythefinest.com/auth#access_token=${token}&state=${state}`), attempt(), now), ExternalResponseError);
+  assert.throws(() => parseAuthCallback(result(`http://www.shoponlythefinest.com/auth#access_token=${token}&state=${state}`), attempt(), now), ExternalResponseError);
+  assert.throws(() => parseAuthCallback(result(`https://www.shoponlythefinest.com/auth#access_token=short&state=${state}`), attempt(), now), ExternalResponseError);
+  assert.throws(() => parseAuthCallback('not a url', attempt(), now), ExternalResponseError);
+  assert.throws(() => parseAuthCallback(result('https://shop.example/auth'), attempt(), now), (error: unknown) => {
     assert.ok(error instanceof ExternalResponseError);
     assert.equal(error.source, 'auth');
     return true;

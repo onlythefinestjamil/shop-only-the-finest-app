@@ -1,26 +1,17 @@
 # App Review notes
 
-Replace `REPLACE_WITH_DEMO_ACCOUNT` before submission. Do not put a real password in git.
-
-## Demo account
-
-- Email: `REPLACE_WITH_DEMO_ACCOUNT`
-- Password: set in App Store Connect review notes, not in this file
-- The account can sign in with email and password. Social sign-in needs the Google redirect URI and the published Apple association file.
+This build does not create an account. Shoppers browse and check out as guests. There is no demo password in git.
 
 ## What the reviewer can do
 
 1. Open Shop. The first launch shows a short welcome, then the catalog.
 2. Open a product, pick options, and add it to the cart.
 3. Checkout opens Shopify inside the app for physical goods. Inner Circle is an in-app subscription. The products are not in App Store Connect yet, so Subscribe stays disabled and nothing is charged.
-4. Profile → Privacy and terms → Delete account is available after sign-in. Signed out, the same screen explains that sign-in is required.
+4. Profile is Settings. Request account deletion is on that screen. The same request is under Privacy and terms.
 
-## Sign-in methods
+## Sign-in
 
-- Email and password, with a verification code for new accounts
-- Google, Apple, and Facebook buttons each call that provider
-- Google currently fails at Google until `https://app.base44.com/api/apps/auth/callback` is on the OAuth client
-- Apple and Facebook cannot return to the app until `docs/site-files/apple-app-site-association` is published
+Social and Base44 sign-in stay behind `SOCIAL_SIGN_IN` in `lib/launchFlags.ts`, which is `off`. The env name `EXPO_PUBLIC_SOCIAL_SIGN_IN` also stays unset. The guest launch does not show Google, Apple, Facebook, or email sign-in, and it does not open `/auth`.
 
 ## Payments
 
@@ -28,4 +19,4 @@ Physical products use the Shopify checkout WebView. That is the existing store c
 
 ## Account deletion
 
-Path: Profile → Privacy and terms → Delete account. The app calls the account service and clears the device only after the server accepts the deletion.
+Path: Profile → Settings → Request account deletion. The same control is at Profile → Privacy and terms → Delete account → Request account deletion. It opens a mail request to support@shoponlythefinest.com with the subject "Delete my Only The Finest account". The app does not call Base44 User.delete. The app does not create the account, so a website account is deleted when support acts on that email.

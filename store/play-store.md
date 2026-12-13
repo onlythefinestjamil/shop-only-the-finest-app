@@ -43,7 +43,7 @@ Phone screenshots at 1080×1920 or larger. Feature graphic is still needed: 1024
 |---|---|
 | Does the app collect or share any of the required user data types? | Yes. Email, name, and purchase history for the account. |
 | Is all of the user data collected by the app encrypted in transit? | Yes. Auth and catalog calls use https. |
-| Do you provide a way for users to request that their data be deleted? | Yes. Profile, then Privacy and terms, then Delete account, after sign-in. |
+| Do you provide a way for users to request that their data be deleted? | Yes. Profile, then Settings, then Request account deletion. The same request is under Privacy and terms. It emails support. The app does not call Base44 `User.delete`. |
 | Email address | Collected, not shared, not sold. Purpose: account management. |
 | Name | Collected, not shared, not sold. Purpose: account management. |
 | Purchase history | Collected when the account service has orders. Not shared, not sold. Purpose: app functionality. |

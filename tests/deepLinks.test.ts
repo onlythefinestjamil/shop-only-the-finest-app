@@ -18,9 +18,11 @@ test('every in-app screen opens from the custom scheme and from the storefront',
   assert.equal(resolveDeepLink('https://shoponlythefinest.com/products/athos-peak'), '/product/athos-peak');
   assert.equal(resolveDeepLink('https://www.shoponlythefinest.com/collections/essentials'), '/collections/essentials');
   assert.equal(resolveDeepLink('https://www.shoponlythefinest.com/orders/1001'), '/orders/1001');
-  assert.equal(resolveDeepLink('https://www.shoponlythefinest.com/auth'), '/auth');
-  assert.equal(resolveDeepLink('https://www.shoponlythefinest.com/auth/callback?access_token=secret'), '/auth');
-  assert.equal(resolveDeepLink('onlythefinest://auth#access_token=secret'), '/auth');
+  assert.equal(resolveDeepLink('https://www.shoponlythefinest.com/auth'), null);
+  assert.equal(resolveDeepLink('https://www.shoponlythefinest.com/auth/callback?access_token=secret'), null);
+  assert.equal(resolveDeepLink('onlythefinest://auth#access_token=secret'), null);
+  assert.equal(resolveDeepLink('https://www.shoponlythefinest.com/auth?access_token=secret', true), '/auth');
+  assert.equal(resolveDeepLink('onlythefinest://auth#access_token=secret', true), '/auth');
 });
 
 test('other hosts, unsafe keys, and credentials do not open a screen', () => {

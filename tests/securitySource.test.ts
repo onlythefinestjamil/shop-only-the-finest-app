@@ -15,6 +15,38 @@ function filesIn(dir: string): string[] {
   });
 }
 
+test('guest launch does not call Base44 user deletion or open social sign-in from profile', () => {
+  const sources = [...filesIn('app'), ...filesIn('lib'), ...filesIn('components')];
+  for (const file of sources) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.equal(text.includes('User.delete'), false, file);
+    assert.equal(text.includes('entities.User'), false, file);
+  }
+  const profile = fs.readFileSync(path.join(ROOT, 'app/(tabs)/profile.tsx'), 'utf8');
+  assert.equal(profile.includes('loginSocial'), false);
+  assert.equal(profile.includes('logo-google'), false);
+  assert.equal(profile.includes('openAuthSessionAsync'), false);
+  assert.equal(profile.includes('Request account deletion') || profile.includes('deleteRequest'), true);
+  assert.equal(profile.includes('Settings') || profile.includes('settings'), true);
+  const session = fs.readFileSync(path.join(ROOT, 'lib/authSession.ts'), 'utf8');
+  const gate = session.indexOf('if (!socialSignInEnabled()) return guestOnly();');
+  const browser = session.indexOf('WebBrowser.openAuthSessionAsync');
+  assert.equal(gate !== -1 && browser !== -1 && gate < browser, true);
+  const notes = fs.readFileSync(path.join(ROOT, 'store/APP-REVIEW-NOTES.md'), 'utf8');
+  assert.match(notes, /Request account deletion/);
+  assert.match(notes, /Settings/);
+  assert.match(notes, /User\.delete/);
+  assert.match(notes, /does not call/);
+  const ci = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(ci, /gitleaks_8\.24\.3_linux_x64\.tar\.gz/);
+  assert.match(ci, /gitleaks" detect/);
+  assert.match(ci, /npm audit --audit-level=high/);
+  const dependabot = fs.readFileSync(path.join(ROOT, '.github/dependabot.yml'), 'utf8');
+  assert.match(dependabot, /package-ecosystem: npm/);
+  assert.match(dependabot, /package-ecosystem: github-actions/);
+  assert.match(dependabot, /interval: weekly/);
+});
+
 test('app source does not log tokens or passwords, and passwords stay out of storage keys', () => {
   const sources = [...filesIn('app'), ...filesIn('lib'), ...filesIn('components')];
   for (const file of sources) {

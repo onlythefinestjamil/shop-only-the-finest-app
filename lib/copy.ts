@@ -62,6 +62,8 @@ export const copy = {
     dark: 'Use dark theme',
     signOut: 'Sign Out',
     delete: 'Delete Account',
+    settings: 'Settings',
+    deleteRequest: 'Request account deletion',
   },
   product: {
     addToCart: 'Add to Cart',
@@ -135,7 +137,7 @@ export const copy = {
     cartQ: 'When does the cart clear?',
     cartA: 'The cart clears after Shopify reaches its thank-you page. Closing checkout early leaves the cart as it was.',
     deleteQ: 'Can I delete my account?',
-    deleteA: 'Yes. Profile, then Privacy and terms, then Delete account. You need to be signed in. The app clears this device only after the server accepts the deletion.',
+    deleteA: 'Yes. Open Profile, then Settings, then Request account deletion. The same request is under Privacy and terms. This app does not create an account. The request goes to support by email.',
     shippingQ: 'Where are shipping and returns?',
     shippingA: 'The full shipping, return, and refund policies are on the website. Open Privacy and terms from Profile for the policy links.',
   },

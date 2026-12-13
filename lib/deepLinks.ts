@@ -5,6 +5,7 @@
  * dropped so an auth callback token is never part of the route.
  */
 
+import { socialSignInEnabled } from './launchFlags';
 import { safeRouteKey } from './safeUrl';
 
 const STORE_HOSTS = new Set(['shoponlythefinest.com', 'www.shoponlythefinest.com']);
@@ -32,7 +33,7 @@ export const STATIC_ROUTES = [
 /** https paths Apple and Play should claim. In-app-only screens stay on the custom scheme. */
 export const UNIVERSAL_PREFIXES = ['/auth', '/product', '/products', '/collections', '/cart'] as const;
 
-export function resolveDeepLink(raw: string): string | null {
+export function resolveDeepLink(raw: string, socialSignIn = socialSignInEnabled()): string | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -48,7 +49,7 @@ export function resolveDeepLink(raw: string): string | null {
   if (path == null) return null;
   if (custom && url.hostname && path === '/') path = `/${url.hostname}`;
   if (path === '/' || path === '/shop') return '/shop';
-  if (path === '/auth' || path.startsWith('/auth/')) return '/auth';
+  if (path === '/auth' || path.startsWith('/auth/')) return socialSignIn ? '/auth' : null;
 
   const product = path.match(/^\/products?\/([^/]+)$/);
   if (product) {

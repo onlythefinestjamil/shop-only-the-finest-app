@@ -4,15 +4,17 @@
  * The access token is stored in the platform keychain via expo-secure-store.
  * A token left in AsyncStorage by older builds is moved into the keychain and deleted.
  *
- * Social sign-in stays on the https app origin. Base44 rejects custom URL schemes
- * ("Invalid redirect domain"). The https callback is claimed with associated domains
- * (preferUniversalLinks) so the session returns to the app. The token is read from
- * the callback and is not written anywhere except the keychain.
+ * Social sign-in is behind SOCIAL_SIGN_IN, which is off. The guest launch does
+ * not open /auth. A token is accepted only from openAuthSessionAsync, and this
+ * app does not store one or delete a website account.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@base44/sdk';
 import * as SecureStore from 'expo-secure-store';
+import { AUTH_RETURN_URL, buildSocialLoginUrl, createSocialAttemptGate } from './authToken';
+import { config } from './config';
+import { socialSignInEnabled } from './launchFlags';
 import { redactSensitive } from './redact';
 
 /** SecureStore keys are limited to alphanumeric characters, ".", "-", and "_". */
@@ -90,7 +92,28 @@ export function authErrorMessage(error: unknown): string {
   return redactSensitive(errorMessage(error, 'Authentication failed. Check your details and try again.'));
 }
 
-/** Social sign-in stays on the website. The app shops as a guest. */
-export async function socialLogin(_provider: SocialProvider): Promise<User> {
+const socialAttempts = createSocialAttemptGate();
+
+/**
+ * Opens a browser only when social sign-in is explicitly on.
+ * The guest launch flag is off, so this returns before any auth URL is built.
+ * A token is read only from the openAuthSessionAsync result, then discarded:
+ * this app does not keep a Base44 session and does not delete a website account.
+ */
+export async function socialLogin(provider: SocialProvider): Promise<User> {
+  if (!socialSignInEnabled()) return guestOnly();
+  const WebBrowser = await import('expo-web-browser');
+  const state = socialAttempts.begin(Date.now());
+  const loginUrl = buildSocialLoginUrl(config.appBaseUrl, config.appId, provider, state);
+  const result = await WebBrowser.openAuthSessionAsync(loginUrl, AUTH_RETURN_URL);
+  const token = socialAttempts.accept(
+    {
+      type: result.type,
+      url: result.type === 'success' ? result.url : undefined,
+      source: 'openAuthSessionAsync',
+    },
+    Date.now(),
+  );
+  if (!token) throw new Error('Sign-in did not return a session.');
   return guestOnly();
 }

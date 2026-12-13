@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
 import { config } from '../lib/config';
 import { copy } from '../lib/copy';
+import { accountDeletionMailto } from '../lib/accountDeletion';
 import { Button } from '../components/Button';
 
 export default function LegalScreen() {
@@ -22,8 +23,7 @@ export default function LegalScreen() {
   };
 
   const deleteAccount = () => {
-    const url = 'mailto:support@shoponlythefinest.com?subject=Delete%20my%20Only%20The%20Finest%20account';
-    Linking.openURL(url).catch(() => Alert.alert(copy.legal.unableTitle, copy.contact.mailFailed));
+    Linking.openURL(accountDeletionMailto()).catch(() => Alert.alert(copy.legal.unableTitle, copy.contact.mailFailed));
   };
 
   return (
@@ -43,7 +43,7 @@ export default function LegalScreen() {
 
         <Text style={s.section}>{copy.legal.deleteSection}</Text>
         <Text style={s.body}>{copy.legal.deleteBody}</Text>
-        <Button label="Request account deletion" icon="mail" variant="secondary" onPress={deleteAccount} />
+        <Button label={copy.profile.deleteRequest} icon="mail" variant="secondary" onPress={deleteAccount} />
       </ScrollView>
     </SafeAreaView>
   );

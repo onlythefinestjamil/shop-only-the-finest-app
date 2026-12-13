@@ -2,6 +2,8 @@ appId: com.onlythefinest.shop
 ---
 - launchApp
 - tapOn: "Profile"
+- assertVisible: "Settings"
+- assertVisible: "Request account deletion"
 - tapOn: "Privacy and terms"
 - assertVisible: "Delete account"
-- assertVisible: "Sign in to delete your account"
+- assertVisible: "Request account deletion"

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { readAccessToken } from './authToken';
+import { createSocialAttemptGate, type AuthSessionResult } from './authToken';
 import { decideNavigation } from './webViewPolicy';
 
 /** A remote payload did not match the shape the app can use. */
@@ -49,23 +49,17 @@ export function parseCheckoutUrl(payload: unknown): string | null {
   return url;
 }
 
-const AUTH_HOSTS = new Set(['shoponlythefinest.com', 'www.shoponlythefinest.com']);
-const TOKEN_PATTERN = /^[A-Za-z0-9\-._~+/]+=*$/;
+type AuthAttempt = ReturnType<typeof createSocialAttemptGate>;
 
-export function parseAuthCallback(callbackUrl: string): string {
-  let url: URL;
-  try {
-    url = new URL(callbackUrl);
-  } catch {
+/**
+ * A raw URL, including a deep link, is not a session. The token is taken
+ * only from an openAuthSessionAsync result whose one-time state is still live.
+ */
+export function parseAuthCallback(result: AuthSessionResult | string, attempt: AuthAttempt, now: number): string {
+  if (typeof result === 'string') {
     throw new ExternalResponseError('auth', 'Sign-in did not return a session.');
   }
-  const path = url.pathname.replace(/\/+$/, '') || '/';
-  if (url.protocol !== 'https:' || url.username || url.password || !AUTH_HOSTS.has(url.hostname) || path !== '/auth') {
-    throw new ExternalResponseError('auth', 'Sign-in did not return a session.');
-  }
-  const token = readAccessToken(callbackUrl);
-  if (!token || token.length < 20 || token.length > 4096 || !TOKEN_PATTERN.test(token)) {
-    throw new ExternalResponseError('auth', 'Sign-in did not return a session.');
-  }
+  const token = attempt.accept(result, now);
+  if (!token) throw new ExternalResponseError('auth', 'Sign-in did not return a session.');
   return token;
 }

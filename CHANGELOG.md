@@ -18,6 +18,9 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - Favorites keep the product handle when the live catalog replaces sample ids.
 - Sign-in uses the https `/auth` callback. Apple and Facebook call their own providers. The `/auth` screen does not show the return link. The access token is in the keychain.
 - Account deletion clears this device only after the server accepts it.
+- Social and Base44 sign-in stay behind `SOCIAL_SIGN_IN`, which is `off`. The guest launch does not open `/auth`. A token is accepted only from `openAuthSessionAsync`, with a one-time state that expires in 5 minutes and is burned on read. A deep link cannot supply that token.
+- Account deletion is a mail request on Profile → Settings and under Privacy and terms. The app does not call Base44 `User.delete`.
+- CI runs gitleaks and `npm audit` at high or critical. Dependabot checks npm and GitHub Actions weekly.
 - Order history is a Customer Account API scaffold with placeholder shop and client ids. It does not call the network.
 - Inner Circle is in-app purchase only, with placeholder product ids. A store receipt does not unlock a tier. A store product that is not one of the five ids is ignored.
 
