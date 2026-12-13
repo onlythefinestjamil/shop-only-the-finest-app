@@ -36,8 +36,8 @@ Do this before social sign-in can return to the app. Files are in `docs/site-fil
 
 ## 4. OAuth redirect URIs
 
-17. **Jamil:** on the Google Cloud OAuth client that starts `52310832602-6eg7`, add `https://app.base44.com/api/apps/auth/callback`. If a sign-in error page shows a different `redirect_uri`, add that exact value too.
-18. **Jamil:** confirm Google, Apple, and Facebook are enabled on Base44 app `69ddebfc0f7c323042ac3a0c`. The buttons already call those providers. There is no native Sign in with Apple token exchange in this app.
+17. The app does not use Base44 sign-in. The Google redirect URI is not required for this app to launch. Leave the website's login alone.
+18. Social buttons are not in the app. Shoppers browse and check out as guests.
 
 ## 5. In-app purchase products
 
@@ -52,10 +52,10 @@ Do this before social sign-in can return to the app. Files are in `docs/site-fil
 
 ## 6. Base44 staging and production
 
-22. Production builds use app id `69ddebfc0f7c323042ac3a0c`. Do not point a production build at staging.
-23. **Jamil:** supply `EXPO_PUBLIC_STAGING_BASE44_APP_ID` before any preview or standalone build should call Base44. The placeholder `REPLACE_WITH_STAGING_BASE44_APP_ID` does not construct a client. Preview and standalone use bundle id `com.onlythefinest.shop.standalone`.
-24. **Jamil:** when he wants the server catalog to drop Juke merch, apply `docs/backend/juke-filter.md` to `getShopifyProducts` and `getShopifyProductByHandle` on app `69ddebfc0f7c323042ac3a0c`. The app already filters. Do not change Base44 from this repo.
-25. **Jamil:** supply the Customer Account shop id and client id before order history can load. Placeholders stay empty and the app does not call the network. See `docs/backend/orders.md`.
+22. The website stays on Base44. Do not change its functions. The app does not call them.
+23. **Jamil:** set `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` in EAS for the production, preview, and standalone profiles. It is the public Storefront token for the Only The Finest Headless channel, id `177611145366`, on `jukethemovement.myshopify.com`. Do not commit it. Without it the app shows the sample catalog and cannot open a Storefront cart.
+24. The app then shows what that channel publishes, and drops Juke and Athos Peaks on the device. No Base44 catalog change is required for launch.
+25. Shoppers check out as guests. Account deletion in the app opens a mail request to support. There is no Base44 sign-in and no staging app id on this path.
 
 ## 7. Submit
 
