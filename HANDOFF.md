@@ -3,6 +3,27 @@
 Draft PR: https://github.com/onlythefinestjamil/shop-only-the-finest-app/pull/1
 Branch: `fix/launch-2027` (keep this PR draft).
 
+## Paused Dec 13 1:50 PM ET
+
+Jamil paused Shop OTF so other projects can finish first. Do not start new work on this branch until he says to resume.
+
+### Done
+
+- Through `66fd645`: Play SDK 36, hardware back closes checkout, stack insets, deep links, `lib/` coverage at 96.43% lines, and `npx expo-doctor` 21/21. iOS and Android `expo export` finished on that commit. The folders were not committed.
+- After that, still local until this pause is pushed: tab scroll padding includes the bottom inset, `docs/backend/juke-filter.md` for `getShopifyProducts` and `getShopifyProductByHandle`, catalog tolerance for a new collection, a renamed favorite, a blank photo, and a non-numeric price, plus the launch table below.
+- Typecheck, lint, and 72 tests passed on that work. `npx expo-doctor` was 21/21 again. Nothing was left uncommitted.
+
+### In progress
+
+- Nothing is half-done in the working tree.
+- A new iOS and Android export of the commits after `66fd645` was not confirmed before the pause. Those commits do not change native config.
+
+### Next steps when we resume
+
+- Fetch `fix/launch-2027`, confirm CI is green, and re-run `npx expo export` for iOS and Android if a native check is still wanted.
+- Do not start an EAS build, publish site files, or write to Shopify.
+- The remaining launch work is the Jamil-only blockers under that heading.
+
 ## Launch readiness
 
 | Item | State |
@@ -15,7 +36,7 @@ Branch: `fix/launch-2027` (keep this PR draft).
 | Push | Off. No keys in the repo. |
 | Android Play SDK 36, back button, edge-to-edge insets | Done in the app. |
 | `lib/` unit coverage | 96.43% lines, 85.80% branches on the loaded files. 72 tests. Table under Coverage. |
-| expo-doctor and iOS/Android export | 21/21, and both exports finished. Folders were not committed. |
+| expo-doctor and iOS/Android export | Doctor was 21/21 on this tree. The last confirmed export of both platforms was on `66fd645`. |
 | New EAS binary, scene manifest, ad-hoc credentials | Blocked on Jamil. No build was started. |
 | Google redirect URI, AASA, Play SHA-256, Apple identity | Blocked on Jamil. |
 | Server-side Juke filter | Spec only, in `docs/backend/juke-filter.md`. Base44 was not changed. |
