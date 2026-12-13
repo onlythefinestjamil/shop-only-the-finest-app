@@ -8,7 +8,7 @@
 import { createContext, useContext, useEffect, useMemo, useCallback, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { addCartLine, cartCount as countLines, cartSubtotal, clampCartLines, removeCartLine, setCartQuantity, variantCartKey } from './cartMath';
-import { isJukeMerch } from './jukeCatalog';
+import { isHiddenFromShop } from './storefront';
 import type { ShopifyProduct, ShopifyVariant } from './shopify';
 
 export interface CartLine {
@@ -54,7 +54,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         try {
           const parsed = JSON.parse(stored) as CartLine[];
           if (!Array.isArray(parsed)) return;
-          const withoutJuke = parsed.filter((line) => !isJukeMerch({ title: line.title, url: line.url, id: line.productId }));
+          const withoutJuke = parsed.filter((line) => !isHiddenFromShop({ title: line.title, url: line.url, id: line.productId, handle: line.url }));
           const kept = clampCartLines(withoutJuke);
           setLines(kept);
           if (withoutJuke.length !== parsed.length) setJukeDropped(true);
@@ -75,7 +75,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (product: ShopifyProduct, variant: ShopifyVariant, quantity = 1) => {
-      if (isJukeMerch(product)) return;
+      if (isHiddenFromShop(product)) return;
       const key = variantCartKey(product.id, variant);
       const options: Record<string, string> = {};
       variant.selectedOptions.forEach((o) => {

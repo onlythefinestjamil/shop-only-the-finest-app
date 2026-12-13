@@ -7,47 +7,23 @@ import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'r
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTheme } from '../lib/theme';
-import { useAuth } from '../lib/authContext';
 import { config } from '../lib/config';
-import { authErrorMessage } from '../lib/authSession';
 import { copy } from '../lib/copy';
 import { Button } from '../components/Button';
 
 export default function LegalScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const auth = useAuth();
   const s = styles(theme);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const signedIn = auth.status === 'signed_in';
 
   const open = (url: string) => {
     Linking.openURL(url).catch(() => Alert.alert(copy.legal.unableTitle, copy.legal.unableBody));
   };
 
   const deleteAccount = () => {
-    Alert.alert(
-      copy.legal.deleteSection,
-      copy.legal.deleteConfirm,
-      [
-        { text: copy.legal.cancel, style: 'cancel' },
-        {
-          text: copy.legal.deleteAction,
-          style: 'destructive',
-          onPress: () => {
-            setBusy(true);
-            setError(null);
-            auth.deleteAccount()
-              .then(() => router.replace('/profile'))
-              .catch((cause) => setError(authErrorMessage(cause)))
-              .finally(() => setBusy(false));
-          },
-        },
-      ],
-    );
+    const url = 'mailto:support@shoponlythefinest.com?subject=Delete%20my%20Only%20The%20Finest%20account';
+    Linking.openURL(url).catch(() => Alert.alert(copy.legal.unableTitle, copy.contact.mailFailed));
   };
 
   return (
@@ -67,12 +43,7 @@ export default function LegalScreen() {
 
         <Text style={s.section}>{copy.legal.deleteSection}</Text>
         <Text style={s.body}>{copy.legal.deleteBody}</Text>
-        {error ? <Text style={s.error}>{error}</Text> : null}
-        {signedIn ? (
-          <Button label={copy.legal.deleteAction} icon="trash-outline" variant="ghost" onPress={deleteAccount} loading={busy} />
-        ) : (
-          <Button label={copy.legal.signInToDelete} icon="person" variant="secondary" onPress={() => router.push('/profile')} />
-        )}
+        <Button label="Request account deletion" icon="mail" variant="secondary" onPress={deleteAccount} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -13,12 +13,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@base44/sdk';
 import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
-import { buildSocialLoginUrl, socialSessionFailureMessage } from './authToken';
 import { redactSensitive } from './redact';
-import { parseAuthCallback } from './externalParse';
-import { getBase44Client, resetBase44Client } from './base44';
-import { config } from './config';
 
 /** SecureStore keys are limited to alphanumeric characters, ".", "-", and "_". */
 export const SESSION_KEY = 'otf.base44.access_token';
@@ -40,87 +35,50 @@ function errorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-async function readToken(): Promise<string | null> {
-  const secure = await SecureStore.getItemAsync(SESSION_KEY).catch(() => null);
-  if (secure) return secure;
-  const legacy = await AsyncStorage.getItem(LEGACY_SESSION_KEY).catch(() => null);
-  if (!legacy) return null;
-  await SecureStore.setItemAsync(SESSION_KEY, legacy);
-  await AsyncStorage.removeItem(LEGACY_SESSION_KEY).catch(() => {});
-  return legacy;
-}
-
-async function writeToken(token: string): Promise<void> {
-  await SecureStore.setItemAsync(SESSION_KEY, token);
-  await AsyncStorage.removeItem(LEGACY_SESSION_KEY).catch(() => {});
-}
-
 async function deleteToken(): Promise<void> {
   await SecureStore.deleteItemAsync(SESSION_KEY).catch(() => {});
   await AsyncStorage.removeItem(LEGACY_SESSION_KEY).catch(() => {});
 }
 
-/** Restore the token into the SDK, then validate it server-side with auth.me(). */
+const GUEST_MESSAGE = 'This app does not create an account. Shop as a guest. To delete a website account, use Privacy and terms.';
+
+function guestOnly(): never {
+  throw new Error(GUEST_MESSAGE);
+}
+
+/** The app does not restore a Base44 session. A leftover token is deleted. */
 export async function restoreSession(): Promise<User | null> {
-  const client = getBase44Client();
-  const token = await readToken().catch(() => null);
-  if (!token) return null;
-  try {
-    client.auth.setToken(token, false);
-    return await client.auth.me();
-  } catch {
-    await clearSession();
-    return null;
-  }
+  await deleteToken();
+  return null;
 }
 
-export async function login(email: string, password: string): Promise<User> {
-  const client = getBase44Client();
-  const response = await client.auth.loginViaEmailPassword(email.trim(), password);
-  if (!response?.access_token || !response.user) {
-    throw new Error('Sign-in did not return a session.');
-  }
-  await writeToken(response.access_token);
-  client.auth.setToken(response.access_token, false);
-  return response.user;
+export async function login(_email: string, _password: string): Promise<User> {
+  return guestOnly();
 }
 
-export async function register(email: string, password: string): Promise<void> {
-  const client = getBase44Client();
-  await client.auth.register({ email: email.trim(), password });
+export async function register(_email: string, _password: string): Promise<void> {
+  guestOnly();
 }
 
-export async function verifyOtp(email: string, otpCode: string, password: string): Promise<User> {
-  const client = getBase44Client();
-  await client.auth.verifyOtp({ email: email.trim(), otpCode: otpCode.trim() });
-  return login(email, password);
+export async function verifyOtp(_email: string, _otpCode: string, _password: string): Promise<User> {
+  return guestOnly();
 }
 
-export async function resendOtp(email: string): Promise<void> {
-  const client = getBase44Client();
-  await client.auth.resendOtp(email.trim());
+export async function resendOtp(_email: string): Promise<void> {
+  guestOnly();
 }
 
-export async function requestPasswordReset(email: string): Promise<void> {
-  const client = getBase44Client();
-  await client.auth.resetPasswordRequest(email.trim());
+export async function requestPasswordReset(_email: string): Promise<void> {
+  guestOnly();
 }
 
-/**
- * Delete the signed-in Base44 user, then drop the local session.
- * Throws when the server refuses — the app does not report success in that case.
- */
+/** Clears any leftover app session. Website account deletion is the email path on the legal screen. */
 export async function deleteAccount(): Promise<void> {
-  const client = getBase44Client();
-  const user = await client.auth.me();
-  if (!user?.id) throw new Error('No signed-in account to delete.');
-  await client.entities.User.delete(user.id);
   await clearSession();
 }
 
 export async function clearSession(): Promise<void> {
   await deleteToken();
-  resetBase44Client();
 }
 
 export function isUnauthorizedError(error: unknown): boolean {
@@ -132,23 +90,7 @@ export function authErrorMessage(error: unknown): string {
   return redactSensitive(errorMessage(error, 'Authentication failed. Check your details and try again.'));
 }
 
-/**
- * Social sign-in via the Base44 auth server.
- * Google is the default provider path; Apple and Facebook use their own path segments.
- * The redirect is the https /auth URL on the storefront origin.
- */
-export async function socialLogin(provider: SocialProvider): Promise<User> {
-  const client = getBase44Client();
-  WebBrowser.maybeCompleteAuthSession();
-  const redirect = `${config.appBaseUrl.replace(/\/$/, '')}/auth`;
-  const loginUrl = buildSocialLoginUrl(config.appBaseUrl, config.appId, provider);
-  const result = await WebBrowser.openAuthSessionAsync(loginUrl, redirect, {
-    preferEphemeralSession: true,
-    preferUniversalLinks: true,
-  });
-  if (result.type !== 'success' || !result.url) throw new Error(socialSessionFailureMessage(result.type));
-  const token = parseAuthCallback(result.url);
-  await writeToken(token);
-  client.auth.setToken(token, false);
-  return client.auth.me();
+/** Social sign-in stays on the website. The app shops as a guest. */
+export async function socialLogin(_provider: SocialProvider): Promise<User> {
+  return guestOnly();
 }

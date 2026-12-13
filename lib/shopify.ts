@@ -1,24 +1,14 @@
 /**
- * Shopify Storefront API access — routed through Base44 server functions.
+ * App catalog and checkout go to the Shopify Storefront API for the
+ * Only The Finest Headless channel. The website and its Base44 functions
+ * are not called and are not changed.
  *
- * SECURITY: The Shopify Storefront API token (shpat_...) is NEVER placed in
- * client code. The Base44 server holds it and proxies all Shopify calls. The
- * app invokes Base44 server functions, which return product/checkout data.
- *
- * Architecture:
- *   1. App calls base44.functions.invoke('getShopifyProducts', { ... })
- *   2. Base44 server uses the stored Shopify token to query the Storefront API
- *   3. Server returns mapped product data to the app
- *
- * All functions gracefully return null / empty on failure so callers fall back
- * to the seeded catalog. This keeps the app usable offline or before the
- * server functions are deployed.
+ * The public token is EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN, set in EAS.
+ * It is never committed. A missing token falls back to the sample catalog.
  */
 
-import { getBase44Client } from './base44';
 import {
   hydrateProduct,
-  includeInStorefront,
   isAdminCatalogProduct,
   mapAdminProduct,
   variantAvailable,
@@ -26,11 +16,16 @@ import {
 } from './catalogMapping';
 import { SHOP_DOMAIN } from './config';
 import { cartPermalink, sanitizeDiscountCode, withDiscountQuery } from './discount';
-import { isJukeMerch } from './jukeCatalog';
+import {
+  createStorefrontCheckoutUrl,
+  fetchStorefrontCatalog,
+  fetchStorefrontProductByHandle,
+  isHiddenFromShop,
+  storefrontToken,
+} from './storefront';
+import { parseCheckoutUrl } from './externalParse';
 import rawSeedCatalog from './seedCatalog.json';
 import { adminCatalogProxyEnabled } from './launchFlags';
-import { parseCatalogProducts, parseCheckoutUrl } from './externalParse';
-import { withRetry } from './retry';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -92,7 +87,7 @@ const BRAND = 'Only The Finest';
 const RAW_SEED_PRODUCTS = rawSeedCatalog as unknown as ShopifyProduct[];
 
 export const SEED_PRODUCTS: ShopifyProduct[] = RAW_SEED_PRODUCTS.map((product) => hydrateProduct(product)).filter(
-  (product) => !isJukeMerch(product),
+  (product) => !isHiddenFromShop(product),
 );
 
 // ---------------------------------------------------------------------------
@@ -165,9 +160,9 @@ export function mapServerProduct(p: Record<string, unknown>): ShopifyProduct {
 
 
 /**
- * Fetch the product catalog from the Base44 server function getShopifyProducts.
- * Returns null on failure so the caller can show the labeled sample catalog.
- * The public Shopify Admin proxy is not called from the app.
+ * Products published to the Only The Finest Headless Storefront channel.
+ * Returns null when the public token is missing or the request fails, so the
+ * sample catalog can show. Does not call Base44. The website is unchanged.
  */
 export function filterCatalog(catalog: ShopifyProduct[], query?: string, collection?: string): ShopifyProduct[] {
   let list = catalog;
@@ -191,31 +186,31 @@ export function filterCatalog(catalog: ShopifyProduct[], query?: string, collect
 
 export async function fetchProducts(query?: string, collection?: string): Promise<ShopifyProduct[] | null> {
   if (adminCatalogProxyEnabled()) return null;
+  const token = storefrontToken();
+  if (!token) return null;
   try {
-    const result = await withRetry(() => {
-      const client = getBase44Client();
-      return client.functions.invoke('getShopifyProducts', {
-        query: query ?? '',
-        collection: collection ?? '',
-      });
-    });
-    const list = parseCatalogProducts(result);
-    if (list.length > 0) {
-      const visible = list.filter(includeInStorefront);
-      if (visible.length === 0) return null;
-      return filterCatalog(visible.map(mapServerProduct), query, collection).filter((product) => !isJukeMerch(product));
-    }
+    const catalog = await fetchStorefrontCatalog(token);
+    const visible = catalog.filter((product) => !isHiddenFromShop(product));
+    return visible.length > 0 ? filterCatalog(visible, query, collection) : null;
   } catch {
     return null;
   }
-  return null;
+}
+
+export async function fetchProductByHandle(handle: string): Promise<ShopifyProduct | null> {
+  const token = storefrontToken();
+  if (!token || isHiddenFromShop({ handle })) return null;
+  try {
+    return await fetchStorefrontProductByHandle(handle, token);
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Create a Shopify checkout URL via the Base44 server function.
- * Returns null when checkout cannot be started. A storefront cart permalink is
- * used only when real variant ids are present. The bare shop homepage is not
- * reported as a checkout.
+ * Storefront cart checkout. The in-app browser opens checkoutUrl.
+ * A missing token or a refused cart falls back to the storefront permalink.
+ * The bare shop homepage is not reported as a checkout.
  */
 export async function createCheckoutUrl(
   lineItems: { variantId: string; quantity: number }[],
@@ -224,15 +219,15 @@ export async function createCheckoutUrl(
   const items = lineItems.filter((line) => line.variantId && line.quantity > 0);
   if (items.length === 0) return null;
   const code = discountCode ? sanitizeDiscountCode(discountCode) : null;
-  try {
-    const result = await withRetry(() => {
-      const client = getBase44Client();
-      return client.functions.invoke('createCheckout', { lineItems: items, discountCode: code });
-    });
-    const url = parseCheckoutUrl(result);
-    if (url) return withDiscountQuery(url, code);
-  } catch {
-    // fall through to the cart permalink
+  const token = storefrontToken();
+  if (token) {
+    try {
+      const checkoutUrl = await createStorefrontCheckoutUrl(items, code, token);
+      const url = parseCheckoutUrl({ checkoutUrl });
+      if (url) return withDiscountQuery(url, code);
+    } catch {
+      // fall through to the cart permalink
+    }
   }
   return cartPermalink(items, code, SHOP_DOMAIN);
 }
