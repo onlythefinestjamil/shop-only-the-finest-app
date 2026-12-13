@@ -9,11 +9,14 @@ import {
   MEMBERSHIP_CHECKOUT,
   ORDER_TRACKING,
   PUSH_NOTIFICATIONS,
+  SOCIAL_SIGN_IN,
   adminCatalogProxyEnabled,
   favoritesSyncEnabled,
   membershipPurchaseEnabled,
   orderTrackingReady,
   pushNotificationsEnabled,
+  socialSignInEnabled,
+  socialSignInEnvEnabled,
 } from '../lib/launchFlags';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,6 +42,15 @@ test('membership is in-app purchase and the catalog proxy stays unused', () => {
   assert.equal(favoritesSyncEnabled(), false);
   assert.equal(orderTrackingReady(), false);
   assert.equal(pushNotificationsEnabled(), false);
+  assert.equal(SOCIAL_SIGN_IN, 'off');
+  assert.equal(socialSignInEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'true' }), false);
+  assert.equal(socialSignInEnvEnabled({}), false);
+  assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: '' }), false);
+  assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'false' }), false);
+  assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'yes' }), false);
+  assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'true' }), true);
+  assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'TRUE' }), true);
+  assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: '1' }), true);
 });
 
 test('app code does not reference the public admin catalog proxy', () => {

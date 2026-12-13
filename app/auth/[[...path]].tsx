@@ -1,19 +1,23 @@
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { Button } from '../../components/Button';
 import { copy } from '../../lib/copy';
+import { socialSignInEnabled } from '../../lib/launchFlags';
 import { useTheme } from '../../lib/theme';
 
 /**
- * Universal-link landing for /auth. The browser session already reads the
- * callback. This screen must not read or show the URL, because it can carry
- * an access token.
+ * /auth is the old universal-link return. The guest launch flag is off, so
+ * this screen sends the shopper to the shop and does not read the URL.
+ * A failed website return can put an access token in the query on the
+ * GTM-loaded /auth page. This screen must not read or show that link.
  */
 export default function AuthReturnScreen() {
   const theme = useTheme();
   const router = useRouter();
   const s = styles(theme);
+
+  if (!socialSignInEnabled()) return <Redirect href="/shop" />;
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>

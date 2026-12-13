@@ -1,6 +1,6 @@
 /**
  * Catalog context — shared product catalog for Shop + Product Detail screens.
- * Loads from the Base44 server function (getShopifyProducts). When that is
+ * Loads from the Shopify Storefront API for the Only The Finest Headless channel. When that is
  * unavailable the sample catalog is shown and labeled; it is not sold as live stock.
  */
 

@@ -2,6 +2,7 @@ appId: com.onlythefinest.shop
 ---
 - launchApp
 - tapOn: "Profile"
-- assertVisible: "Welcome Back"
-- assertVisible: "Sign In"
+- assertVisible: "Shop as a guest"
+- assertVisible: "Settings"
 - assertVisible: "Privacy and terms"
+- assertVisible: "Request account deletion"

@@ -15,17 +15,17 @@ Read-only review of this branch. No secrets were added. No store build was made.
 
 ## Auth callback
 
-`parseAuthCallback` accepts a token only when all of these are true:
+Social and Base44 sign-in are off (`SOCIAL_SIGN_IN` in `lib/launchFlags.ts`, and `EXPO_PUBLIC_SOCIAL_SIGN_IN` unset). The guest launch does not open `/auth`. The website `/auth` page can carry a token in the query after a failed return, and that page loads GTM, so the app does not send shoppers there.
 
-- `https`
-- host is `shoponlythefinest.com` or `www.shoponlythefinest.com`
-- path is `/auth`
+If the flag is later turned on, `parseAuthCallback` accepts a token only from an `openAuthSessionAsync` success result:
+
+- the per-attempt state matches, is at most 5 minutes old, and is burned on read
+- the URL is `onlythefinest://auth` or https on `shoponlythefinest.com` / `www` with path `/auth`
 - no username or password in the URL
-- token is 20–4096 characters and URL-safe
+- the token is 20–4096 characters and URL-safe
+- the fragment is preferred over the query string
 
-The fragment is preferred over the query string. The URL itself is not stored. Crash reports and auth errors redact `access_token=` and `Bearer` values. A source test fails if app code logs a token or password, or writes either to AsyncStorage.
-
-Social sign-in uses an ephemeral browser session and the https `/auth` return. Email and password still work when that return file is unpublished.
+A deep link or any other string is rejected. The URL itself is not stored. Crash reports and auth errors redact `access_token=` and `Bearer` values. A source test fails if app code logs a token or password, or writes either to AsyncStorage. The login URL's return is `onlythefinest://auth`, not the website `/auth` page.
 
 ## Deep links and WebViews
 
@@ -37,8 +37,7 @@ Signing out does not put the Base44 token into the checkout WebView. The sheet s
 
 ## What this audit does not close
 
-- Google still returns `redirect_uri_mismatch` until Jamil adds the Base44 callback on the OAuth client.
-- Apple and Facebook cannot return to the app until `docs/site-files/` is published.
-- `entities.User.delete` may still 403 if Base44 requires a service role.
+- Social sign-in stays off for this launch. The Google redirect and the Apple association file are not required to ship the guest app.
+- Account deletion is an in-app mail request. The app does not call Base44 `User.delete`.
 - Inner Circle receipts are not verified on a server yet. The app does not unlock a tier from the store receipt alone. See `docs/backend/membership-iap.md`.
 - The public Admin catalog proxy remains on the internet. This app does not call it. See `HANDOFF.md`.

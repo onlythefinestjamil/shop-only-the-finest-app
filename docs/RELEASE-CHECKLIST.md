@@ -9,7 +9,7 @@ Docs only. The ordered go-live steps are `docs/release/GO-LIVE.md`. Do not run a
 - Confirm the staging catalog is not the production Shopify admin token. The app still calls Base44 `getShopifyProducts` and `createCheckout`.
 - Walk shop, product, cart, sign-in, and the membership screen. Membership products will be missing until the store ids exist. That empty state is expected.
 - Confirm Juke product links show “Not available here” and do not enter the cart.
-- Walk the flows in `docs/qa/sweep-2026-12-12.md` on a device, including VoiceOver or TalkBack and Reduce Motion. Confirm a zero-price line cannot check out, a second checkout tap does nothing, and `/auth` does not show the return link.
+- Walk the flows in `docs/qa/sweep-2026-12-12.md` on a device, including VoiceOver or TalkBack and Reduce Motion. Confirm a zero-price line cannot check out, a second checkout tap does nothing, and `/auth` returns to the shop.
 
 ## Jamil's approvals
 
@@ -18,10 +18,10 @@ Docs only. The ordered go-live steps are `docs/release/GO-LIVE.md`. Do not run a
 - Customer Account shop id and client id stay placeholders until Jamil supplies them. Do not invent them.
 - APNs and FCM keys stay out of the repo. Push stays off. The `expo-notifications` plugin is registered for a later build.
 - Ad-hoc iOS credentials before a preview build can queue.
-- Google redirect URI `https://app.base44.com/api/apps/auth/callback` on the OAuth client that starts `52310832602-6eg7`.
+- Social sign-in stays off. Do not set `EXPO_PUBLIC_SOCIAL_SIGN_IN` for the store binary.
 - Publish `docs/site-files/` on the apex and www hosts. `www` must not 301 the association file.
 - Play signing SHA-256 for `assetlinks.json`.
-- Account deletion confirmed for a signed-in user.
+- Account deletion is the mail request on Profile → Settings. The app does not call Base44 `User.delete`.
 - Apple submit identity rotated out of git history and stored in EAS.
 
 ## EAS profiles
@@ -35,7 +35,7 @@ Docs only. The ordered go-live steps are `docs/release/GO-LIVE.md`. Do not run a
 
 The unreleased notes in `CHANGELOG.md` are the full list. Before a new binary:
 
-- Confirm Juke links, offline checkout, the thank-you cart clear, Buy Now, and the `/auth` return screen.
+- Confirm Juke links, offline checkout, the thank-you cart clear, Buy Now, and that `/auth` returns to the shop.
 - Confirm Inner Circle subscribe stays disabled until store products exist, and restore does not unlock a tier.
 - Confirm order history and tracking stay empty and do not call the network.
 - Confirm Design Studio shows the retry state when the page fails.

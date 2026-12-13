@@ -3,6 +3,12 @@
 Draft PR: https://github.com/onlythefinestjamil/shop-only-the-finest-app/pull/1
 Branch: `fix/launch-2027` (keep this PR draft).
 
+## Standalone app
+
+The website at shoponlythefinest.com stays a Base44 headless Shopify front end. This branch does not change that site or its Base44 functions. The app reads Shopify directly through the Only The Finest Headless channel (id `177611145366`) on `jukethemovement.myshopify.com`. Juke and Athos Peaks are filtered in the app after that.
+
+EAS env var name, value set by Jamil, never committed: `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN`.
+
 ## Resumed Dec 13 2:37 PM ET
 
 Jamil asked for the remaining launch work. The pause at 1:50 PM ET is over. Still do not merge, build, submit, publish, or write to Shopify until he says so for each go-live step in `docs/release/GO-LIVE.md`.
@@ -13,14 +19,14 @@ The 1:50 PM pause note is closed. iOS and Android `expo export` both finished on
 
 | Item | State |
 |---|---|
-| Catalog, cart, checkout handoff, Juke filter, favorites | Done in the app. Checkout stays off while the sample catalog is showing. |
-| Live catalog edits Jamil makes tonight | The app keeps saved lines, drops a missing photo, and adds a chip for a new collection name. It does not write to Shopify. |
-| Auth, legal, deletion UI, copy, accessibility, deep links | Done in the app. Social return still needs the site files. |
-| Inner Circle IAP scaffold | Done in the app. Products, the Paid Applications Agreement, and receipt confirmation are blocked on Jamil. |
-| Order history | Scaffold only. Customer Account ids are blocked on Jamil. |
+| Catalog, cart, checkout handoff, Juke and Athos filters, favorites | Done in the app via the Storefront API when `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is set. Otherwise the sample catalog shows and checkout uses the permalink. |
+| Live catalog edits | The app shows what the Only The Finest Headless channel publishes, then drops Juke and Athos. A new collection name gets a chip. No Shopify write. |
+| Auth and account deletion | Guest checkout. `SOCIAL_SIGN_IN` is `off`, so the app does not open `/auth`. Deletion of a website account is the mail request on Profile → Settings. The app does not call Base44 `User.delete`. |
+| Inner Circle IAP scaffold | Done in the app. Products and the Paid Applications Agreement are blocked on Jamil. |
+| Order history | Guest checkout does not keep an in-app order list. Carrier tracking stays off. |
 | Push | Off. No keys in the repo. |
 | Android Play SDK 36, back button, edge-to-edge insets | Done in the app. |
-| `lib/` unit coverage | 96.43% lines, 85.80% branches on the loaded files. 72 tests. Table under Coverage. |
+| `lib/` unit coverage | 96.43% lines, 85.80% branches on the loaded files before this branch. 75 tests pass on `fix/standalone`. |
 | expo-doctor and iOS/Android export | Done. Doctor 21/21. Both `expo export` bundles finished on 13 Dec 2026. Folders were not committed. |
 | Go-live runbook | Done as a document. `docs/release/GO-LIVE.md`. Every store step still needs Jamil. |
 | New EAS binary, scene manifest, ad-hoc credentials | Blocked on Jamil. The Xcode 27 image is pinned in `eas.json`. No build was started. |
@@ -33,10 +39,10 @@ Nobody else can clear these. Do not start an EAS build, submit, or publish from 
 
 - The store binary from commit `9beeef0` has no `UIApplicationSceneManifest`. Jamil has to approve a new EAS build on the Xcode 27 image `macos-tahoe-26.6-xcode-27.1` before that binary can be replaced. This branch only opts in with `ios.enableSceneSupport`. It does not start the build.
 - Ad-hoc iOS credentials so a preview build can queue (`eas credentials` or `eas device:create`). The preview from `39875e7` never queued.
-- Google OAuth: add `https://app.base44.com/api/apps/auth/callback` on the client that starts `52310832602-6eg7`.
-- Publish `docs/site-files/` on the apex and on `www` with no redirect. Add the Play signing SHA-256. Enable Associated Domains on the App ID.
+- Google OAuth is not required for this guest launch. `SOCIAL_SIGN_IN` stays `off`. Do not set `EXPO_PUBLIC_SOCIAL_SIGN_IN` for the store binary.
+- Publish `docs/site-files/` on the apex and on `www` with no redirect only if universal links are wanted later. Add the Play signing SHA-256. The guest launch does not need `/auth`.
 - Create the five Inner Circle subscription products, accept the Paid Applications Agreement, and keep the App Store Server API key and Play service account off the app.
-- Confirm account deletion for a signed-in user, or add a self-delete function. Base44 may 403 a user-role delete.
+- Account deletion in the app is the support email. Support has to act on those requests. The app does not call Base44 `User.delete`.
 - Rotate the Apple submit identity that used to be in `eas.json` and store the replacement in EAS. Add the Play service-account key in EAS (track `internal`).
 - Supply `EXPO_PUBLIC_STAGING_BASE44_APP_ID`, the Customer Account shop id, and the Customer Account client id. The placeholders must not be invented here.
 - APNs and FCM keys, only if push is turned on later. The flag stays `off`. No keys are committed.

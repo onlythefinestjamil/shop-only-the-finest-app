@@ -18,6 +18,9 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - Favorites keep the product handle when the live catalog replaces sample ids.
 - Sign-in uses the https `/auth` callback. Apple and Facebook call their own providers. The `/auth` screen does not show the return link. The access token is in the keychain.
 - Account deletion clears this device only after the server accepts it.
+- Social and Base44 sign-in stay behind `SOCIAL_SIGN_IN`, which is `off`. The guest launch does not open `/auth`. A token is accepted only from `openAuthSessionAsync`, with a one-time state that expires in 5 minutes and is burned on read. A deep link cannot supply that token.
+- Account deletion is a mail request on Profile → Settings and under Privacy and terms. The app does not call Base44 `User.delete`.
+- CI runs gitleaks and `npm audit` at high or critical. Dependabot checks npm and GitHub Actions weekly.
 - Order history is a Customer Account API scaffold with placeholder shop and client ids. It does not call the network.
 - Inner Circle is in-app purchase only, with placeholder product ids. A store receipt does not unlock a tier. A store product that is not one of the five ids is ignored.
 
@@ -42,4 +45,5 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - `docs/backend/juke-filter.md` is the spec for dropping the 24 Juke products inside `getShopifyProducts` and `getShopifyProductByHandle` on Base44 app `69ddebfc0f7c323042ac3a0c`. Neither function was changed. Tab screens include the bottom safe-area inset.
 - A renamed product still matches a saved favorite by id. A new collection name gets a chip. A blank product photo is treated as missing. A price that is not a number sorts last.
 - The go-live order is `docs/release/GO-LIVE.md`. Production, preview, and standalone iOS builds are pinned to image `macos-tahoe-26.6-xcode-27.1`. No build was started.
+- The app reads the Only The Finest Headless Storefront channel (`177611145366` on `jukethemovement.myshopify.com`) when `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is set in EAS. The website and its Base44 functions are unchanged. Juke and Athos Peaks are filtered in the app. Checkout uses a Storefront cart. Shoppers are guests, and account deletion is an in-app mail request.
 - `npm audit` is 8 moderate. There is no compatible fix. `npm audit fix --force` was not used.

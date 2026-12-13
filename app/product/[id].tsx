@@ -28,7 +28,7 @@ import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
 import { copy } from '../../lib/copy';
 import { allowsMotion } from '../../lib/motion';
-import { isJukeMerch } from '../../lib/jukeCatalog';
+import { isHiddenFromShop } from '../../lib/storefront';
 import { safeRouteKey, safeStoreUrl } from '../../lib/safeUrl';
 import { createSingleFlight } from '../../lib/checkoutGate';
 
@@ -96,7 +96,7 @@ export default function ProductDetailScreen() {
     )
     : null;
 
-  if (isJukeMerch({ id: routeKey, handle: routeKey, title: routeKey }) || (product && isJukeMerch(product))) {
+  if (isHiddenFromShop({ id: routeKey, handle: routeKey, title: routeKey }) || (product && isHiddenFromShop(product))) {
     return (
       <View style={s.notFound}>
         <Ionicons name="shirt-outline" size={48} color={theme.textMuted} />
