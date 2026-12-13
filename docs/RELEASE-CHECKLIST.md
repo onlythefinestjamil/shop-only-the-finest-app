@@ -1,6 +1,6 @@
 # Release checklist
 
-Docs only. Do not run a build, submit, or publish from this checklist until Jamil says so.
+Docs only. The ordered go-live steps are `docs/release/GO-LIVE.md`. Do not run a build, submit, or publish until Jamil says so for that step.
 
 ## Staging
 
