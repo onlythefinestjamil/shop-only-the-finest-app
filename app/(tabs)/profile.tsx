@@ -1,161 +1,179 @@
 /**
  * Profile — customer accounts (sign in / register / OTP verify) and order
- * history. Auth goes through Base44. Order history is fetched from Base44
- * entities (Orders) when the user is signed in; shows an empty state otherwise.
+ * history. The live Base44 app has no Orders entity, so this screen does not
+ * call entities.Orders. Email sign-in shows validation and server errors.
  */
 
-import React, { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useTheme } from '../../lib/theme';
 import { useAuth } from '../../lib/authContext';
-import { getBase44Client } from '../../lib/base44';
+import { useCatalog } from '../../lib/catalogContext';
 import { Button } from '../../components/Button';
 import { SectionHeader } from '../../components/SectionHeader';
-import { CATALOG_URL } from '../../lib/config';
+import { authErrorMessage } from '../../lib/authSession';
+import { copy } from '../../lib/copy';
+import { displayMembershipTier } from '../../lib/membershipCatalog';
+import { config } from '../../lib/config';
+import { emailEntry, iosKeyboardBehavior, newPasswordEntry, otpEntry, passwordEntry } from '../../lib/textEntry';
 
 type Mode = 'login' | 'register' | 'otp' | 'reset';
-
-interface Order {
-  id: string;
-  number: string;
-  total: number;
-  status: string;
-  date: string;
-  items: number;
-}
 
 export default function ProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const auth = useAuth();
+  const catalog = useCatalog();
+  const router = useRouter();
   const s = styles(theme);
 
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
+  const passwordRef = useRef<TextInput>(null);
+  const otpRef = useRef<TextInput>(null);
+  const otpPasswordRef = useRef<TextInput>(null);
   const [busy, setBusy] = useState(false);
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const shownError = localError || auth.error;
 
   const handleLogin = async () => {
-    if (!email || !password) return;
+    setNotice(null);
+    if (!email.trim() || !password) {
+      setLocalError('Enter your email and password.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.login(email, password);
-    } catch {
-      /* error surfaced in auth.error */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleRegister = async () => {
-    if (!email || !password) return;
+    setNotice(null);
+    if (!email.trim() || !password) {
+      setLocalError('Enter an email and password to create an account.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.register(email, password);
+      setNotice('Account created. Enter the verification code sent to your email.');
       setMode('otp');
-    } catch {
-      /* error surfaced */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleVerify = async () => {
-    if (!email || !otp || !password) return;
+    setNotice(null);
+    if (!email.trim() || !otp.trim() || !password) {
+      setLocalError('Enter your email, the verification code, and your password.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.verifyOtp(email, otp, password);
-    } catch {
-      /* error surfaced */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleResend = async () => {
-    if (!email) return;
+    setNotice(null);
+    if (!email.trim()) {
+      setLocalError('Enter your email to resend the code.');
+      return;
+    }
+    setLocalError(null);
     try {
       await auth.resendOtp(email);
-    } catch {
-      /* ignore */
+      setNotice('A new verification code was sent.');
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     }
   };
 
   const handleSocial = async (provider: 'google' | 'apple' | 'facebook') => {
     if (busy) return;
+    setNotice(null);
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.loginSocial(provider);
-    } catch {
-      /* error surfaced via auth.error */
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
   const handleReset = async () => {
-    if (!email) return;
+    setNotice(null);
+    if (!email.trim()) {
+      setLocalError('Enter the email on your account.');
+      return;
+    }
+    setLocalError(null);
     setBusy(true);
     try {
       await auth.requestPasswordReset(email);
-      setMode('login');
-    } catch {
-      /* ignore */
+      setNotice(`If an account exists for ${email.trim()}, a reset link is on its way.`);
+    } catch (error) {
+      setLocalError(authErrorMessage(error));
     } finally {
       setBusy(false);
     }
   };
 
-  const handleLogout = async () => {
-    await auth.logout();
-    setOrders([]);
-    setMode('login');
+  const handleDeleteAccount = () => {
+    setLocalError(null);
+    Alert.alert(
+      copy.legal.deleteSection,
+      copy.legal.deleteConfirm,
+      [
+        { text: copy.legal.cancel, style: 'cancel' },
+        {
+          text: copy.legal.deleteAction,
+          style: 'destructive',
+          onPress: () => {
+            setBusy(true);
+            auth.deleteAccount()
+              .catch((error) => setLocalError(authErrorMessage(error)))
+              .finally(() => setBusy(false));
+          },
+        },
+      ],
+    );
   };
 
-  // Fetch order history once signed in.
-  React.useEffect(() => {
-    if (auth.status !== 'signed_in') {
-      setOrders([]);
-      return;
-    }
-    let active = true;
-    setOrdersLoading(true);
-    (async () => {
-      const client = getBase44Client();
-      try {
-        const list = await client.entities.Orders.list('-created_date', 20);
-        if (!active) return;
-        const mapped = (list as Record<string, unknown>[]).map((o) => ({
-          id: String(o.id ?? ''),
-          number: String(o.order_number ?? o.number ?? '—'),
-          total: typeof o.total_price === 'number' ? o.total_price : 0,
-          status: String(o.fulfillment_status ?? o.status ?? 'Processing'),
-          date: String(o.created_date ?? o.created_at ?? ''),
-          items: typeof o.item_count === 'number' ? o.item_count : 0,
-        }));
-        setOrders(mapped);
-      } catch {
-        setOrders([]);
-      } finally {
-        if (active) setOrdersLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [auth.status]);
+  const handleLogout = async () => {
+    await auth.logout();
+    setMode('login');
+  };
 
   // Signed-in view
   if (auth.status === 'signed_in' && auth.user) {
     const u = auth.user;
     return (
       <View style={s.screen}>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 96 }} showsVerticalScrollIndicator={false}>
           <View style={s.header}>
             <Text style={s.eyebrow}>MEMBER</Text>
             <Text style={s.title}>Profile</Text>
@@ -168,7 +186,7 @@ export default function ProfileScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.userName}>{u.full_name || 'Only The Finest Member'}</Text>
-                <Text style={s.userEmail} numberOfLines={1}>{u.email}</Text>
+                <Text style={s.userEmail} numberOfLines={2}>{u.email}</Text>
               </View>
               <View style={[s.verifiedPill, u.is_verified ? { borderColor: theme.success } : { borderColor: theme.warning }]}>
                 <Ionicons name={u.is_verified ? 'checkmark-circle' : 'time'} size={12} color={u.is_verified ? theme.success : theme.warning} />
@@ -177,12 +195,12 @@ export default function ProfileScreen() {
             </View>
             <View style={s.statRow}>
               <View style={s.stat}>
-                <Text style={s.statValue}>{orders.length}</Text>
+                <Text style={s.statValue}>—</Text>
                 <Text style={s.statLabel}>Orders</Text>
               </View>
               <View style={s.statDivider} />
               <View style={s.stat}>
-                <Text style={s.statValue}>{u.role || 'Member'}</Text>
+                <Text style={s.statValue}>{displayMembershipTier(u.role)}</Text>
                 <Text style={s.statLabel}>Tier</Text>
               </View>
             </View>
@@ -190,38 +208,34 @@ export default function ProfileScreen() {
 
           <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
             <SectionHeader title="Order History" eyebrow="YOUR PURCHASES" />
-            {ordersLoading ? (
-              <View style={s.ordersLoading}>
-                <ActivityIndicator color={theme.text} />
-                <Text style={s.loadingText}>Loading orders…</Text>
-              </View>
-            ) : orders.length === 0 ? (
-              <View style={s.emptyOrders}>
-                <Ionicons name="cube-outline" size={40} color={theme.textMuted} />
-                <Text style={s.emptyOrdersTitle}>No orders yet</Text>
-                <Text style={s.emptyOrdersSub}>Your purchases will appear here.</Text>
-                <Pressable style={s.shopLink} onPress={() => Linking.openURL(CATALOG_URL).catch(() => {})}>
-                  <Text style={s.shopLinkText}>Shop the catalog →</Text>
-                </Pressable>
-              </View>
-            ) : (
-              <View style={{ gap: 10, marginTop: 8 }}>
-                {orders.map((o) => (
-                  <View key={o.id} style={s.orderCard}>
-                    <View>
-                      <Text style={s.orderNumber}>#{o.number}</Text>
-                      <Text style={s.orderDate}>{o.date ? new Date(o.date).toLocaleDateString() : '—'}</Text>
-                      <Text style={s.orderItems}>{o.items} items · {o.status}</Text>
-                    </View>
-                    <Text style={s.orderTotal}>${o.total.toFixed(2)}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
+            <View style={s.emptyOrders}>
+              <Ionicons name="cube-outline" size={40} color={theme.textMuted} />
+              <Text style={s.emptyOrdersTitle}>{copy.profile.ordersTitle}</Text>
+              <Text style={s.emptyOrdersSub}>{copy.profile.ordersBody}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={copy.profile.ordersLink} style={s.shopLink} onPress={() => router.push('/orders')}>
+                <Text style={s.shopLinkText}>{copy.profile.ordersLink} →</Text>
+              </Pressable>
+            </View>
           </View>
 
-          <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
-            <Button label="Sign Out" icon="log-out-outline" variant="ghost" onPress={handleLogout} />
+          <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 10 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Privacy, terms, and account deletion" onPress={() => router.push('/legal')}>
+              <Text style={s.privacyLink}>Privacy, terms, and account deletion</Text>
+            </Pressable>
+            {shownError ? (
+              <View style={s.errorBox}>
+                <Ionicons name="alert-circle" size={14} color={theme.error} />
+                <Text style={s.errorText}>{shownError}</Text>
+              </View>
+            ) : null}
+            <Button
+              label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}
+              icon="contrast"
+              variant="secondary"
+              onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
+            />
+            <Button label={copy.profile.signOut} icon="log-out-outline" variant="ghost" onPress={handleLogout} />
+            <Button label={copy.profile.delete} icon="trash-outline" variant="ghost" onPress={handleDeleteAccount} loading={busy} />
           </View>
         </ScrollView>
       </View>
@@ -230,8 +244,9 @@ export default function ProfileScreen() {
 
   // Signed-out / auth views
   return (
-    <View style={s.screen}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 120, paddingHorizontal: 20 }} showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 96, paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ flexGrow: 1 }}>
         <View style={s.brandMark}>
           <View style={s.logoBox}>
             <Text style={s.logoText}>OTF</Text>
@@ -239,8 +254,9 @@ export default function ProfileScreen() {
         </View>
         <Text style={s.eyebrowCenter}>ONLY THE FINEST</Text>
         <Text style={s.authTitle}>
-          {mode === 'login' ? 'Welcome Back' : mode === 'register' ? 'Join The Culture' : mode === 'otp' ? 'Verify Your Email' : 'Reset Password'}
+          {mode === 'login' ? copy.profile.welcome : mode === 'register' ? 'Join The Culture' : mode === 'otp' ? 'Verify Your Email' : 'Reset Password'}
         </Text>
+        {catalog.error ? <Text style={[s.authSub, { color: theme.warning }]}>{catalog.error}</Text> : null}
         <Text style={s.authSub}>
           {mode === 'login'
             ? 'Sign in to your account to track orders and unlock member access.'
@@ -255,51 +271,107 @@ export default function ProfileScreen() {
           {mode !== 'otp' && mode !== 'reset' && (
             <>
               <Text style={s.inputLabel}>EMAIL</Text>
-              <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={theme.textMuted} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} />
+              <TextInput
+                style={s.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={theme.textMuted}
+                {...emailEntry}
+                blurOnSubmit={false}
+                onSubmitEditing={() => passwordRef.current?.focus()}
+              />
               <Text style={s.inputLabel}>PASSWORD</Text>
-              <TextInput style={s.input} value={password} onChangeText={setPassword} placeholder="••••••••" placeholderTextColor={theme.textMuted} secureTextEntry autoCapitalize="none" autoCorrect={false} />
+              <TextInput
+                ref={passwordRef}
+                style={s.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="••••••••"
+                placeholderTextColor={theme.textMuted}
+                {...(mode === 'register' ? newPasswordEntry : passwordEntry)}
+                onSubmitEditing={mode === 'register' ? handleRegister : handleLogin}
+              />
             </>
           )}
           {mode === 'otp' && (
             <>
               <Text style={s.inputLabel}>EMAIL</Text>
-              <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={theme.textMuted} autoCapitalize="none" keyboardType="email-address" />
+              <TextInput
+                style={s.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={theme.textMuted}
+                {...emailEntry}
+                blurOnSubmit={false}
+                onSubmitEditing={() => otpRef.current?.focus()}
+              />
               <Text style={s.inputLabel}>VERIFICATION CODE</Text>
-              <TextInput style={s.input} value={otp} onChangeText={setOtp} placeholder="6-digit code" placeholderTextColor={theme.textMuted} keyboardType="number-pad" autoCapitalize="none" />
+              <TextInput
+                ref={otpRef}
+                style={s.input}
+                value={otp}
+                onChangeText={setOtp}
+                placeholder="6-digit code"
+                placeholderTextColor={theme.textMuted}
+                {...otpEntry}
+                blurOnSubmit={false}
+                onSubmitEditing={() => otpPasswordRef.current?.focus()}
+              />
               <Text style={s.inputLabel}>PASSWORD</Text>
-              <TextInput style={s.input} value={password} onChangeText={setPassword} placeholder="Your password" placeholderTextColor={theme.textMuted} secureTextEntry />
+              <TextInput
+                ref={otpPasswordRef}
+                style={s.input}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Your password"
+                placeholderTextColor={theme.textMuted}
+                {...passwordEntry}
+                onSubmitEditing={handleVerify}
+              />
             </>
           )}
           {mode === 'reset' && (
             <>
               <Text style={s.inputLabel}>EMAIL</Text>
-              <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" placeholderTextColor={theme.textMuted} autoCapitalize="none" keyboardType="email-address" />
+              <TextInput
+                style={s.input}
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={theme.textMuted}
+                {...emailEntry}
+                returnKeyType="go"
+                onSubmitEditing={handleReset}
+              />
             </>
           )}
 
-          {auth.error ? (
+          {shownError ? (
             <View style={s.errorBox}>
               <Ionicons name="alert-circle" size={14} color={theme.error} />
-              <Text style={s.errorText}>{auth.error}</Text>
+              <Text style={s.errorText}>{shownError}</Text>
             </View>
           ) : null}
+          {notice ? <Text style={s.noticeText}>{notice}</Text> : null}
 
           {(mode === 'login' || mode === 'register') && (
             <View style={s.socialRow}>
-              <Pressable style={s.socialBtn} onPress={() => handleSocial('google')} disabled={busy}>
+              <Pressable accessibilityRole="button" style={s.socialBtn} accessibilityLabel="Sign in with Google" onPress={() => handleSocial('google')} disabled={busy}>
                 <Ionicons name="logo-google" size={19} color={theme.text} />
               </Pressable>
-              <Pressable style={s.socialBtn} onPress={() => handleSocial('google')} disabled={busy}>
+              <Pressable accessibilityRole="button" style={s.socialBtn} accessibilityLabel="Sign in with Apple" onPress={() => handleSocial('apple')} disabled={busy}>
                 <Ionicons name="logo-apple" size={20} color={theme.text} />
               </Pressable>
-              <Pressable style={s.socialBtn} onPress={() => handleSocial('google')} disabled={busy}>
+              <Pressable accessibilityRole="button" style={s.socialBtn} accessibilityLabel="Sign in with Facebook" onPress={() => handleSocial('facebook')} disabled={busy}>
                 <Ionicons name="logo-facebook" size={19} color={theme.text} />
               </Pressable>
             </View>
           )}
           {mode === 'login' && (
             <>
-              <Button label="Sign In" icon="enter" onPress={handleLogin} loading={busy} style={{ marginTop: 16 }} />
+              <Button label={copy.profile.signIn} icon="enter" onPress={handleLogin} loading={busy} style={{ marginTop: 16 }} />
               <View style={s.authSwitchRow}>
                 <Pressable onPress={() => setMode('register')}><Text style={s.authSwitchText}>Create account</Text></Pressable>
                 <Pressable onPress={() => setMode('reset')}><Text style={s.authSwitchText}>Forgot password?</Text></Pressable>
@@ -333,9 +405,25 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <Text style={s.authFooter}>By continuing you agree to the Only The Finest Terms & Privacy Policy.</Text>
+        <Button
+          label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}
+          icon="contrast"
+          variant="secondary"
+          onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
+          style={{ marginTop: 18 }}
+        />
+        <Pressable accessibilityRole="button" accessibilityLabel={copy.profile.privacy} onPress={() => router.push('/legal')} style={{ marginTop: 18 }}>
+          <Text style={s.privacyLink}>{copy.profile.privacy}</Text>
+        </Pressable>
+        <Text style={s.authFooter}>
+          By continuing you agree to the Only The Finest{' '}
+          <Text style={s.footerLink} onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>Terms</Text>
+          {' '}and{' '}
+          <Text style={s.footerLink} onPress={() => Linking.openURL(config.privacyPolicyUrl).catch(() => {})}>Privacy Policy</Text>.
+        </Text>
+        </Pressable>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -398,6 +486,10 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     input: { backgroundColor: t.surfaceMuted, borderColor: t.border, borderWidth: 1, borderRadius: t.buttonRadius, paddingHorizontal: 14, paddingVertical: 13, color: t.text, fontSize: 15, fontWeight: '600' },
     errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${t.error}18`, borderColor: `${t.error}44`, borderWidth: 1, borderRadius: t.buttonRadius, paddingHorizontal: 12, paddingVertical: 10, marginTop: 14 },
     errorText: { color: t.error, fontSize: 12, fontWeight: '600', flex: 1 },
+    noticeText: { color: t.textSecondary, fontSize: 13, fontWeight: '600', marginTop: 14, lineHeight: 18 },
+    legalRow: { flexDirection: 'row', justifyContent: 'center', gap: 20 },
+    privacyLink: { color: t.secondary, fontSize: 14, fontWeight: '700', textAlign: 'center', paddingVertical: 8 },
+    footerLink: { color: t.secondary, fontSize: 11, fontWeight: '700', textDecorationLine: 'underline' },
     socialRow: { flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 14 },
   socialBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' },
   authSwitchRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14, paddingHorizontal: 4 },

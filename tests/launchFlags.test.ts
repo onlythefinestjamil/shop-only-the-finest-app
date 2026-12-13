@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import {
+  ADMIN_CATALOG_PROXY,
+  FAVORITES_SYNC,
+  MEMBERSHIP_CHECKOUT,
+  ORDER_TRACKING,
+  PUSH_NOTIFICATIONS,
+  adminCatalogProxyEnabled,
+  favoritesSyncEnabled,
+  membershipPurchaseEnabled,
+  orderTrackingReady,
+  pushNotificationsEnabled,
+} from '../lib/launchFlags';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CODE_DIRS = ['app', 'components', 'lib', 'plugins', 'scripts'];
+
+function sourceFiles(dir: string): string[] {
+  const abs = path.join(ROOT, dir);
+  return fs.readdirSync(abs, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(abs, entry.name);
+    if (entry.isDirectory()) return sourceFiles(path.relative(ROOT, full));
+    return /\.(ts|tsx|js|jsx)$/.test(entry.name) ? [full] : [];
+  });
+}
+
+test('membership is in-app purchase and the catalog proxy stays unused', () => {
+  assert.equal(MEMBERSHIP_CHECKOUT, 'iap');
+  assert.equal(ADMIN_CATALOG_PROXY, 'leave-as-is');
+  assert.equal(membershipPurchaseEnabled(), true);
+  assert.equal(adminCatalogProxyEnabled(), false);
+  assert.equal(FAVORITES_SYNC, 'local');
+  assert.equal(ORDER_TRACKING, 'scaffold');
+  assert.equal(PUSH_NOTIFICATIONS, 'off');
+  assert.equal(favoritesSyncEnabled(), false);
+  assert.equal(orderTrackingReady(), false);
+  assert.equal(pushNotificationsEnabled(), false);
+});
+
+test('app code does not reference the public admin catalog proxy', () => {
+  for (const dir of CODE_DIRS) {
+    for (const file of sourceFiles(dir)) {
+      const text = fs.readFileSync(file, 'utf8');
+      assert.equal(text.includes('onrender.com'), false, file);
+      assert.equal(/\bCATALOG_PROXY\b/.test(text), false, file);
+    }
+  }
+});

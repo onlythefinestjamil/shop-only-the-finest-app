@@ -1,0 +1,11 @@
+appId: com.onlythefinest.shop
+---
+- launchApp
+- tapOn: "Search products"
+- tapOn:
+    text: "Featured.*"
+    index: 0
+- tapOn: "Add to Cart"
+- tapOn: "Open cart"
+- assertVisible: "Proceed to Checkout"
+- tapOn: "Proceed to Checkout"

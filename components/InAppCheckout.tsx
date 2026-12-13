@@ -4,11 +4,13 @@
  * clears the cart when Shopify lands on the thank-you page.
  */
 
-import React, { useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { WebView } from 'react-native-webview';
+import React, { useEffect, useRef } from 'react';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeWebView } from './SafeWebView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isCheckoutComplete } from '../lib/checkoutComplete';
+import { palette } from '../lib/designTokens';
 import { useTheme } from '../lib/theme';
 
 type Props = {
@@ -22,36 +24,44 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
   const insets = useSafeAreaInsets();
   const completedRef = useRef(false);
 
+  useEffect(() => {
+    completedRef.current = false;
+  }, [url]);
+
+  useEffect(() => {
+    if (!url) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose(false);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [url, onClose]);
+
   if (!url) return null;
 
-  const handleNav = (target: { url: string }): boolean => {
-    const u = target.url || '';
-    // Shopify order confirmation / thank-you pages
-    if (/thank_you|thank-you|orders?\/|\/complete/i.test(u)) {
-      if (!completedRef.current) {
-        completedRef.current = true;
-        onComplete();
-        onClose(true);
-      }
-      return false;
+  const allowCheckoutNav = (target: string): boolean => {
+    if (!isCheckoutComplete(target || '')) return true;
+    if (!completedRef.current) {
+      completedRef.current = true;
+      onComplete();
+      onClose(true);
     }
-    return true;
+    return false;
   };
 
   return (
-    <View style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View accessibilityViewIsModal style={[styles.overlay, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={[styles.bar, { borderBottomColor: theme.border }]}>
-        <Pressable onPress={() => onClose(false)} hitSlop={12} style={styles.closeWrap}>
-          <Ionicons name="close" size={22} color={theme.text} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Close checkout" onPress={() => onClose(false)} hitSlop={12} style={styles.closeWrap}>
+          <Ionicons name="close" size={22} color={palette.white} />
         </Pressable>
-        <Text style={[styles.title, { color: theme.text }]}>Secure Checkout</Text>
+        <Text style={[styles.title, { color: palette.white }]}>Secure Checkout</Text>
         <View style={{ width: 22 }} />
       </View>
-      <WebView
-        source={{ uri: url }}
-        onShouldStartLoadWithRequest={handleNav}
-        javaScriptEnabled
-        domStorageEnabled
+      <SafeWebView
+        uri={url}
+        surface="checkout"
+        onAllowed={allowCheckoutNav}
         startInLoadingState
         renderLoading={() => (
           <View style={[styles.loading, { backgroundColor: theme.abyss }]}>
@@ -64,7 +74,7 @@ export default function InAppCheckout({ url, onClose, onComplete }: Props) {
 }
 
 const styles = StyleSheet.create({
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000' },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: palette.ink },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

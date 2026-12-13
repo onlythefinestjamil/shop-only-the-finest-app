@@ -13,32 +13,49 @@
     },
     "preview": {
       "distribution": "internal",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "env": {
-        "EAS_BUILD_PROFILE": "preview"
+        "EAS_BUILD_PROFILE": "preview",
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_STAGING_BASE44_APP_ID": "REPLACE_WITH_STAGING_BASE44_APP_ID"
       }
     },
     "production": {
       "autoIncrement": true,
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "env": {
-        "EAS_BUILD_PROFILE": "production"
+        "EAS_BUILD_PROFILE": "production",
+        "EXPO_PUBLIC_APP_ENV": "production"
       }
     },
     "standalone": {
       "distribution": "internal",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_BASE44_APP_ID": "69ddebfc0f7c323042ac3a0c"
+        "EAS_BUILD_PROFILE": "standalone",
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_STAGING_BASE44_APP_ID": "REPLACE_WITH_STAGING_BASE44_APP_ID"
       }
     }
   },
   "submit": {
     "production": {
-      "ios": {
-        "appleId": "jukethemovement@icloud.com",
-        "appleTeamId": "W2SX6LJGC5",
-        "ascAppId": "6829373419"
+      "android": {
+        "track": "internal"
+      }
+    },
+    "preview": {
+      "android": {
+        "track": "internal"
       }
     }
   }

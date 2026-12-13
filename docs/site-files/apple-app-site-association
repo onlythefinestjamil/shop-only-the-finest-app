@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "W2SX6LJGC5.com.onlythefinest.shop",
+        "paths": [
+          "/auth",
+          "/auth/*",
+          "/product/*",
+          "/products/*",
+          "/collections/*",
+          "/cart",
+          "/cart/*"
+        ]
+      }
+    ]
+  }
+}

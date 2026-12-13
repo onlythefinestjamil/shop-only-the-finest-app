@@ -1,108 +1,72 @@
 # Only The Finest — Mobile App
 
-Premium streetwear shopping app for **Only The Finest** (shoponlythefinest.com).
-Built with Expo (SDK 57) + React Native, powered by the **Base44 SDK** with
-Shopify Storefront API integration through Base44 server functions.
+Premium streetwear shop for **Only The Finest** (shoponlythefinest.com).
+Expo SDK 57, React Native, expo-router, and the Base44 SDK. Shopify stays behind Base44 server functions.
 
-## Design language
+## Tabs
 
-Clean **premium streetwear** aesthetic matching shoponlythefinest.com:
-
-- **Black** `#0a0a0a` backgrounds · **white** `#ffffff` text · subtle warm-gold `#c9a96e` accents
-- Clean product cards — image, OTF brand tag, product name, price, Quick View
-- Minimal UI — no holographic effects, no glow, no corner brackets
-- Bottom tab navigation (Shop · Cart · Profile) — clean, minimal
-- Premium e-commerce feel like Kith, Stussy, Aime Leon Dore
+Shop, Lookbook, Cart, Ambassador, and Profile. Product detail, membership, about, FAQ, contact, and legal are stack screens.
 
 ## Architecture
 
 ```
 app/
-├── _layout.tsx              # Root: ThemeProvider → AuthProvider → CartProvider → CatalogProvider → Stack
-├── index.tsx                # Redirect → /shop
-├── (tabs)/
-│   ├── _layout.tsx          # Tab layout with clean minimal TabBar
-│   ├── shop.tsx             # Product catalog + search + collection filters
-│   ├── cart.tsx             # Cart with quantity controls + checkout
-│   └── profile.tsx          # Sign in / register / OTP + order history
-└── product/[id].tsx         # Product detail with variant selectors
-components/                  # Button, TabBar, ProductCard, SectionHeader
+├── _layout.tsx              # Theme, error boundary, auth, cart, catalog
+├── (tabs)/                  # Shop, Lookbook, Cart, Ambassador, Profile
+├── product/[id].tsx         # Variant selection and checkout
+├── legal.tsx                # Privacy, terms, account deletion
+├── about.tsx / faq.tsx / contact.tsx
+└── membership.tsx           # Inner Circle in-app subscriptions. No web checkout.
 lib/
-├── theme.tsx                # Premium streetwear theme tokens + typography
-├── base44.ts                # Base44 SDK client (production app)
-├── config.ts                # Production app ID + storefront URLs
-├── shopify.ts               # Shopify via Base44 server functions (+ seed catalog)
-├── authContext.tsx          # Customer accounts (Base44 auth)
-├── authSession.ts           # Token persistence (AsyncStorage)
-├── cartContext.tsx          # Cart state with AsyncStorage persistence
-└── catalogContext.tsx       # Shared product catalog (live + seed fallback)
+├── config.ts                # Production default, staging switch
+├── shopify.ts               # Base44 catalog + seedCatalog.json
+├── catalogMapping.ts        # Inventory, options, variant matching
+├── authSession.ts           # Keychain session
+└── launchFlags.ts           # Membership and catalog-proxy decisions
 ```
-
-## Base44 + Shopify integration
-
-The Shopify Storefront API token (`shpat_...`) **never** enters client code.
-All Shopify calls route through Base44 server functions — the Base44 server
-holds the token and proxies to the Shopify Storefront API:
-
-| App call | Base44 server function |
-|---|---|
-| `fetchProducts()` | `getShopifyProducts` |
-| `fetchCollections()` | `getShopifyCollections` |
-| `createCheckoutUrl(lineItems)` | `createCheckout` |
-
-The app calls `base44.functions.invoke(name, payload)`; the server returns
-mapped product/checkout data. If the server functions are unavailable, the app
-falls back to a seeded catalog so it remains fully usable.
 
 ## Configuration
 
-Copy `.env.example` to `.env.local` and set the Base44 app ID:
+Copy `.env.example` to `.env.local`.
 
-```bash
-cp .env.example .env.local
-# EXPO_PUBLIC_BASE44_APP_ID defaults to the production storefront app ID
-```
+| Variable | Role |
+|---|---|
+| `EXPO_PUBLIC_BASE44_APP_ID` | Public production Base44 app id. Default is the production storefront. |
+| `EXPO_PUBLIC_APP_ENV` | `production` (default) or `staging`. |
+| `EXPO_PUBLIC_STAGING_BASE44_APP_ID` | Staging app id. Placeholder `REPLACE_WITH_STAGING_BASE44_APP_ID` until Jamil supplies it. |
+| `EXPO_PUBLIC_APP_BASE_URL` | https origin for the auth callback. |
+| `EXPO_PUBLIC_PRIVACY_POLICY_URL` / `EXPO_PUBLIC_TERMS_URL` | Legal pages. |
+| `EXPO_PUBLIC_CRASH_REPORTING_DSN` | Optional https collector. Leave unset. |
 
-## Development
+Preview and standalone EAS profiles set the staging env. Production sets `EXPO_PUBLIC_APP_ENV=production`. The Shopify token never goes in the app.
+
+## Scripts
 
 ```bash
 npm install
-npm start            # Expo dev server
-npm run typecheck    # tsc --noEmit
-npm run doctor       # expo-doctor
-npm run ios          # iOS build (requires macOS + Xcode)
-npm run android      # Android build (requires Android SDK)
+npm start
+npm run typecheck
+npm run lint
+npm test
+npm run doctor
 ```
 
-## Build & submit (EAS)
+GitHub Actions runs install, typecheck, lint, and test.
 
-```bash
-# Install EAS CLI
-npm i -g eas-cli
+## Release checklist
 
-# Log in + link the project
-eas login
-eas init --id <EAS_PROJECT_ID>
+Do not run EAS build or submit from this branch without Jamil.
 
-# Development build (internal)
-eas build --profile development --platform ios
-eas build --profile development --platform android
-
-# Production build (App Store / Play Store)
-eas build --profile production --platform ios
-eas build --profile production --platform android
-eas submit --platform ios --profile production
-eas submit --platform android --profile production
-```
-
-### Store identifiers
-
-- **iOS bundle ID:** `com.onlythefinest.shop`
-- **Android package:** `com.onlythefinest.shop`
-- **Standalone (internal testing):** `.standalone` suffix
+1. Replace `REPLACE_WITH_STAGING_BASE44_APP_ID` before a preview or standalone build.
+2. Confirm ad-hoc iOS credentials exist before an internal iOS build (`eas credentials` or `eas device:create`).
+3. Keep `expo-dev-client` off store profiles. It is linked only for the development profile.
+4. Privacy policy and terms links resolve. Account deletion is under Profile → Privacy and terms.
+5. Fill `store/app-store.md` and `store/play-store.md` placeholders. Play submit uses the internal track. Do not commit a service-account key.
+6. Host `apple-app-site-association` and `assetlinks.json` for `/auth`.
+7. Membership is in-app purchase. The public Admin catalog proxy is not called. See `HANDOFF.md`.
 
 ## Security
 
-- Shopify Storefront API token: **server-side only** (Base44 function env)
-- Customer auth tokens: persisted in AsyncStorage, never logged
-- No secrets in source control — `.env.*` is gitignored
+- Shopify token: Base44 server only
+- Customer tokens: `expo-secure-store`
+- No secrets in git. `.env.*` is gitignored except `.env.example`

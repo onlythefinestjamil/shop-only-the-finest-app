@@ -1,24 +1,25 @@
 /**
- * Membership — the Inner Circle tier system, in-app.
- * Tiers mirror shoponlythefinest.com/membership exactly:
- *   Inner Circle (Free) · OTF Member ($9.99) · Certified Finest ($24.99)
- *   Legacy Dropbox ($49.99) · OTF Elite Vault ($129.99)
- * Selecting a tier opens the live membership page to complete signup.
+ * Inner Circle membership is an in-app subscription.
+ * There is no web checkout. Store product ids are placeholders until Jamil
+ * creates them. A store receipt does not unlock the tier; see
+ * docs/backend/membership-iap.md.
  */
 
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useState } from 'react';
-import InAppCheckout from '../components/InAppCheckout';
+import { useEffect, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Button } from '../components/Button';
+import { MEMBERSHIP_SUBSCRIPTIONS } from '../lib/config';
+import { loadMembershipOffers, purchaseMembership, restoreMembership } from '../lib/membershipIap';
+import type { MembershipOffer } from '../lib/membershipCatalog';
+import { copy } from '../lib/copy';
 import { useTheme } from '../lib/theme';
 
 type Tier = {
   name: string;
   tagline: string;
-  price: string;
-  period: string;
   features: string[];
   recommended?: boolean;
 };
@@ -27,8 +28,6 @@ const TIERS: Tier[] = [
   {
     name: 'Inner Circle',
     tagline: 'Start your journey',
-    price: 'Free',
-    period: '',
     features: [
       'Early drop notifications via email',
       'Access to the full editorial lookbook',
@@ -39,8 +38,6 @@ const TIERS: Tier[] = [
   {
     name: 'OTF Member',
     tagline: 'For the culturally elite',
-    price: '$9.99',
-    period: '/mo',
     features: [
       '48-hour early drop access',
       'Exclusive member-only colorways',
@@ -52,8 +49,6 @@ const TIERS: Tier[] = [
   {
     name: 'Certified Finest',
     tagline: 'The verified standard',
-    price: '$24.99',
-    period: '/mo',
     features: [
       '24-hour exclusive pre-drop access',
       'Certified Finest badge & recognition',
@@ -67,8 +62,6 @@ const TIERS: Tier[] = [
   {
     name: 'Legacy Dropbox',
     tagline: 'Curated street culture, delivered monthly',
-    price: '$49.99',
-    period: '/mo',
     features: [
       'Monthly curated merch drop shipped to your door',
       'Legacy-exclusive colorways never sold publicly',
@@ -81,8 +74,6 @@ const TIERS: Tier[] = [
   {
     name: 'OTF Elite Vault',
     tagline: 'The pinnacle. The unreachable standard.',
-    price: '$129.99',
-    period: '/mo',
     features: [
       'First access to every drop — before all tiers',
       'Vault-exclusive digital lookbooks & unreleased content',
@@ -91,27 +82,49 @@ const TIERS: Tier[] = [
       'Direct line to OTF brand founders',
       'Elite Vault badge & permanent recognition',
       'VIP invite to brand events & virtual drop reveals',
-      'Quarterly curated physical box (~$75+ value)',
+      'Quarterly curated physical box',
       'Annual exclusive premium archive gift',
     ],
   },
 ];
 
-const MEMBERSHIP_URL = 'https://www.shoponlythefinest.com/membership';
-
-// In-app: open the membership page inside the app (no Safari).
-
 export default function MembershipScreen() {
-  const [joinOpen, setJoinOpen] = useState(false);
   const theme = useTheme();
   const router = useRouter();
   const s = styles(theme);
+  const [offers, setOffers] = useState<MembershipOffer[]>([]);
+  const [storeIds, setStoreIds] = useState<string[]>([]);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const refresh = () => {
+    loadMembershipOffers(Platform.OS).then(setOffers).catch(() => setOffers([]));
+    restoreMembership().then(setStoreIds).catch(() => setStoreIds([]));
+  };
+
+  useEffect(() => {
+    loadMembershipOffers(Platform.OS).then(setOffers).catch(() => setOffers([]));
+    restoreMembership().then(setStoreIds).catch(() => setStoreIds([]));
+  }, []);
+
+  const buy = async (productId: string) => {
+    const offer = offers.find((item) => item.productId === productId);
+    setBusyId(productId);
+    const outcome = await purchaseMembership(offer, Platform.OS);
+    setBusyId(null);
+    if (outcome.status === 'cancelled') return;
+    if (outcome.status === 'received') {
+      setNotice(copy.membership.received);
+      refresh();
+      return;
+    }
+    setNotice(outcome.message);
+  };
 
   return (
-    <>
-    <SafeAreaView style={s.safe} edges={['top']}>
+    <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
         </Pressable>
         <Text style={s.headerEyebrow}>Exclusive Membership</Text>
@@ -124,11 +137,21 @@ export default function MembershipScreen() {
           <Text style={s.titleAccent}>Circle</Text>
         </Text>
         <Text style={s.sub}>
-          The chosen don't wait in line. You either have access or you don't. Unlock drops before the world,
-          member-only colorways, and the identity that comes with being first.
+          Membership is an in-app subscription. It is not sold on the website. Prices appear after App Store Connect and Play Console have the products.
         </Text>
+        {notice ? <Text style={s.notice}>{notice}</Text> : null}
+        {offers.length === 0 ? (
+          <Text style={s.notice}>{copy.membership.unavailable}</Text>
+        ) : null}
+        {storeIds.length > 0 ? (
+          <Text style={s.notice}>{copy.membership.locked}</Text>
+        ) : null}
 
-        {TIERS.map((tier) => (
+        {TIERS.map((tier) => {
+          const product = MEMBERSHIP_SUBSCRIPTIONS.find((item) => item.tier === tier.name);
+          const offer = offers.find((item) => item.productId === product?.productId);
+          const onStore = product ? storeIds.includes(product.productId) : false;
+          return (
           <View key={tier.name} style={[s.tierCard, tier.recommended && s.tierRecommended]}>
             {tier.recommended && (
               <View style={s.recommendedBadge}>
@@ -140,10 +163,7 @@ export default function MembershipScreen() {
                 <Text style={s.tierName}>{tier.name}</Text>
                 <Text style={s.tierTagline}>{tier.tagline}</Text>
               </View>
-              <View style={s.priceWrap}>
-                <Text style={s.tierPrice}>{tier.price}</Text>
-                {tier.period ? <Text style={s.tierPeriod}>{tier.period}</Text> : null}
-              </View>
+              {offer?.displayPrice ? <Text style={s.tierTagline}>{offer.displayPrice}</Text> : null}
             </View>
 
             {tier.features.map((feature) => (
@@ -152,23 +172,26 @@ export default function MembershipScreen() {
                 <Text style={s.featureText}>{feature}</Text>
               </View>
             ))}
-
-            <Pressable
-              style={[s.selectBtn, tier.recommended && s.selectBtnGold]}
-              onPress={() => setJoinOpen(true)}
-            >
-              <Text style={[s.selectText, tier.recommended && s.selectTextGold]}>Select {tier.name}</Text>
-            </Pressable>
+            <Button
+              label={onStore ? copy.membership.subscribed : copy.membership.subscribe}
+              icon="card"
+              variant={tier.recommended ? 'primary' : 'secondary'}
+              disabled={!offer || onStore}
+              loading={busyId === product?.productId}
+              onPress={() => {
+                if (product) buy(product.productId).catch(() => setNotice(copy.membership.failed));
+              }}
+              style={{ marginTop: 8 }}
+            />
           </View>
-        ))}
-
-        <Text style={s.footNote}>
-          Subscriptions are processed securely on shoponlythefinest.com. Manage or cancel anytime.
-        </Text>
+          );
+        })}
+        <Button label={copy.membership.restore} icon="refresh" variant="ghost" onPress={() => restoreMembership().then((ids) => {
+          setStoreIds(ids);
+          setNotice(ids.length > 0 ? copy.membership.restoreFound : copy.membership.restoreEmpty);
+        }).catch(() => setNotice(copy.membership.restoreFailed))} style={{ marginHorizontal: 20 }} />
       </ScrollView>
     </SafeAreaView>
-    <InAppCheckout url={joinOpen ? MEMBERSHIP_URL : null} onClose={() => setJoinOpen(false)} onComplete={() => {}} />
-    </>
   );
 }
 
@@ -201,7 +224,8 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginBottom: 10,
     },
     titleAccent: { color: t.secondary, fontFamily: t.fontHeadingMedium },
-    sub: { color: t.textMuted, fontSize: 13, lineHeight: 19, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 26 },
+    sub: { color: t.textMuted, fontSize: 13, lineHeight: 19, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 12 },
+    notice: { color: t.warning, fontSize: 13, lineHeight: 18, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 14 },
     tierCard: {
       marginHorizontal: 20,
       marginBottom: 18,
@@ -221,33 +245,10 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       paddingHorizontal: 8,
       paddingVertical: 3,
     },
-    recommendedText: { color: '#0a0a0a', fontSize: 9, fontWeight: '800', letterSpacing: 1.5, fontFamily: t.fontBodyBold },
+    recommendedText: { color: t.mode === 'dark' ? t.abyss : t.void, fontSize: 9, fontWeight: '800', letterSpacing: 1.5, fontFamily: t.fontBodyBold },
     tierHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 },
     tierName: { color: t.text, fontSize: 22, fontFamily: t.fontHeadingMedium, marginBottom: 3 },
     tierTagline: { color: t.textMuted, fontSize: 12, fontFamily: t.fontBody },
-    priceWrap: { alignItems: 'flex-end' },
-    tierPrice: { color: t.secondary, fontSize: 20, fontWeight: '700', fontFamily: t.fontBodyBold },
-    tierPeriod: { color: t.textMuted, fontSize: 11, fontFamily: t.fontBody },
     featureRow: { flexDirection: 'row', gap: 9, alignItems: 'flex-start', marginBottom: 8 },
     featureText: { color: t.textSecondary, fontSize: 12.5, lineHeight: 17, flex: 1, fontFamily: t.fontBody },
-    selectBtn: {
-      marginTop: 8,
-      borderRadius: t.buttonRadius,
-      borderWidth: 1,
-      borderColor: t.border,
-      paddingVertical: 12,
-      alignItems: 'center',
-    },
-    selectBtnGold: { backgroundColor: t.secondary, borderColor: t.secondary },
-    selectText: { color: t.text, fontSize: 13, fontWeight: '700', letterSpacing: 1, fontFamily: t.fontBodySemiBold },
-    selectTextGold: { color: '#0a0a0a' },
-    footNote: {
-      color: t.textTertiary,
-      fontSize: 11,
-      lineHeight: 16,
-      fontFamily: t.fontBody,
-      marginHorizontal: 20,
-      marginTop: 4,
-      textAlign: 'center',
-    },
   });

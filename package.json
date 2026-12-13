@@ -8,9 +8,22 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint",
+    "lint": "expo lint app components lib plugins scripts --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "doctor": "npx expo-doctor"
+    "test": "tsx --test tests/*.test.ts",
+    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-reporter=spec tests/*.test.ts",
+    "doctor": "npx expo-doctor",
+    "eas-build-pre-install": "node scripts/configure-dev-client.js",
+    "postinstall": "patch-package && node scripts/link-decode-uri.js"
+  },
+  "expo": {
+    "autolinking": {
+      "exclude": [
+        "expo-dev-client",
+        "expo-dev-launcher",
+        "expo-dev-menu"
+      ]
+    }
   },
   "dependencies": {
     "@base44/sdk": "^0.8.53",
@@ -19,17 +32,20 @@
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@shopify/flash-list": "2.0.2",
-    "expo": "~57.0.31",
-    "expo-blur": "~57.0.3",
-    "expo-build-properties": "~57.0.22",
-    "expo-constants": "~57.0.22",
-    "expo-dev-client": "~57.0.20",
+    "expo": "~57.0.34",
+    "expo-build-properties": "~57.0.24",
+    "expo-constants": "~57.0.25",
+    "expo-dev-client": "~57.0.22",
     "expo-font": "~57.0.4",
     "expo-haptics": "~57.0.3",
+    "expo-iap": "6.7.3",
+    "expo-image": "~57.0.5",
     "expo-linear-gradient": "~57.0.2",
-    "expo-linking": "~57.0.13",
-    "expo-router": "~57.0.29",
-    "expo-splash-screen": "~57.0.10",
+    "expo-linking": "~57.0.14",
+    "expo-notifications": "~57.0.26",
+    "expo-router": "~57.0.32",
+    "expo-secure-store": "~57.0.4",
+    "expo-splash-screen": "~57.0.12",
     "expo-status-bar": "~57.0.1",
     "expo-web-browser": "~57.0.3",
     "react": "19.2.3",
@@ -40,13 +56,38 @@
     "react-native-svg": "15.15.4",
     "react-native-web": "^0.21.2",
     "react-native-webview": "13.16.1",
-    "react-native-worklets": "0.10.1"
+    "react-native-worklets": "0.10.1",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "decode-uri-component": "file:../../packages/decode-uri-component",
+    "engine.io-client": {
+      ".": "6.6.9",
+      "ws": "8.23.2"
+    },
+    "@expo/cli": {
+      "ws": "8.23.2"
+    },
+    "metro": {
+      "ws": "7.5.15"
+    },
+    "react-native": {
+      "ws": "7.5.15"
+    },
+    "@react-native/dev-middleware": {
+      "ws": "7.5.15"
+    },
+    "react-devtools-core": {
+      "ws": "7.5.15"
+    }
   },
   "devDependencies": {
     "@expo/ngrok": "^4.1.3",
     "@types/react": "~19.2.2",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~57.0.2",
+    "patch-package": "^8.0.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }
 }

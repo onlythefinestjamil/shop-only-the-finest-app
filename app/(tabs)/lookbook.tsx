@@ -3,57 +3,88 @@
  * Opens the live site sections (Lookbook, About) in the browser.
  */
 
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
+import { useCatalog } from '../../lib/catalogContext';
+import { CachedImage } from '../../components/CachedImage';
+import { copy } from '../../lib/copy';
 
 const SECTIONS = [
   {
-    icon: 'book',
-    title: 'The Lookbook',
-    sub: 'Seasonal editorials, campaigns, and styling from Only The Finest.',
-    url: 'https://www.shoponlythefinest.com/lookbook',
-    featured: true,
-  },
-  {
     icon: 'images',
     title: 'Design Studio',
-    sub: 'Make your own designs — AI tools, custom merch, community gallery.',
-    url: 'https://www.shoponlythefinest.com/design-studio',
+    sub: 'Opens in the app with a native header. The studio itself stays on the website.',
+    route: '/design-studio',
   },
   {
     icon: 'information-circle',
     title: 'About the Brand',
-    sub: 'The story behind Only The Finest. Crafted for the Chosen.',
-    url: 'https://www.shoponlythefinest.com/about',
+    sub: 'The story behind Only The Finest. Crafted for the chosen.',
+    route: '/about',
   },
   {
     icon: 'help-circle',
     title: 'FAQ',
-    sub: 'Sizing, shipping, returns — everything you need to know.',
-    url: 'https://www.shoponlythefinest.com/faq',
+    sub: 'Sizing, checkout, and account deletion.',
+    route: '/faq',
+  },
+  {
+    icon: 'mail',
+    title: 'Contact',
+    sub: 'Email the house about an order or a size.',
+    route: '/contact',
   },
 ];
 
 export default function LookbookScreen() {
   const theme = useTheme();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { products, loading, error } = useCatalog();
   const s = styles(theme);
+  const shots = products.filter((product) => product.image).slice(0, 24);
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        <Text style={s.headerTitle}>Lookbook</Text>
-        <Text style={s.headerSub}>Campaigns, editorials & the world of Only The Finest.</Text>
+      <ScrollView style={s.scroll} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 96 }]} showsVerticalScrollIndicator={false}>
+        <Text style={s.headerTitle} maxFontSizeMultiplier={1.6}>{copy.lookbook.title}</Text>
+        <Text style={s.headerSub}>{copy.lookbook.subtitle}</Text>
+        {error ? <Text style={s.headerSub}>{error}</Text> : null}
+        {loading && shots.length === 0 ? (
+          <View style={s.loading}>
+            <ActivityIndicator color={theme.text} />
+            <Text style={s.headerSub}>{copy.lookbook.loading}</Text>
+          </View>
+        ) : shots.length === 0 ? (
+          <Text style={s.headerSub}>{copy.lookbook.empty}</Text>
+        ) : null}
+        <View style={s.gallery}>
+          {shots.map((product) => (
+            <Pressable
+              key={product.id}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={`Open ${product.title}`}
+              style={s.shot}
+              onPress={() => router.push({ pathname: '/viewer', params: { uri: product.image ?? '', title: product.title } })}
+            >
+              <CachedImage uri={product.image} width={360} accessibilityLabel={product.title} />
+            </Pressable>
+          ))}
+        </View>
 
         {SECTIONS.map((section) => (
           <Pressable
             key={section.title}
-            style={[s.card, section.featured && s.cardFeatured]}
-            onPress={() => Linking.openURL(section.url)}
+            style={s.card}
+            accessibilityRole="button"
+            accessibilityLabel={section.title}
+            onPress={() => router.push(section.route as never)}
           >
-            <View style={[s.iconWrap, section.featured && s.iconWrapFeatured]}>
-              <Ionicons name={section.icon as never} size={section.featured ? 24 : 20} color={theme.secondary} />
+            <View style={s.iconWrap}>
+              <Ionicons name={section.icon as never} size={20} color={theme.secondary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.cardTitle}>{section.title}</Text>
@@ -80,7 +111,10 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginHorizontal: 20,
       marginBottom: 4,
     },
-    headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 24 },
+    headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 16 },
+    loading: { alignItems: 'center', paddingVertical: 24, gap: 8 },
+    gallery: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, gap: 8, marginBottom: 18 },
+    shot: { width: '31%', aspectRatio: 0.8, borderRadius: 10, overflow: 'hidden', backgroundColor: t.surface },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -93,7 +127,6 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       borderRadius: t.cardRadius,
       padding: 16,
     },
-    cardFeatured: { borderColor: t.secondary, borderWidth: 1.5 },
     iconWrap: {
       width: 44,
       height: 44,
@@ -102,7 +135,6 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
-    iconWrapFeatured: { width: 50, height: 50, borderRadius: 14 },
     cardTitle: { color: t.text, fontSize: 15, fontWeight: '600', fontFamily: t.fontBodySemiBold, marginBottom: 3 },
     cardSub: { color: t.textMuted, fontSize: 12.5, lineHeight: 17, fontFamily: t.fontBody },
   });

@@ -1,0 +1,7 @@
+appId: com.onlythefinest.shop
+---
+- launchApp
+- tapOn: "Profile"
+- assertVisible: "Welcome Back"
+- assertVisible: "Sign In"
+- assertVisible: "Privacy and terms"

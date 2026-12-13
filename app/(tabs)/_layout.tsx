@@ -4,13 +4,15 @@
 
 import { Tabs } from 'expo-router';
 import { TabBar } from '../../components/TabBar';
+import { useReducedMotion } from '../../lib/useReducedMotion';
 
 export default function TabLayout() {
+  const reduced = useReducedMotion();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        animation: 'fade',
+        animation: reduced ? 'none' : 'fade',
       }}
       tabBar={() => <TabBar />}
     >

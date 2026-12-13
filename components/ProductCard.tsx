@@ -4,27 +4,34 @@
  */
 
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CachedImage } from './CachedImage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../lib/theme';
+import { useReducedMotion } from '../lib/useReducedMotion';
 import { formatPrice, type ShopifyProduct } from '../lib/shopify';
 
 export interface ProductCardProps {
   product: ShopifyProduct;
-  onPress: () => void;
-  onAdd: () => void;
+  onOpen: (handle: string) => void;
 }
 
-export function ProductCard({ product, onPress, onAdd }: ProductCardProps) {
+export const ProductCard = React.memo(function ProductCard({ product, onOpen }: ProductCardProps) {
   const theme = useTheme();
-  const s = styles(theme);
+  const reduced = useReducedMotion();
+  const s = styles(theme, reduced);
   const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
 
   return (
-    <Pressable style={({ pressed }) => [s.card, pressed && s.cardPressed]} onPress={onPress}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${product.title}, ${formatPrice(product.price)}`}
+      style={({ pressed }) => [s.card, pressed && s.cardPressed]}
+      onPress={() => onOpen(product.handle)}
+    >
       <View style={s.imageWrap}>
         {product.image ? (
-          <Image source={{ uri: product.image }} style={s.image} resizeMode="cover" />
+          <CachedImage uri={product.image} style={s.image} width={480} accessibilityLabel={product.title} />
         ) : (
           <LinearGradient colors={['#1a1a1a', '#0f0f0f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.image} />
         )}
@@ -37,20 +44,20 @@ export function ProductCard({ product, onPress, onAdd }: ProductCardProps) {
 
       <View style={s.body}>
         <Text style={s.brandTag}>OTF</Text>
-        <Text style={s.title} numberOfLines={1}>{product.title}</Text>
+        <Text style={s.title} numberOfLines={2}>{product.title}</Text>
         <View style={s.priceRow}>
           <Text style={s.price}>{formatPrice(product.price)}</Text>
           {onSale && <Text style={s.compareAt}>{formatPrice(product.compareAtPrice!)}</Text>}
         </View>
-        <Pressable style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={onAdd}>
+        <Pressable accessible={false} importantForAccessibility="no" style={({ pressed }) => [s.quickView, pressed && s.quickViewPressed]} onPress={() => onOpen(product.handle)}>
           <Text style={s.quickViewText}>Quick View</Text>
         </Pressable>
       </View>
     </Pressable>
   );
-}
+});
 
-const styles = (t: ReturnType<typeof useTheme>) =>
+const styles = (t: ReturnType<typeof useTheme>, reduced: boolean) =>
   StyleSheet.create({
     card: {
       flex: 1,
@@ -59,10 +66,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       borderRadius: t.cardRadius,
       overflow: 'hidden',
     },
-    cardPressed: {
-      opacity: 0.9,
-      transform: [{ scale: 0.98 }],
-    },
+    cardPressed: reduced ? { opacity: 0.9 } : { opacity: 0.9, transform: [{ scale: 0.98 }] },
     imageWrap: {
       width: '100%',
       height: 200,

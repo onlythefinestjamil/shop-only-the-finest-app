@@ -1,56 +1,113 @@
 /**
  * Cart — shopping cart with quantity controls, subtotal, and checkout.
  * Checkout creates a Shopify checkout URL via the Base44 server function and
- * opens it in the system browser. Falls back to a cart permalink.
+ * opens it in the in-app checkout. Falls back to a cart permalink.
  */
 
 import React, { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCart } from '../../lib/cartContext';
-import { createCheckoutUrl, formatPrice } from '../../lib/shopify';
+import { createCheckoutUrl, formatPrice, priceIsSellable } from '../../lib/shopify';
+import { sanitizeDiscountCode, shippingMessage, shippingQualified } from '../../lib/discount';
+import { lineTotal, unavailableLineKeys } from '../../lib/cartMath';
+import { checkoutBlock, createSingleFlight } from '../../lib/checkoutGate';
+import { hitSlopFor } from '../../lib/a11y';
+import { useCatalog } from '../../lib/catalogContext';
+import { track } from '../../lib/analytics';
+import { copy } from '../../lib/copy';
+import type { CartLine } from '../../lib/cartContext';
 import { Button } from '../../components/Button';
 import InAppCheckout from '../../components/InAppCheckout';
+import { discountEntry, iosKeyboardBehavior } from '../../lib/textEntry';
+
+const checkoutFlight = createSingleFlight();
 
 export default function CartScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { lines, subtotal, count, updateQuantity, removeItem, clear } = useCart();
+  const { lines, subtotal, count, updateQuantity, removeItem, restoreLine, clear, jukeDropped, dismissJukeNotice } = useCart();
+  const { products, live } = useCatalog();
   const s = styles(theme);
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [undo, setUndo] = useState<CartLine | null>(null);
+  const [discountDraft, setDiscountDraft] = useState('');
+
+  const handleRemove = (key: string) => {
+    const line = lines.find((item) => item.key === key);
+    removeItem(key);
+    if (line) setUndo(line);
+  };
 
   const handleCheckout = async () => {
-    if (lines.length === 0) return;
-    setCheckingOut(true);
+    if (lines.length === 0 || !checkoutFlight.start()) return;
     const lineItems = lines
       .filter((l) => l.variantId)
       .map((l) => ({ variantId: l.variantId, quantity: l.quantity }));
-    const url = await createCheckoutUrl(lineItems);
+    const block = checkoutBlock({
+      live,
+      unavailableCount: unavailableLineKeys(lines, products, live).length,
+      unsellableCount: lines.filter((line) => !priceIsSellable(line.price)).length,
+      discountDraft,
+      lineCount: lines.length,
+      linesWithVariant: lineItems.length,
+    });
+    if (block === 'offline') {
+      checkoutFlight.finish();
+      Alert.alert('Offline', copy.cart.offline);
+      return;
+    }
+    if (block === 'stock' || block === 'variant') {
+      checkoutFlight.finish();
+      Alert.alert('Stock check', copy.cart.stock);
+      return;
+    }
+    if (block === 'price') {
+      checkoutFlight.finish();
+      Alert.alert('Price', copy.cart.price);
+      return;
+    }
+    if (block === 'discount') {
+      checkoutFlight.finish();
+      Alert.alert('Discount', copy.cart.discount);
+      return;
+    }
+    track('begin_checkout', { value: subtotal, items: count });
+    setCheckingOut(true);
+    const url = await createCheckoutUrl(lineItems, sanitizeDiscountCode(discountDraft)).catch(() => null);
     setCheckingOut(false);
+    checkoutFlight.finish();
     if (url) {
       setCheckoutUrl(url);
     } else {
-      Alert.alert('Checkout', 'Could not start checkout. Try again in a moment.');
+      Alert.alert(copy.product.checkoutTitle, copy.product.checkoutFailed);
     }
   };
 
   return (
-    <View style={s.screen}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 96 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ flexGrow: 1 }}>
         <View style={s.header}>
           <Text style={s.eyebrow}>YOUR SELECTION</Text>
           <Text style={s.title}>Cart</Text>
           <Text style={s.subtitle}>{count} {count === 1 ? 'item' : 'items'} ready for checkout</Text>
+          {jukeDropped ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={copy.cart.jukeDropped} onPress={dismissJukeNotice}>
+              <Text style={s.jukeNotice}>{copy.cart.jukeDropped}</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         {lines.length === 0 ? (
           <View style={s.emptyCard}>
             <Ionicons name="bag-outline" size={56} color={theme.textMuted} />
-            <Text style={s.emptyTitle}>Your cart is empty</Text>
-            <Text style={s.emptySub}>Browse the catalog to add the finest pieces.</Text>
+            <Text style={s.emptyTitle}>{copy.cart.emptyTitle}</Text>
+            <Text style={s.emptySub}>{copy.cart.emptyBody}</Text>
           </View>
         ) : (
           <View style={s.list}>
@@ -58,7 +115,7 @@ export default function CartScreen() {
               <View key={line.key} style={s.line}>
                 <View style={s.lineImageWrap}>
                   {line.image ? (
-                    <Image source={{ uri: line.image }} style={s.lineImage} resizeMode="cover" />
+                    <CachedImage uri={line.image} style={s.lineImage} accessibilityLabel={line.title} />
                   ) : (
                     <View style={[s.lineImage, { backgroundColor: theme.surfaceMuted, alignItems: 'center', justifyContent: 'center' }]}>
                       <Ionicons name="image-outline" size={22} color={theme.textMuted} />
@@ -77,15 +134,15 @@ export default function CartScreen() {
                       </View>
                     ))}
                   </View>
-                  <Text style={s.linePrice}>{formatPrice(line.price * line.quantity)}</Text>
+                  <Text style={s.linePrice}>{formatPrice(lineTotal(line.price, line.quantity))}</Text>
                 </View>
                 <View style={s.lineControls}>
                   <View style={s.qtyRow}>
-                    <PressableQty label="−" onPress={() => updateQuantity(line.key, line.quantity - 1)} />
+                    <PressableQty label="−" product={line.title} onPress={() => updateQuantity(line.key, line.quantity - 1)} />
                     <Text style={s.qtyValue}>{line.quantity}</Text>
-                    <PressableQty label="+" onPress={() => updateQuantity(line.key, line.quantity + 1)} />
+                    <PressableQty label="+" product={line.title} onPress={() => updateQuantity(line.key, line.quantity + 1)} />
                   </View>
-                  <Pressable onPress={() => removeItem(line.key)} hitSlop={8} style={{ padding: 6 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${line.title}`} onPress={() => handleRemove(line.key)} hitSlop={8} style={{ padding: 6 }}>
                     <Ionicons name="trash-outline" size={20} color={theme.error} />
                   </Pressable>
                 </View>
@@ -100,23 +157,59 @@ export default function CartScreen() {
               <Text style={s.subtotalLabel}>Subtotal</Text>
               <Text style={s.subtotalValue}>{formatPrice(subtotal)}</Text>
             </View>
-            <Text style={s.shippingNote}>FREE SHIPPING on orders $100+</Text>
+            <Text style={[s.shippingNote, !shippingQualified(subtotal) && { color: theme.textMuted }]}>{shippingMessage(subtotal)}</Text>
+            <TextInput
+              value={discountDraft}
+              onChangeText={setDiscountDraft}
+              placeholder="Discount code"
+              placeholderTextColor={theme.textMuted}
+              accessibilityLabel="Discount code"
+              style={s.discount}
+              {...discountEntry}
+              onSubmitEditing={Keyboard.dismiss}
+            />
+            {discountDraft.trim() && !sanitizeDiscountCode(discountDraft) ? (
+              <Text style={s.shippingNote}>{copy.cart.discount}</Text>
+            ) : null}
             <Button label="Proceed to Checkout" icon="card" variant="primary" onPress={handleCheckout} loading={checkingOut} style={{ marginTop: 12 }} />
             <Button label="Clear Cart" icon="trash-outline" variant="ghost" onPress={clear} style={{ marginTop: 8 }} />
           </View>
         )}
+        </Pressable>
       </ScrollView>
-    <InAppCheckout url={checkoutUrl} onClose={() => setCheckoutUrl(null)} onComplete={clear} />
-    </View>
+      {undo ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Undo remove"
+          style={[s.undo, { bottom: insets.bottom + 88 }]}
+          onPress={() => {
+            restoreLine(undo);
+            setUndo(null);
+          }}
+        >
+          <Text style={s.undoText}>Removed {undo.title}. Undo</Text>
+        </Pressable>
+      ) : null}
+    <InAppCheckout
+      url={checkoutUrl}
+      onClose={() => setCheckoutUrl(null)}
+      onComplete={() => {
+        track('purchase', { value: subtotal, items: count });
+        clear();
+      }}
+    />
+    </KeyboardAvoidingView>
   );
 }
 
-function PressableQty({ label, onPress }: { label: string; onPress: () => void }) {
+function PressableQty({ label, product, onPress }: { label: string; product: string; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label === '+' ? `Increase quantity of ${product}` : `Decrease quantity of ${product}`}
       onPress={onPress}
-      hitSlop={6}
+      hitSlop={hitSlopFor(28)}
       style={({ pressed }) => ({
         width: 28,
         height: 28,
@@ -139,6 +232,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     eyebrow: { color: t.textMuted, letterSpacing: 3, fontWeight: '700', fontSize: 11 },
     title: { color: t.text, fontSize: 34, fontWeight: '900', letterSpacing: -1, marginTop: 6 },
     subtitle: { color: t.textMuted, fontSize: 14, marginTop: 4 },
+    jukeNotice: { color: t.warning, fontSize: 13, lineHeight: 18, marginTop: 10, fontFamily: t.fontBody },
     emptyCard: { marginHorizontal: 20, alignItems: 'center', paddingVertical: 40, gap: 12, backgroundColor: t.surface, borderRadius: t.cardRadius, padding: 20 },
     emptyTitle: { color: t.text, fontSize: 18, fontWeight: '700', marginTop: 12 },
     emptySub: { color: t.textMuted, fontSize: 14, textAlign: 'center' },
@@ -165,4 +259,19 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     subtotalLabel: { color: t.textMuted, fontSize: 15, fontWeight: '600' },
     subtotalValue: { color: t.text, fontSize: 26, fontWeight: '900' },
     shippingNote: { color: t.success, fontSize: 12, fontWeight: '600', letterSpacing: 0.5, marginTop: 6 },
+    discount: {
+      marginTop: 12, borderWidth: 1, borderColor: t.border, borderRadius: t.buttonRadius,
+      color: t.text, paddingHorizontal: 14, paddingVertical: 12, fontFamily: t.fontBody,
+    },
+    undo: {
+      position: 'absolute',
+      left: 20,
+      right: 20,
+      backgroundColor: t.surface,
+      borderColor: t.border,
+      borderWidth: 1,
+      borderRadius: t.cardRadius,
+      padding: 14,
+    },
+    undoText: { color: t.text, fontSize: 14, fontFamily: t.fontBodySemiBold },
   });
