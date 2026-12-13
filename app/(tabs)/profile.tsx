@@ -173,7 +173,7 @@ export default function ProfileScreen() {
     const u = auth.user;
     return (
       <View style={s.screen}>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 96 }} showsVerticalScrollIndicator={false}>
           <View style={s.header}>
             <Text style={s.eyebrow}>MEMBER</Text>
             <Text style={s.title}>Profile</Text>
@@ -245,7 +245,7 @@ export default function ProfileScreen() {
   // Signed-out / auth views
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: 120, paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 96, paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ flexGrow: 1 }}>
         <View style={s.brandMark}>
           <View style={s.logoBox}>

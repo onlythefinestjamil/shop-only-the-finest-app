@@ -6,7 +6,7 @@
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
 import { CachedImage } from '../../components/CachedImage';
@@ -42,13 +42,14 @@ const SECTIONS = [
 export default function LookbookScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { products, loading, error } = useCatalog();
   const s = styles(theme);
   const shots = products.filter((product) => product.image).slice(0, 24);
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={s.scroll} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 96 }]} showsVerticalScrollIndicator={false}>
         <Text style={s.headerTitle} maxFontSizeMultiplier={1.6}>{copy.lookbook.title}</Text>
         <Text style={s.headerSub}>{copy.lookbook.subtitle}</Text>
         {error ? <Text style={s.headerSub}>{error}</Text> : null}

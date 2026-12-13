@@ -90,7 +90,7 @@ export default function CartScreen() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: 120 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 96 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ flexGrow: 1 }}>
         <View style={s.header}>
           <Text style={s.eyebrow}>YOUR SELECTION</Text>

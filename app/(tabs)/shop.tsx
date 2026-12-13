@@ -11,9 +11,9 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
-import { config, SHOP_COLLECTIONS } from '../../lib/config';
+import { config } from '../../lib/config';
 import { copy } from '../../lib/copy';
-import { catalogStatusLabel, filterByCollection, heroProducts, sortProducts, type SortKey } from '../../lib/catalogBrowse';
+import { catalogStatusLabel, collectionChips, filterByCollection, heroProducts, sortProducts, type SortKey } from '../../lib/catalogBrowse';
 import { safeStoreUrl } from '../../lib/safeUrl';
 import { useCart } from '../../lib/cartContext';
 import { SectionHeader } from '../../components/SectionHeader';
@@ -40,6 +40,7 @@ export default function ShopScreen() {
     return sortProducts(filterByCollection(searched, activeCollection), sort);
   }, [search, query, activeCollection, sort]);
 
+  const chips = useMemo(() => collectionChips(products), [products]);
   const hero = useMemo(() => heroProducts(products), [products]);
   const openProduct = useCallback((handle: string) => {
     Keyboard.dismiss();
@@ -54,7 +55,7 @@ export default function ShopScreen() {
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 96 }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={theme.text} />}
         ListHeaderComponent={
           <>
@@ -95,7 +96,7 @@ export default function ShopScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel="All collections" accessibilityState={{ selected: activeCollection === 'all' }} style={[s.chip, activeCollection === 'all' && s.chipActive]} onPress={() => setActiveCollection('all')}>
             <Text style={[s.chipText, activeCollection === 'all' && s.chipTextActive]}>{copy.shop.all}</Text>
           </Pressable>
-          {SHOP_COLLECTIONS.map((col) => (
+          {chips.map((col) => (
             <Pressable
               key={col.handle}
               accessibilityRole="button"

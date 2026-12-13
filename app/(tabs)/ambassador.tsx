@@ -4,7 +4,7 @@
 
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
 import { useRouter } from 'expo-router';
 import { AMBASSADOR_APPLY_URL, AMBASSADOR_FAQ, AMBASSADOR_LINKS, AMBASSADOR_PERKS } from '../../lib/ambassadorContent';
@@ -12,11 +12,12 @@ import { AMBASSADOR_APPLY_URL, AMBASSADOR_FAQ, AMBASSADOR_LINKS, AMBASSADOR_PERK
 export default function AmbassadorScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const s = styles(theme);
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <ScrollView style={s.scroll} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={s.scroll} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 96 }]} showsVerticalScrollIndicator={false}>
         <Text style={s.headerTitle}>Ambassador</Text>
         <Text style={s.headerSub}>Represent the brand, share your link, and earn commission. The application form stays on the website.</Text>
         {AMBASSADOR_PERKS.map((perk) => (
