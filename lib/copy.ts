@@ -142,7 +142,7 @@ export const copy = {
     deleteQ: 'Can I delete my account?',
     deleteA: 'Yes. Open Profile, then Settings, then Request account deletion. The same request is under Privacy and terms. This app does not create an account. The request goes to support by email.',
     shippingQ: 'Where are shipping and returns?',
-    shippingA: 'Shipping, returns, and refunds are in the app under Privacy and terms. Free shipping starts at the threshold shown in the cart.',
+    shippingA: 'Shipping, returns, and refunds are in the app under Privacy and terms. An approved refund goes back to the original payment method within 10 business days. Free shipping starts at the threshold shown in the cart.',
   },
   studio: {
     title: 'Design Studio',

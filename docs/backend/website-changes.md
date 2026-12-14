@@ -164,14 +164,19 @@ After: delete that object. Also delete any tile whose id or title matches `juke`
 
 Risk: that heading disappears. Other collections stay. Do not broaden the filter so an OTF product is dropped only because it once sat in a Juke collection.
 
-### 5. Refund window — owner decision, no patch yet
+### 5. Refund window — decided: 10 business days
 
-Not behavior-changing until you pick one number.
+Jamil set the refund window to 10 business days. This is behavior-changing for `RefundPolicy.jsx` only. `ReturnPolicy.jsx` already says 10 business days and stays as it is.
 
-- `src/pages/legal/ReturnPolicy.jsx` says the refund is processed within 10 business days.
-- `src/pages/legal/RefundPolicy.jsx` says 5–7 business days.
+File: `src/pages/legal/RefundPolicy.jsx`
 
-The app copies both sentences. Leave them until you choose. Then change one file so both pages match, and the app copy can follow.
+Before: approved refunds are processed within 5–7 business days, and the late-refund note says 7 business days.
+
+After: match `src/pages/legal/ReturnPolicy.jsx`. Approved refunds are processed to the original payment method within 10 business days. The late-refund note uses 10 business days as well.
+
+The app already says 10 business days on the return page, the refund page, and the FAQ. Do not change the 30-day window for starting a return.
+
+Risk: customers who were told 5–7 business days now have the longer window in writing. The two website pages stop disagreeing.
 
 ## Fallback only, not required
 
