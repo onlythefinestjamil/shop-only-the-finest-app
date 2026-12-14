@@ -123,7 +123,7 @@ test('hosted login returns to https /auth and does not use a custom scheme', () 
   const url = new URL(buildHostedLoginUrl('https://www.shoponlythefinest.com/', STATE));
   assert.equal(url.origin + url.pathname, 'https://www.shoponlythefinest.com/login');
   const from = new URL(url.searchParams.get('from_url') ?? '');
-  assert.equal(from.origin + from.pathname, 'https://www.shoponlythefinest.com/auth');
+  assert.equal(from.origin + from.pathname, 'https://shoponlythefinest.com/auth');
   assert.equal(from.searchParams.get('state'), STATE);
   assert.equal(url.toString().includes('onlythefinest://'), false);
   assert.throws(() => buildHostedLoginUrl('https://www.shoponlythefinest.com', 'short'), /state/);

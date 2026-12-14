@@ -123,6 +123,11 @@ export type MembershipPlan =
   | { action: 'website' }
   | { action: 'blocked'; reason: string };
 
+/** Live createStripeCheckout sends the shopper to the www membership URL, which redirects to the apex. */
+export function stripeCheckoutRequest(tierId: string): { tier: string; returnTo: 'app' } {
+  return { tier: tierId, returnTo: 'app' };
+}
+
 export function stripeTier(id: string | null | undefined): StripeTier | null {
   return STRIPE_MEMBERSHIP_TIERS.find((tier) => tier.id === id) ?? null;
 }

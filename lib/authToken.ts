@@ -121,7 +121,8 @@ export function canonicalAppOrigin(appBaseUrl: string): string {
  * schemes as "Invalid redirect domain". `state` is on that return URL and
  * must be echoed back; a missing or different state is refused.
  */
-export const HOSTED_AUTH_RETURN = 'https://www.shoponlythefinest.com/auth';
+/** Apex serves the live association file. www redirects there, so the return stays on the apex. */
+export const HOSTED_AUTH_RETURN = 'https://shoponlythefinest.com/auth';
 
 export function buildHostedLoginUrl(appBaseUrl: string, state: string): string {
   if (!/^[0-9a-f]{32}$/.test(state)) throw new Error('Sign-in needs a per-attempt state.');

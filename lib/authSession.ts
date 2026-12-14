@@ -12,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@base44/sdk';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
-import { buildHostedLoginUrl, buildSocialLoginUrl, createSocialAttemptGate } from './authToken';
+import { HOSTED_AUTH_RETURN, buildHostedLoginUrl, buildSocialLoginUrl, createSocialAttemptGate } from './authToken';
 import { getBase44Client, resetBase44Client } from './base44';
 import { config } from './config';
 import { socialSignInEnabled } from './launchFlags';
@@ -168,7 +168,7 @@ export async function hostedLogin(): Promise<User> {
     return new Promise(() => {});
   }
   const WebBrowser = await import('expo-web-browser');
-  const result = await WebBrowser.openAuthSessionAsync(loginUrl, 'https://www.shoponlythefinest.com/auth');
+  const result = await WebBrowser.openAuthSessionAsync(loginUrl, HOSTED_AUTH_RETURN);
   const token = socialAttempts.accept(
     {
       type: result.type,

@@ -7,6 +7,7 @@
 import { Linking, Platform } from 'react-native';
 import { getBase44Client } from './base44';
 import {
+  stripeCheckoutRequest,
   WEBSITE_MEMBERSHIP_URL,
   isStripeCheckoutUrl,
   isWebsiteMembershipUrl,
@@ -81,7 +82,7 @@ export async function runMembershipPlan(plan: MembershipPlan): Promise<void> {
     await base44.functions.invoke('membershipAccount', { action: 'join' });
     return;
   }
-  const response = await base44.functions.invoke('createStripeCheckout', { tier: plan.tierId });
+  const response = await base44.functions.invoke('createStripeCheckout', stripeCheckoutRequest(plan.tierId));
   const data = payload(response);
   const url = data && typeof data === 'object' && typeof (data as { url?: unknown }).url === 'string'
     ? (data as { url: string }).url
