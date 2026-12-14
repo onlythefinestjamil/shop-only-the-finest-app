@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useRouter, type Href } from 'expo-router';
 import { Button } from '../../components/Button';
 import { copy } from '../../lib/copy';
+import { takeGuestReturn } from '../../lib/guestReturn';
 import { socialSignInEnabled } from '../../lib/launchFlags';
 import { useTheme } from '../../lib/theme';
 
@@ -16,8 +18,16 @@ export default function AuthReturnScreen() {
   const theme = useTheme();
   const router = useRouter();
   const s = styles(theme);
+  const [next, setNext] = useState<string | null>(null);
 
-  if (!socialSignInEnabled()) return <Redirect href="/shop" />;
+  useEffect(() => {
+    takeGuestReturn().then((path) => setNext(path ?? '/shop')).catch(() => setNext('/shop'));
+  }, []);
+
+  if (!socialSignInEnabled()) {
+    if (!next) return null;
+    return <Redirect href={next as Href} />;
+  }
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>

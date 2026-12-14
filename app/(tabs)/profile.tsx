@@ -11,8 +11,9 @@ import { useTheme } from '../../lib/theme';
 import { useAuth } from '../../lib/authContext';
 import { useCatalog } from '../../lib/catalogContext';
 import { Button } from '../../components/Button';
+import { GuestPrompt } from '../../components/GuestPrompt';
 import { SectionHeader } from '../../components/SectionHeader';
-import { accountDeletionMailto } from '../../lib/accountDeletion';
+import { rememberGuestReturn } from '../../lib/guestReturn';
 import { copy } from '../../lib/copy';
 import { displayMembershipTier } from '../../lib/membershipCatalog';
 import { config } from '../../lib/config';
@@ -24,10 +25,6 @@ export default function ProfileScreen() {
   const catalog = useCatalog();
   const router = useRouter();
   const s = styles(theme);
-
-  const requestDeletion = () => {
-    Linking.openURL(accountDeletionMailto()).catch(() => Alert.alert(copy.legal.unableTitle, copy.contact.mailFailed));
-  };
 
   const deleteSignedIn = () => {
     Alert.alert(copy.legal.deleteSection, copy.legal.deleteConfirm, [
@@ -126,7 +123,15 @@ export default function ProfileScreen() {
       <Text style={s.authSub}>
         Sign in with the same shoponlythefinest.com account. Checkout uses the website Base44 cart. Google, Apple, and Facebook buttons stay off.
       </Text>
-      <Button label={copy.profile.signIn} icon="log-in-outline" onPress={() => { auth.loginHosted().catch(() => {}); }} style={{ marginTop: 16 }} />
+      <Button
+        label={copy.profile.guestEntry}
+        icon="log-in-outline"
+        onPress={() => {
+          rememberGuestReturn('/profile').catch(() => {});
+          auth.loginHosted().catch(() => {});
+        }}
+        style={{ marginTop: 16 }}
+      />
       <Text style={s.settingsLabel}>{copy.profile.settings}</Text>
       <Button
         label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}
@@ -136,7 +141,7 @@ export default function ProfileScreen() {
         style={{ marginTop: 8 }}
       />
       <Button label={copy.profile.privacy} icon="shield-checkmark" variant="secondary" onPress={() => router.push('/legal')} style={{ marginTop: 12 }} />
-      <Button label={copy.profile.deleteRequest} icon="mail" variant="secondary" onPress={requestDeletion} style={{ marginTop: 12 }} />
+      <GuestPrompt message="Sign in before deleting an account. Browsing stays open without one." returnTo="/profile" />
       <Text style={s.authFooter}>
         By continuing you agree to the Only The Finest{' '}
         <Text style={s.footerLink} onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>Terms</Text>

@@ -3,26 +3,27 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Button } from '../components/Button';
+import { GuestPrompt } from '../components/GuestPrompt';
 import { useAuth } from '../lib/authContext';
 import { listCustomerOrders, type OrderHistory } from '../lib/customerOrders';
 import { copy } from '../lib/copy';
+import { gateGuestAction } from '../lib/guestMode';
 import { useTheme } from '../lib/theme';
 
 /**
- * Signed-in order history from live listCustomerOrders.
- * The function takes no email. 401 asks for sign-in. 503 says history is unavailable.
+ * Guests are asked to sign in. Signed-in history comes from listCustomerOrders.
+ * 401 asks for sign-in. 503 says history is unavailable.
  */
 export default function OrdersScreen() {
   const theme = useTheme();
   const router = useRouter();
   const auth = useAuth();
   const s = styles(theme);
+  const guest = gateGuestAction('orders', auth.status === 'signed_in') === 'sign-in';
   const [history, setHistory] = useState<OrderHistory | null>(null);
-  const signedIn = auth.status === 'signed_in';
 
   useEffect(() => {
-    if (!signedIn) return undefined;
+    if (guest) return undefined;
     let active = true;
     const timer = setTimeout(() => {
       listCustomerOrders().then((result) => {
@@ -35,15 +36,15 @@ export default function OrdersScreen() {
       active = false;
       clearTimeout(timer);
     };
-  }, [signedIn]);
+  }, [guest]);
 
-  const shown: OrderHistory | null = signedIn ? history : { status: 'signed-out' };
+  const shown: OrderHistory | null = guest ? { status: 'signed-out' } : history;
   const message = shown?.status === 'unavailable'
     ? copy.orders.unavailable
     : shown?.status === 'failed'
       ? copy.orders.failed
       : shown?.status === 'signed-out'
-        ? copy.orders.signIn
+        ? copy.orders.guest
         : null;
 
   return (
@@ -57,10 +58,8 @@ export default function OrdersScreen() {
       </View>
       <ScrollView contentContainerStyle={s.content}>
         <Text style={s.title}>{copy.orders.title}</Text>
-        {message ? <Text style={s.body}>{message}</Text> : null}
-        {shown?.status === 'signed-out' ? (
-          <Button label={copy.profile.signIn} icon="log-in-outline" onPress={() => { auth.loginHosted().catch(() => {}); }} />
-        ) : null}
+        {shown?.status === 'signed-out' ? <GuestPrompt message={copy.orders.guest} returnTo="/orders" /> : null}
+        {message && shown?.status !== 'signed-out' ? <Text style={s.body}>{message}</Text> : null}
         {shown?.status === 'ok' && shown.orders.length === 0 ? <Text style={s.body}>{copy.orders.empty}</Text> : null}
         {shown?.status === 'ok' ? shown.orders.map((order) => (
           <Pressable

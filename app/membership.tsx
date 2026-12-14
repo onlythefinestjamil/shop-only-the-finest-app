@@ -11,6 +11,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '../components/Button';
+import { GuestPrompt } from '../components/GuestPrompt';
+import { gateGuestAction } from '../lib/guestMode';
 import { PageMeta } from '../components/PageMeta';
 import { copy } from '../lib/copy';
 import {
@@ -88,6 +90,10 @@ export default function MembershipScreen() {
     setNotice(null);
     try {
       const authenticated = await membershipAuthenticated();
+      if (gateGuestAction('membership', authenticated) === 'sign-in') {
+        setNotice(copy.membership.signIn);
+        return;
+      }
       const plan = planMembershipCheckout({
         tierId,
         platform: Platform.OS,
@@ -134,6 +140,7 @@ export default function MembershipScreen() {
           </Text>
         ) : null}
         {notice ? <Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text> : null}
+        {notice === copy.membership.signIn ? <GuestPrompt message={copy.membership.signIn} returnTo="/membership" /> : null}
         {ready && !allowed ? <Text style={s.notice}>{copy.membership.notUs}</Text> : null}
 
         {STRIPE_MEMBERSHIP_TIERS.map((tier) => {

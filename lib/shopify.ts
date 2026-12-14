@@ -14,6 +14,7 @@ import {
 import { SHOP_DOMAIN } from './config';
 import { cartPermalink, sanitizeDiscountCode, withDiscountQuery } from './discount';
 import { catalogRecords, collectionRecords, mergeCatalogRecords, productRecord, unwrapFunctionData } from './base44Catalog';
+import { guestCheckoutBody } from './guestMode';
 import { getBase44Client } from './base44';
 import { adminCatalogProxyEnabled, directStorefrontEnabled } from './launchFlags';
 import { withRetry } from './retry';
@@ -268,7 +269,7 @@ export async function createCheckoutUrl(
     return cartPermalink(items, code, SHOP_DOMAIN);
   }
   try {
-    const result = await withRetry(() => getBase44Client().functions.invoke('createCheckout', { lineItems: items }));
+    const result = await withRetry(() => getBase44Client().functions.invoke('createCheckout', guestCheckoutBody(items)));
     const url = parseCheckoutUrl(unwrapFunctionData(result));
     if (url) {
       // Live createCheckout ignores discountCode. A code is applied on the
