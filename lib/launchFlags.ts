@@ -36,6 +36,13 @@ export const STOREFRONT_DIRECT = 'off' as const;
  */
 export const SOCIAL_SIGN_IN = 'off' as const;
 export const SOCIAL_SIGN_IN_ENV = 'EXPO_PUBLIC_SOCIAL_SIGN_IN';
+/**
+ * Staging prototype for hero-piece 3D. Off in every build unless
+ * EXPO_PUBLIC_HERO_3D is exactly "1" or "true". Production leaves that unset.
+ * This does not read or write Shopify.
+ */
+export const HERO_3D_VIEWER = 'off' as const;
+export const HERO_3D_ENV = 'EXPO_PUBLIC_HERO_3D';
 
 export type MembershipCheckoutDecision = typeof MEMBERSHIP_CHECKOUT;
 export type AdminCatalogProxyDecision = typeof ADMIN_CATALOG_PROXY;
@@ -95,4 +102,22 @@ export function socialSignInEnvEnabled(env: Record<string, string | undefined> =
 export function socialSignInEnabled(env: Record<string, string | undefined> = process.env): boolean {
   const decision: string = SOCIAL_SIGN_IN;
   return decision === 'on' && socialSignInEnvEnabled(env);
+}
+
+/**
+ * Direct `process.env.EXPO_PUBLIC_HERO_3D` so Expo inlines it.
+ * A passed object is for tests and is not inlined.
+ */
+function readHero3dEnv(env?: Record<string, string | undefined>): string {
+  if (env) return env.EXPO_PUBLIC_HERO_3D ?? '';
+  return process.env.EXPO_PUBLIC_HERO_3D ?? '';
+}
+
+/** True when the constant is on, or when the staging env var is exactly on. */
+export function hero3dViewerEnabled(env?: Record<string, string | undefined>): boolean {
+  const decision: string = HERO_3D_VIEWER;
+  if (decision === 'on') return true;
+  if (decision !== 'off') return false;
+  const raw = readHero3dEnv(env).trim().toLowerCase();
+  return raw === '1' || raw === 'true';
 }

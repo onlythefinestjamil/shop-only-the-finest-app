@@ -12,8 +12,10 @@ import {
   MEMBERSHIP_RECEIPT,
   ORDER_TRACKING,
   PUSH_NOTIFICATIONS,
+  HERO_3D_VIEWER,
   SOCIAL_SIGN_IN,
   STOREFRONT_DIRECT,
+  hero3dViewerEnabled,
   directStorefrontEnabled,
   adminCatalogProxyEnabled,
   favoritesSyncEnabled,
@@ -65,6 +67,19 @@ test('membership is the shared Stripe subscription and the catalog proxy stays u
   assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'true' }), true);
   assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'TRUE' }), true);
   assert.equal(socialSignInEnvEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: '1' }), true);
+  assert.equal(HERO_3D_VIEWER, 'off');
+  const previousHero = process.env.EXPO_PUBLIC_HERO_3D;
+  delete process.env.EXPO_PUBLIC_HERO_3D;
+  assert.equal(hero3dViewerEnabled(), false);
+  if (previousHero === undefined) delete process.env.EXPO_PUBLIC_HERO_3D;
+  else process.env.EXPO_PUBLIC_HERO_3D = previousHero;
+  assert.equal(hero3dViewerEnabled({}), false);
+  assert.equal(hero3dViewerEnabled({ EXPO_PUBLIC_HERO_3D: '' }), false);
+  assert.equal(hero3dViewerEnabled({ EXPO_PUBLIC_HERO_3D: 'yes' }), false);
+  assert.equal(hero3dViewerEnabled({ EXPO_PUBLIC_HERO_3D: 'false' }), false);
+  assert.equal(hero3dViewerEnabled({ EXPO_PUBLIC_HERO_3D: 'true' }), true);
+  assert.equal(hero3dViewerEnabled({ EXPO_PUBLIC_HERO_3D: 'TRUE' }), true);
+  assert.equal(hero3dViewerEnabled({ EXPO_PUBLIC_HERO_3D: '1' }), true);
 });
 
 test('app code does not reference the public admin catalog proxy', () => {

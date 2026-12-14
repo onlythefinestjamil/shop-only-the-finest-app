@@ -10,7 +10,10 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../lib/theme';
 import { useCatalog } from '../../lib/catalogContext';
 import { CachedImage } from '../../components/CachedImage';
+import { ProductHeroMedia } from '../../components/ProductHeroMedia';
 import { copy } from '../../lib/copy';
+import { heroDropProduct } from '../../lib/heroModels';
+import { hero3dViewerEnabled } from '../../lib/launchFlags';
 
 const SECTIONS = [
   {
@@ -46,12 +49,29 @@ export default function LookbookScreen() {
   const { products, loading, error } = useCatalog();
   const s = styles(theme);
   const shots = products.filter((product) => product.image).slice(0, 24);
+  const drop = heroDropProduct(products, hero3dViewerEnabled());
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <ScrollView style={s.scroll} contentContainerStyle={[s.content, { paddingBottom: insets.bottom + 96 }]} showsVerticalScrollIndicator={false}>
         <Text style={s.headerTitle} maxFontSizeMultiplier={1.6}>{copy.lookbook.title}</Text>
         <Text style={s.headerSub}>{copy.lookbook.subtitle}</Text>
+        {drop ? (
+          <View style={s.drop}>
+            <Text style={s.dropEyebrow}>{copy.lookbook.dropEyebrow}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={copy.lookbook.openDrop}
+              onPress={() => router.push({ pathname: '/product/[id]', params: { id: drop.handle } })}
+            >
+              <Text style={s.dropTitle}>{drop.title}</Text>
+            </Pressable>
+            <Text style={s.headerSub}>{copy.lookbook.dropBody}</Text>
+            <View style={s.dropStage}>
+              <ProductHeroMedia product={drop} />
+            </View>
+          </View>
+        ) : null}
         {error ? <Text style={s.headerSub}>{error}</Text> : null}
         {loading && shots.length === 0 ? (
           <View style={s.loading}>
@@ -112,6 +132,30 @@ const styles = (t: ReturnType<typeof useTheme>) =>
       marginBottom: 4,
     },
     headerSub: { color: t.textMuted, fontSize: 13, fontFamily: t.fontBody, marginHorizontal: 20, marginBottom: 16 },
+    drop: { marginBottom: 8 },
+    dropEyebrow: {
+      color: t.secondary,
+      fontSize: 11,
+      fontWeight: '800',
+      letterSpacing: 2,
+      marginHorizontal: 20,
+      marginBottom: 4,
+      fontFamily: t.fontBodySemiBold,
+    },
+    dropTitle: {
+      color: t.text,
+      fontSize: 28,
+      fontFamily: t.fontHeading,
+      marginHorizontal: 20,
+      marginBottom: 4,
+    },
+    dropStage: {
+      marginHorizontal: 20,
+      marginBottom: 18,
+      borderRadius: 16,
+      overflow: 'hidden',
+      backgroundColor: t.surface,
+    },
     loading: { alignItems: 'center', paddingVertical: 24, gap: 8 },
     gallery: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, gap: 8, marginBottom: 18 },
     shot: { width: '31%', aspectRatio: 0.8, borderRadius: 10, overflow: 'hidden', backgroundColor: t.surface },
