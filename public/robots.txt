@@ -1,0 +1,5 @@
+# This Expo web export is not the live site.
+# shoponlythefinest.com is still served from only-the-finest-app.
+# Do not index this build.
+User-agent: *
+Disallow: /

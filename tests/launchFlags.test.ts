@@ -6,12 +6,15 @@ import { fileURLToPath } from 'node:url';
 import {
   ADMIN_CATALOG_PROXY,
   FAVORITES_SYNC,
+  EXTERNAL_MEMBERSHIP_CHECKOUT,
   MEMBERSHIP_CHECKOUT,
+  MEMBERSHIP_IAP,
   ORDER_TRACKING,
   PUSH_NOTIFICATIONS,
   SOCIAL_SIGN_IN,
   adminCatalogProxyEnabled,
   favoritesSyncEnabled,
+  membershipIapEnabled,
   membershipPurchaseEnabled,
   orderTrackingReady,
   pushNotificationsEnabled,
@@ -31,8 +34,11 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-test('membership is in-app purchase and the catalog proxy stays unused', () => {
-  assert.equal(MEMBERSHIP_CHECKOUT, 'iap');
+test('membership is the shared Stripe subscription and the catalog proxy stays unused', () => {
+  assert.equal(MEMBERSHIP_CHECKOUT, 'stripe');
+  assert.equal(MEMBERSHIP_IAP, 'off');
+  assert.equal(EXTERNAL_MEMBERSHIP_CHECKOUT, 'us');
+  assert.equal(membershipIapEnabled(), false);
   assert.equal(ADMIN_CATALOG_PROXY, 'leave-as-is');
   assert.equal(membershipPurchaseEnabled(), true);
   assert.equal(adminCatalogProxyEnabled(), false);

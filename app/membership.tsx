@@ -1,128 +1,119 @@
 /**
- * Inner Circle membership is an in-app subscription.
- * There is no web checkout. Store product ids are placeholders until Jamil
- * creates them. A store receipt does not unlock the tier; see
- * docs/backend/membership-iap.md.
+ * Membership uses the same Stripe subscription as shoponlythefinest.com.
+ * Expo web calls the website's functions. Native US storefronts open Stripe
+ * Checkout in the browser. Store billing stays off.
  */
 
-import { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Platform, ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import * as ExpoLinking from 'expo-linking';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '../components/Button';
-import { MEMBERSHIP_SUBSCRIPTIONS } from '../lib/config';
-import { loadMembershipOffers, purchaseMembership, restoreMembership } from '../lib/membershipIap';
-import type { MembershipOffer } from '../lib/membershipCatalog';
+import { PageMeta } from '../components/PageMeta';
 import { copy } from '../lib/copy';
+import {
+  confirmMembershipReturn,
+  membershipAuthenticated,
+  readMembershipStatus,
+  readStorefrontCountry,
+  runMembershipPlan,
+} from '../lib/membershipClient';
+import {
+  STRIPE_MEMBERSHIP_TIERS,
+  externalMembershipAllowed,
+  parseMembershipSessionId,
+  planMembershipCheckout,
+  safeMembershipError,
+  type SharedMembership,
+} from '../lib/membershipStripe';
 import { useTheme } from '../lib/theme';
-
-type Tier = {
-  name: string;
-  tagline: string;
-  features: string[];
-  recommended?: boolean;
-};
-
-const TIERS: Tier[] = [
-  {
-    name: 'Inner Circle',
-    tagline: 'Start your journey',
-    features: [
-      'Early drop notifications via email',
-      'Access to the full editorial lookbook',
-      'OTF style guides & editorial content',
-      'Community access',
-    ],
-  },
-  {
-    name: 'OTF Member',
-    tagline: 'For the culturally elite',
-    features: [
-      '48-hour early drop access',
-      'Exclusive member-only colorways',
-      'Member discounts on all collections',
-      'First-look content before anyone else',
-      'Priority customer support',
-    ],
-  },
-  {
-    name: 'Certified Finest',
-    tagline: 'The verified standard',
-    features: [
-      '24-hour exclusive pre-drop access',
-      'Certified Finest badge & recognition',
-      'Free shipping on every order',
-      'Annual exclusive gift drop',
-      'Direct line to the brand team',
-      'Archive member pieces',
-    ],
-    recommended: true,
-  },
-  {
-    name: 'Legacy Dropbox',
-    tagline: 'Curated street culture, delivered monthly',
-    features: [
-      'Monthly curated merch drop shipped to your door',
-      'Legacy-exclusive colorways never sold publicly',
-      '72-hour early access before all other tiers',
-      '15% discount on additional purchases',
-      'Exclusive unboxing content & drop previews',
-      'Dedicated style advisor',
-    ],
-  },
-  {
-    name: 'OTF Elite Vault',
-    tagline: 'The pinnacle. The unreachable standard.',
-    features: [
-      'First access to every drop — before all tiers',
-      'Vault-exclusive digital lookbooks & unreleased content',
-      '20% discount on all purchases',
-      'Free shipping on every order, always',
-      'Direct line to OTF brand founders',
-      'Elite Vault badge & permanent recognition',
-      'VIP invite to brand events & virtual drop reveals',
-      'Quarterly curated physical box',
-      'Annual exclusive premium archive gift',
-    ],
-  },
-];
 
 export default function MembershipScreen() {
   const theme = useTheme();
   const router = useRouter();
+  const params = useLocalSearchParams<{ session_id?: string }>();
+  const linked = ExpoLinking.useURL();
   const s = styles(theme);
-  const [offers, setOffers] = useState<MembershipOffer[]>([]);
-  const [storeIds, setStoreIds] = useState<string[]>([]);
+  const sessionId = parseMembershipSessionId(params.session_id) ?? parseMembershipSessionId(linked);
+  const [country, setCountry] = useState<string | null>(null);
+  const [ready, setReady] = useState(Platform.OS === 'web');
+  const [member, setMember] = useState<SharedMembership | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const refresh = () => {
-    loadMembershipOffers(Platform.OS).then(setOffers).catch(() => setOffers([]));
-    restoreMembership().then(setStoreIds).catch(() => setStoreIds([]));
-  };
-
-  useEffect(() => {
-    loadMembershipOffers(Platform.OS).then(setOffers).catch(() => setOffers([]));
-    restoreMembership().then(setStoreIds).catch(() => setStoreIds([]));
-  }, []);
-
-  const buy = async (productId: string) => {
-    const offer = offers.find((item) => item.productId === productId);
-    setBusyId(productId);
-    const outcome = await purchaseMembership(offer, Platform.OS);
-    setBusyId(null);
-    if (outcome.status === 'cancelled') return;
-    if (outcome.status === 'received') {
-      setNotice(copy.membership.received);
-      refresh();
+  const refresh = useCallback(async () => {
+    const storefront = Platform.OS === 'web' ? null : await readStorefrontCountry(Platform.OS);
+    setCountry(storefront);
+    setReady(true);
+    const signedIn = await membershipAuthenticated();
+    if (sessionId && !signedIn) {
+      setNotice(copy.membership.returnUnsigned);
+      setMember(null);
       return;
     }
-    setNotice(outcome.message);
+    try {
+      const next = sessionId ? await confirmMembershipReturn(sessionId) : await readMembershipStatus();
+      setMember(next);
+      if (sessionId && next?.membershipStatus === 'active') setNotice(copy.membership.active);
+      else if (sessionId && signedIn && next?.membershipStatus !== 'active') setNotice(copy.membership.notActive);
+    } catch (error) {
+      setNotice(safeMembershipError(error, copy.membership.failed));
+    }
+  }, [sessionId]);
+
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active) return;
+      refresh().catch(() => {
+        if (active) setReady(true);
+      });
+    }, 0);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh().catch(() => {});
+    });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, [refresh]);
+
+  const allowed = externalMembershipAllowed(Platform.OS, country);
+
+  const buy = async (tierId: string) => {
+    setBusyId(tierId);
+    setNotice(null);
+    try {
+      const authenticated = await membershipAuthenticated();
+      const plan = planMembershipCheckout({
+        tierId,
+        platform: Platform.OS,
+        storefrontCountry: country,
+        authenticated,
+      });
+      if (plan.action === 'blocked') {
+        setNotice(plan.reason);
+        return;
+      }
+      await runMembershipPlan(plan);
+      if (plan.action === 'join') {
+        setNotice(copy.membership.joined);
+        const next = await readMembershipStatus();
+        setMember(next);
+      }
+    } catch (error) {
+      setNotice(safeMembershipError(error, copy.membership.failed));
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
+      <PageMeta path="/membership" />
       <View style={s.headerRow}>
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
@@ -136,60 +127,49 @@ export default function MembershipScreen() {
           The Inner{' '}
           <Text style={s.titleAccent}>Circle</Text>
         </Text>
-        <Text style={s.sub}>
-          Membership is an in-app subscription. It is not sold on the website. Prices appear after App Store Connect and Play Console have the products.
-        </Text>
-        {notice ? <Text style={s.notice}>{notice}</Text> : null}
-        {offers.length === 0 ? (
-          <Text style={s.notice}>{copy.membership.unavailable}</Text>
+        <Text style={s.sub}>{copy.membership.intro}</Text>
+        {member ? (
+          <Text style={s.notice}>
+            {copy.membership.current} {member.label}. {member.membershipStatus === 'active' ? copy.membership.active : member.membershipStatus}
+          </Text>
         ) : null}
-        {storeIds.length > 0 ? (
-          <Text style={s.notice}>{copy.membership.locked}</Text>
-        ) : null}
+        {notice ? <Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text> : null}
+        {ready && !allowed ? <Text style={s.notice}>{copy.membership.notUs}</Text> : null}
 
-        {TIERS.map((tier) => {
-          const product = MEMBERSHIP_SUBSCRIPTIONS.find((item) => item.tier === tier.name);
-          const offer = offers.find((item) => item.productId === product?.productId);
-          const onStore = product ? storeIds.includes(product.productId) : false;
+        {STRIPE_MEMBERSHIP_TIERS.map((tier) => {
+          const current = member?.tier === tier.id && (member.membershipStatus === 'active' || !tier.paid);
           return (
-          <View key={tier.name} style={[s.tierCard, tier.recommended && s.tierRecommended]}>
-            {tier.recommended && (
-              <View style={s.recommendedBadge}>
-                <Text style={s.recommendedText}>RECOMMENDED</Text>
+            <View key={tier.id} style={[s.tierCard, tier.recommended && s.tierRecommended]}>
+              {tier.recommended ? (
+                <View style={s.recommendedBadge}>
+                  <Text style={s.recommendedText}>RECOMMENDED</Text>
+                </View>
+              ) : null}
+              <View style={s.tierHead}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.tierName}>{tier.name}</Text>
+                  <Text style={s.tierTagline}>{tier.tagline}</Text>
+                </View>
+                <Text style={s.tierTagline}>{tier.priceLabel}{tier.period}</Text>
               </View>
-            )}
-            <View style={s.tierHead}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.tierName}>{tier.name}</Text>
-                <Text style={s.tierTagline}>{tier.tagline}</Text>
-              </View>
-              {offer?.displayPrice ? <Text style={s.tierTagline}>{offer.displayPrice}</Text> : null}
+              {tier.perks.map((perk) => (
+                <View key={perk} style={s.featureRow}>
+                  <Ionicons name="checkmark" size={14} color={theme.secondary} />
+                  <Text style={s.featureText}>{perk}</Text>
+                </View>
+              ))}
+              <Button
+                label={current ? copy.membership.currentTier : tier.paid ? copy.membership.pay : copy.membership.join}
+                icon={tier.paid ? 'open-outline' : 'person-add'}
+                variant={tier.recommended ? 'primary' : 'secondary'}
+                disabled={!ready || !allowed || current}
+                loading={busyId === tier.id}
+                onPress={() => { buy(tier.id).catch(() => setNotice(copy.membership.failed)); }}
+                style={{ marginTop: 8 }}
+              />
             </View>
-
-            {tier.features.map((feature) => (
-              <View key={feature} style={s.featureRow}>
-                <Ionicons name="checkmark" size={14} color={theme.secondary} />
-                <Text style={s.featureText}>{feature}</Text>
-              </View>
-            ))}
-            <Button
-              label={onStore ? copy.membership.subscribed : copy.membership.subscribe}
-              icon="card"
-              variant={tier.recommended ? 'primary' : 'secondary'}
-              disabled={!offer || onStore}
-              loading={busyId === product?.productId}
-              onPress={() => {
-                if (product) buy(product.productId).catch(() => setNotice(copy.membership.failed));
-              }}
-              style={{ marginTop: 8 }}
-            />
-          </View>
           );
         })}
-        <Button label={copy.membership.restore} icon="refresh" variant="ghost" onPress={() => restoreMembership().then((ids) => {
-          setStoreIds(ids);
-          setNotice(ids.length > 0 ? copy.membership.restoreFound : copy.membership.restoreEmpty);
-        }).catch(() => setNotice(copy.membership.restoreFailed))} style={{ marginHorizontal: 20 }} />
       </ScrollView>
     </SafeAreaView>
   );

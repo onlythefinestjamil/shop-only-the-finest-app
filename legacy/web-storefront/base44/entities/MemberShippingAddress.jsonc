@@ -1,0 +1,56 @@
+{
+  "name": "MemberShippingAddress",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Member email (foreign key to MemberSubscriber)"
+    },
+    "full_name": {
+      "type": "string",
+      "description": "Full name for shipping label"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Phone number for delivery"
+    },
+    "street_address": {
+      "type": "string",
+      "description": "Street address line 1"
+    },
+    "apartment": {
+      "type": "string",
+      "description": "Apartment, suite, or unit number (optional)"
+    },
+    "city": {
+      "type": "string",
+      "description": "City"
+    },
+    "state": {
+      "type": "string",
+      "description": "State or province"
+    },
+    "postal_code": {
+      "type": "string",
+      "description": "Postal/ZIP code"
+    },
+    "country": {
+      "type": "string",
+      "default": "United States",
+      "description": "Country"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this is the default shipping address"
+    }
+  },
+  "required": [
+    "email",
+    "full_name",
+    "street_address",
+    "city",
+    "state",
+    "postal_code"
+  ]
+}

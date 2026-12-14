@@ -1,0 +1,46 @@
+{
+  "name": "Visit",
+  "type": "object",
+  "properties": {
+    "user_agent": {
+      "type": "string",
+      "description": "Browser/device info (hashed)"
+    },
+    "ip_hash": {
+      "type": "string",
+      "description": "Hashed IP for dedup"
+    },
+    "page": {
+      "type": "string",
+      "description": "Page visited (e.g., /, /ambassador, /lookbook)"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Additional details about the visit"
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

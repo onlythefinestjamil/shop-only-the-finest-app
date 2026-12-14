@@ -6,7 +6,7 @@
  */
 
 import { useEffect } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -21,6 +21,7 @@ import { installCrashHandler } from '../lib/crashReporting';
 import { setReducedMotion } from '../lib/motion';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { AppErrorBoundary } from '../components/AppErrorBoundary';
+import { WebNav } from '../components/WebNav';
 
 SplashScreen.preventAutoHideAsync().catch(() => { /* already hidden — fine */ });
 
@@ -70,7 +71,14 @@ export default function RootLayout() {
         <CartProvider>
           <CatalogProvider>
           <FavoritesProvider>
-            <ThemedNavigation />
+            {Platform.OS === 'web' ? (
+              <View style={{ flex: 1 }}>
+                <WebNav />
+                <ThemedNavigation />
+              </View>
+            ) : (
+              <ThemedNavigation />
+            )}
           </FavoritesProvider>
           </CatalogProvider>
         </CartProvider>

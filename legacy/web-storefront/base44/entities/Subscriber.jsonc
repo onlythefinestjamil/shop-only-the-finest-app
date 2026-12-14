@@ -1,0 +1,32 @@
+{
+  "name": "Subscriber",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Subscriber email"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "inner_circle",
+        "founding_member"
+      ],
+      "default": "free",
+      "description": "Membership tier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Subscriber name"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Additional information about the subscriber"
+    }
+  },
+  "required": [
+    "email"
+  ]
+}

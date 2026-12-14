@@ -1,0 +1,26 @@
+{
+  "name": "WaitlistSignup",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Subscriber email address"
+    },
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of collection keys they want notifications for"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Additional information about the waitlist signup"
+    }
+  },
+  "required": [
+    "email",
+    "collections"
+  ]
+}

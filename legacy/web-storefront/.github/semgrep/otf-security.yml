@@ -1,0 +1,11 @@
+rules:
+  - id: otf-admin-check-precedence
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Negating user.role before comparing it with admin is always false. Compare user.role === "admin".
+    pattern-regex: '!user\?\.role\s*==='
+  - id: otf-shopify-hmac-fail-open
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Shopify webhook verification must fail closed when SHOPIFY_WEBHOOK_SECRET is unset.
+    pattern-regex: 'skipping HMAC verification'

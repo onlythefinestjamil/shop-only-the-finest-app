@@ -1,0 +1,47 @@
+{
+  "name": "MemberReward",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "inner_circle",
+        "founding_member",
+        "vip"
+      ],
+      "default": "inner_circle"
+    },
+    "total_spent": {
+      "type": "number",
+      "default": 0
+    },
+    "points": {
+      "type": "number",
+      "default": 0
+    },
+    "orders_count": {
+      "type": "number",
+      "default": 0
+    },
+    "unlocked_drops": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Notes about member rewards and achievements"
+    }
+  },
+  "required": [
+    "email"
+  ]
+}

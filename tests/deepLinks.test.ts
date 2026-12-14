@@ -49,7 +49,9 @@ test('universal link files and app links name the same paths', () => {
   for (const route of STATIC_ROUTES) {
     const file = route === '/shop' || route === '/lookbook' || route === '/cart' || route === '/ambassador' || route === '/profile'
       ? `app/(tabs)${route}.tsx`
-      : `app${route}.tsx`;
+      : route === '/collections'
+        ? 'app/collections/index.tsx'
+        : `app${route}.tsx`;
     assert.equal(fs.existsSync(file), true, file);
   }
 });

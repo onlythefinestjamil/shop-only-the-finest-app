@@ -16,7 +16,7 @@ Only The Finest is the shop for the brand's premium streetwear. Browse the catal
 
 Sign in to see orders. Privacy Policy and Terms are available before you create an account. You can delete an account you created here from Profile, then Privacy and terms.
 
-Inner Circle is an in-app subscription. Purchase stays off until the Play products exist. Juke The Movement merch is not in this app.
+Membership is the same Stripe subscription as the website. External checkout is limited to the US and still needs the Play external-content-links enrollment before a store release. Juke The Movement merch is not in this app.
 
 ## Support email
 

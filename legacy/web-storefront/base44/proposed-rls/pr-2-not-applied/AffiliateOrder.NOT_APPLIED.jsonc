@@ -1,0 +1,125 @@
+{
+  "name": "AffiliateOrder",
+  "type": "object",
+  "properties": {
+    "affiliate_id": {
+      "type": "string",
+      "rls": {
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "ref_code": {
+      "type": "string"
+    },
+    "discount_code": {
+      "type": "string"
+    },
+    "shopify_order_id": {
+      "type": "string",
+      "description": "Shopify order ID for deduplication"
+    },
+    "order_amount": {
+      "type": "number",
+      "rls": {
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "commission_amount": {
+      "type": "number",
+      "rls": {
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "attribution": {
+      "type": "string",
+      "enum": [
+        "referral_link",
+        "discount_code",
+        "both"
+      ],
+      "default": "discount_code"
+    },
+    "paid": {
+      "type": "boolean",
+      "default": false,
+      "rls": {
+        "create": {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "affiliate_email": {
+      "type": "string",
+      "description": "Affiliate account email. Set by the server from the affiliate record."
+    }
+  },
+  "required": [
+    "affiliate_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.affiliate_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

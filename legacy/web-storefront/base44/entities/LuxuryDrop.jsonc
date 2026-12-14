@@ -1,0 +1,50 @@
+{
+  "name": "LuxuryDrop",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Drop name"
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Short tagline"
+    },
+    "description": {
+      "type": "string",
+      "description": "Drop description shown in email"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Product image URL"
+    },
+    "price": {
+      "type": "string",
+      "description": "Starting price e.g. From $34.99"
+    },
+    "shop_url": {
+      "type": "string",
+      "description": "Direct Shopify product URL"
+    },
+    "tier_access": {
+      "type": "string",
+      "enum": [
+        "all",
+        "inner_circle",
+        "founding_member",
+        "vip"
+      ],
+      "default": "all",
+      "description": "Minimum tier required to receive notification"
+    },
+    "notify_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether drop emails have been sent"
+    }
+  },
+  "required": [
+    "title",
+    "shop_url"
+  ]
+}

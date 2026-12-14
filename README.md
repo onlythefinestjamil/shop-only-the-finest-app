@@ -1,7 +1,9 @@
 # Only The Finest — Mobile App
 
 Premium streetwear shop for **Only The Finest** (shoponlythefinest.com).
-Expo SDK 57, React Native, expo-router, and the Base44 SDK. Shopify stays behind Base44 server functions.
+Expo SDK 57, React Native, and expo-router. The catalog uses the Shopify Storefront API. Membership uses the website's Stripe functions. `npm run web` builds the same app for the browser.
+
+The live website still runs from `only-the-finest-app`. `legacy/web-storefront/` is a reference copy of that repo's Base44 backend and is not deployed from here.
 
 ## Tabs
 
@@ -16,7 +18,7 @@ app/
 ├── product/[id].tsx         # Variant selection and checkout
 ├── legal.tsx                # Privacy, terms, account deletion
 ├── about.tsx / faq.tsx / contact.tsx
-└── membership.tsx           # Inner Circle in-app subscriptions. No web checkout.
+└── membership.tsx           # Same Stripe membership as the website. US link-out. No second store subscription.
 lib/
 ├── config.ts                # Production default, staging switch
 ├── shopify.ts               # Base44 catalog + seedCatalog.json

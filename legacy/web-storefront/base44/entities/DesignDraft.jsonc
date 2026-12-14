@@ -1,0 +1,50 @@
+{
+  "name": "DesignDraft",
+  "type": "object",
+  "properties": {
+    "designer_email": {
+      "type": "string",
+      "description": "Email of the designer"
+    },
+    "title": {
+      "type": "string",
+      "description": "Draft title"
+    },
+    "garment_type": {
+      "type": "string",
+      "description": "Type of garment"
+    },
+    "color": {
+      "type": "string",
+      "description": "Garment color"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Uploaded design image URL"
+    },
+    "custom_text": {
+      "type": "string",
+      "description": "Custom text or quote on design"
+    },
+    "placement": {
+      "type": "string",
+      "description": "Design placement"
+    },
+    "design_scale": {
+      "type": "number",
+      "description": "Design scale multiplier"
+    },
+    "designer_name": {
+      "type": "string",
+      "description": "Designer name"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Detailed description of the design draft"
+    }
+  },
+  "required": [
+    "designer_email"
+  ]
+}

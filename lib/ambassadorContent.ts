@@ -19,7 +19,7 @@ export const AMBASSADOR_FAQ = [
   },
   {
     q: 'Is membership the same thing?',
-    a: 'No. Inner Circle is an in-app subscription. Ambassador and affiliate sign-up stay on the website.',
+    a: 'No. Membership is the same Stripe subscription as the website. Ambassador and affiliate sign-up stay on the website.',
   },
 ] as const;
 
@@ -27,13 +27,13 @@ export const AMBASSADOR_LINKS = [
   {
     icon: 'diamond' as const,
     title: 'Inner Circle',
-    sub: 'The private community. Membership is an in-app subscription, not a website checkout.',
+    sub: 'The private community. One Stripe membership, on the website and in this app.',
     route: '/membership' as const,
   },
   {
     icon: 'card' as const,
     title: 'Membership',
-    sub: 'Open the tier list to subscribe or restore a purchase. The store products are not configured yet.',
+    sub: 'Open the tier list. Paid tiers continue to Stripe. A separate store subscription is not offered.',
     route: '/membership' as const,
   },
   {

@@ -1,10 +1,20 @@
 /**
- * Membership is in-app purchase. There is no web membership checkout.
+ * Membership is the website's Stripe subscription. The app and the website
+ * read the same Base44 membershipAccount result. Store billing stays in the
+ * repo and does not run: a store subscription would be a second entitlement
+ * the website cannot see.
  * Jamil left the public Shopify Admin catalog proxy running. This app
  * still does not call it. `leave-as-is` is not an authenticated integration.
  */
 
-export const MEMBERSHIP_CHECKOUT = 'iap' as const;
+export const MEMBERSHIP_CHECKOUT = 'stripe' as const;
+/** Optional non-US store path. Off until a server maps a receipt onto the same member row. */
+export const MEMBERSHIP_IAP = 'off' as const;
+/**
+ * Native external checkout is limited to a US storefront.
+ * Expo web always uses Stripe, the same way the website does.
+ */
+export const EXTERNAL_MEMBERSHIP_CHECKOUT = 'us' as const;
 export const ADMIN_CATALOG_PROXY = 'leave-as-is' as const;
 /** Local wishlist only. Base44 has no Favorite entity in this app. */
 export const FAVORITES_SYNC = 'local' as const;
@@ -23,10 +33,16 @@ export const SOCIAL_SIGN_IN_ENV = 'EXPO_PUBLIC_SOCIAL_SIGN_IN';
 export type MembershipCheckoutDecision = typeof MEMBERSHIP_CHECKOUT;
 export type AdminCatalogProxyDecision = typeof ADMIN_CATALOG_PROXY;
 
-/** True only for the in-app purchase path. Web checkout is not a membership option. */
+/** True when membership is the shared Stripe subscription. */
 export function membershipPurchaseEnabled(): boolean {
   const decision: string = MEMBERSHIP_CHECKOUT;
-  return decision === 'iap';
+  return decision === 'stripe';
+}
+
+/** True only when store billing is explicitly on. The default does not sell a second subscription. */
+export function membershipIapEnabled(): boolean {
+  const decision: string = MEMBERSHIP_IAP;
+  return decision === 'on';
 }
 
 /** True only for an authenticated proxy design. `leave-as-is` stays off. */
