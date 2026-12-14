@@ -90,6 +90,12 @@ export const copy = {
     related: 'Related',
     recent: 'Recently viewed',
     viewOnSite: 'View on shoponlythefinest.com',
+    view3d: '3D',
+    viewPhotos: 'Photos',
+    placeholderBadge: 'PLACEHOLDER',
+    placeholderNote: 'Placeholder model, not this print. Drag to rotate. Pinch or scroll to zoom.',
+    modelLoading: 'Loading 3D…',
+    modelFailed: '3D preview unavailable. Showing the photo.',
   },
   crash: {
     title: 'Something went wrong',
@@ -102,6 +108,9 @@ export const copy = {
     empty: 'No photos in the saved catalog yet.',
     loading: 'Loading photos…',
     photoUnavailable: 'This photo is not available.',
+    dropEyebrow: 'DROP',
+    dropBody: 'A placeholder crew neck in 3D. It is not the photographed print.',
+    openDrop: 'Open the hero piece',
   },
   favorites: {
     title: 'Favorites',

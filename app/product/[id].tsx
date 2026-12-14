@@ -7,9 +7,8 @@ import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
-import { CachedImage } from '../../components/CachedImage';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { ProductHeroMedia } from '../../components/ProductHeroMedia';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
@@ -222,11 +221,7 @@ export default function ProductDetailScreen() {
       >
         {/* Hero image */}
         <View style={s.heroWrap}>
-          {product.image ? (
-            <CachedImage uri={product.image} style={s.heroImage} accessibilityLabel={product.title} />
-          ) : (
-            <LinearGradient colors={['#1a1a1a', '#0f0f0f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.heroImage} />
-          )}
+          <ProductHeroMedia product={product} />
           <View style={s.heroBadges}>
             {onSale && (
               <View style={s.salePill}>
@@ -383,8 +378,7 @@ const styles = (t: ReturnType<typeof useTheme>) =>
     topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingBottom: 8, zIndex: 10 },
     backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.border },
     topBarTitle: { color: t.textMuted, fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase' },
-    heroWrap: { width: '100%', height: 420, backgroundColor: t.surfaceMuted, overflow: 'hidden', position: 'relative' },
-    heroImage: { width: '100%', height: '100%' },
+    heroWrap: { width: '100%', backgroundColor: t.surfaceMuted, position: 'relative' },
     heroBadges: { position: 'absolute', top: 16, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
     salePill: { backgroundColor: t.error, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 4 },
     salePillText: { color: '#ffffff', fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
