@@ -54,6 +54,7 @@ export const copy = {
   profile: {
     welcome: 'Welcome Back',
     signIn: 'Sign In',
+    guestEntry: 'Log In / Sign Up',
     privacy: 'Privacy and terms',
     ordersTitle: 'Order history is not connected',
     ordersBody: 'Purchases still go through Shopify checkout. This list stays empty until order history is connected.',
@@ -156,9 +157,10 @@ export const copy = {
     signIn: 'Sign in to see orders for your shoponlythefinest.com account.',
     unavailable: 'Order history is unavailable right now.',
     failed: 'Orders could not be loaded. Try again in a moment.',
-    tracking: 'Carrier tracking is not connected yet.',
+    tracking: 'Carrier tracking is not on this order yet.',
     detailTitle: 'Order',
     detailBody: 'This order is not in the list for this account.',
+    guest: 'Sign in to see orders for your shoponlythefinest.com account. Browsing and checkout stay open without an account.',
     customerAccount: 'Order history reads the Shopify orders for the signed-in account.',
   },
   legal: {
@@ -186,6 +188,7 @@ export const copy = {
     joined: 'You are in. The same membership shows on the website.',
     notActive: 'Payment has not activated a paid membership yet.',
     returnUnsigned: 'The payment return needs the same website account. This app is not signed in, so it cannot confirm the subscription.',
+    signIn: 'Sign in to join or pay for a membership. You can keep browsing without an account.',
     notUs: 'Membership checkout is limited to the US storefront and the website. A separate App Store or Play subscription is not offered, because it would not be the same membership.',
     failed: 'Unable to open membership payment.',
     unavailable: 'Subscription products are not in the store yet, so nothing is charged.',

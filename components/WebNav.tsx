@@ -1,5 +1,8 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useAuth } from '../lib/authContext';
+import { copy } from '../lib/copy';
+import { rememberGuestReturn } from '../lib/guestReturn';
 import { useTheme } from '../lib/theme';
 
 const LINKS = [
@@ -17,12 +20,26 @@ const LINKS = [
 export function WebNav() {
   const theme = useTheme();
   const router = useRouter();
+  const auth = useAuth();
   const s = styles(theme);
 
   return (
     <View style={s.bar}>
       <Text style={s.brand}>Only The Finest</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.links}>
+        {auth.status !== 'signed_in' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={copy.profile.guestEntry}
+            onPress={() => {
+              rememberGuestReturn('/profile').catch(() => {});
+              auth.loginHosted().catch(() => {});
+            }}
+            style={s.link}
+          >
+            <Text style={s.linkText}>{copy.profile.guestEntry}</Text>
+          </Pressable>
+        ) : null}
         {LINKS.map((link) => (
           <Pressable
             key={link.href}

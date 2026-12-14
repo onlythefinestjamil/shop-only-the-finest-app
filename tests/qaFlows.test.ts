@@ -30,7 +30,7 @@ test('checkout stops for offline, stock, a bad code, a missing variant, and a ba
   assert.equal(authReturn.includes('useLocalSearchParams'), false);
   assert.equal(authReturn.includes('access_token'), false);
   assert.equal(authReturn.includes('socialSignInEnabled'), true);
-  assert.equal(authReturn.includes('<Redirect href="/shop" />'), true);
+  assert.equal(authReturn.includes("path ?? '/shop'"), true);
   const tabs = fs.readFileSync(path.join(ROOT, 'app/(tabs)/_layout.tsx'), 'utf8');
   assert.equal(tabs.includes("animation: reduced ? 'none' : 'fade'"), true);
 });

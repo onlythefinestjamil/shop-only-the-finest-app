@@ -3,25 +3,26 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button } from '../../components/Button';
+import { GuestPrompt } from '../../components/GuestPrompt';
 import { useAuth } from '../../lib/authContext';
 import { listCustomerOrders, type OrderHistory } from '../../lib/customerOrders';
 import { copy } from '../../lib/copy';
+import { gateGuestAction } from '../../lib/guestMode';
 import type { StoreOrder } from '../../lib/orders';
 import { useTheme } from '../../lib/theme';
 
-/** One order from listCustomerOrders. The server uses the signed-in account. */
+/** Guests sign in first. A signed-in order comes from listCustomerOrders. */
 export default function OrderDetailScreen() {
   const theme = useTheme();
   const router = useRouter();
   const auth = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
   const s = styles(theme);
+  const guest = gateGuestAction('orders', auth.status === 'signed_in') === 'sign-in';
   const [history, setHistory] = useState<OrderHistory | null>(null);
-  const signedIn = auth.status === 'signed_in';
 
   useEffect(() => {
-    if (!signedIn) return undefined;
+    if (guest) return undefined;
     let active = true;
     const timer = setTimeout(() => {
       listCustomerOrders().then((result) => {
@@ -34,18 +35,18 @@ export default function OrderDetailScreen() {
       active = false;
       clearTimeout(timer);
     };
-  }, [signedIn]);
+  }, [guest]);
 
-  const shown: OrderHistory | null = signedIn ? history : { status: 'signed-out' };
+  const shown: OrderHistory | null = guest ? { status: 'signed-out' } : history;
   const order: StoreOrder | undefined = shown?.status === 'ok'
     ? shown.orders.find((item) => item.id === id || item.number === id)
     : undefined;
   const message = shown?.status === 'unavailable'
     ? copy.orders.unavailable
-    : shown?.status === 'signed-out'
-      ? copy.orders.signIn
-      : shown?.status === 'failed'
-        ? copy.orders.failed
+    : shown?.status === 'failed'
+      ? copy.orders.failed
+      : shown?.status === 'signed-out'
+        ? null
         : order || shown == null
           ? null
           : copy.orders.detailBody;
@@ -60,11 +61,9 @@ export default function OrderDetailScreen() {
         <View style={{ width: 24 }} />
       </View>
       <View style={s.content}>
+        {shown?.status === 'signed-out' ? <GuestPrompt message={copy.orders.guest} returnTo="/orders" /> : null}
         <Text style={s.title}>{order ? order.number : copy.orders.detailTitle}</Text>
         {message ? <Text style={s.body}>{message}</Text> : null}
-        {shown?.status === 'signed-out' ? (
-          <Button label={copy.profile.signIn} icon="log-in-outline" onPress={() => { auth.loginHosted().catch(() => {}); }} />
-        ) : null}
         {order ? (
           <>
             <Text style={s.body}>{order.status}</Text>
