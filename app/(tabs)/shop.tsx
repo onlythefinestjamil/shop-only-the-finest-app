@@ -22,6 +22,7 @@ import { CachedImage } from '../../components/CachedImage';
 import { iosKeyboardBehavior, searchEntry } from '../../lib/textEntry';
 import { track } from '../../lib/analytics';
 import { hitSlopFor } from '../../lib/a11y';
+import { PageMeta } from '../../components/PageMeta';
 
 export default function ShopScreen() {
   const theme = useTheme();
@@ -49,6 +50,7 @@ export default function ShopScreen() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? iosKeyboardBehavior : undefined}>
+      <PageMeta path="/shop" />
       <FlashList
         data={filtered}
         numColumns={2}

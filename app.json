@@ -117,6 +117,66 @@
               "scheme": "https",
               "host": "shoponlythefinest.com",
               "pathPrefix": "/cart"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/membership"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/membership"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/shipping-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/shipping-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/return-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/return-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/refund-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/refund-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/privacy-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/privacy-policy"
+            },
+            {
+              "scheme": "https",
+              "host": "www.shoponlythefinest.com",
+              "pathPrefix": "/terms-of-service"
+            },
+            {
+              "scheme": "https",
+              "host": "shoponlythefinest.com",
+              "pathPrefix": "/terms-of-service"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

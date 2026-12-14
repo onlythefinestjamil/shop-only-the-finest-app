@@ -1,0 +1,31 @@
+{
+  "name": "AffiliateClick",
+  "type": "object",
+  "properties": {
+    "affiliate_id": {
+      "type": "string"
+    },
+    "ref_code": {
+      "type": "string"
+    },
+    "ip_hash": {
+      "type": "string",
+      "description": "Hashed IP for dedup, no PII stored"
+    },
+    "referrer": {
+      "type": "string"
+    },
+    "user_agent": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Additional details about the affiliate click event"
+    }
+  },
+  "required": [
+    "affiliate_id",
+    "ref_code"
+  ]
+}

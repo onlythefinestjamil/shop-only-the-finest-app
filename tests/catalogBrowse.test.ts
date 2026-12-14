@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogStatusLabel, collectionChips, filterByCollection, heroProducts, productMatchesCollection, sortProducts } from '../lib/catalogBrowse';
+import { catalogStatusLabel, collectionChips, filterByCollection, heroProducts, isHiddenCollectionTile, productMatchesCollection, sortProducts } from '../lib/catalogBrowse';
 import { SHOP_COLLECTIONS } from '../lib/config';
 import { shopifyCdnWidth } from '../lib/images';
 import { mapStoreOrder } from '../lib/orders';
@@ -51,6 +51,11 @@ test('a new collection name becomes a chip and a missing price sorts last', () =
   const fresh = { ...tee, id: '9', handle: 'cap', title: 'Cap', collection: 'Headwear', productType: 'Hat', price: Number.NaN } as ShopifyProduct;
   const chips = collectionChips([tee, fresh]);
   assert.equal(chips.some((item) => item.handle === 'headwear'), true);
+  const juke = { ...tee, id: 'j', handle: 'otf-polo', title: 'OTF Polo', collection: 'Juke The Movement Merch', productType: 'Polo' } as ShopifyProduct;
+  const athos = { ...tee, id: 'a', handle: 'peaks-tee', title: 'Peaks Tee', collection: 'Athos Merch', productType: 'Tee' } as ShopifyProduct;
+  const hidden = collectionChips([tee, juke, athos]);
+  assert.equal(hidden.some((item) => /juke|athos/i.test(item.title)), false);
+  assert.equal(isHiddenCollectionTile('juke-the-movement-merch', 'Juke The Movement Merch'), true);
   assert.equal(filterByCollection([fresh], 'headwear', chips).length, 1);
   assert.equal(sortProducts([fresh, tee], 'price-asc')[0].id, '1');
 });

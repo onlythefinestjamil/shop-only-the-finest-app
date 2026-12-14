@@ -11,7 +11,15 @@
           "/products/*",
           "/collections/*",
           "/cart",
-          "/cart/*"
+          "/cart/*",
+          "/membership",
+          "/membership/*",
+          "/collections",
+          "/shipping-policy",
+          "/return-policy",
+          "/refund-policy",
+          "/privacy-policy",
+          "/terms-of-service"
         ]
       }
     ]

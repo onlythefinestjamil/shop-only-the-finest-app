@@ -1,0 +1,85 @@
+{
+  "name": "DesignSubmission",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Design name/title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Design description and inspiration"
+    },
+    "designer_name": {
+      "type": "string",
+      "description": "Creator name"
+    },
+    "designer_email": {
+      "type": "string",
+      "description": "Creator email"
+    },
+    "design_type": {
+      "type": "string",
+      "enum": [
+        "ai_generated",
+        "custom_merch",
+        "community_submission"
+      ],
+      "description": "Type of design submission"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Design image/mockup URL"
+    },
+    "garment_type": {
+      "type": "string",
+      "enum": [
+        "tee",
+        "hoodie",
+        "jogger",
+        "jacket",
+        "hat"
+      ],
+      "description": "Garment category"
+    },
+    "colors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Color palette used"
+    },
+    "ai_prompt": {
+      "type": "string",
+      "description": "Original AI prompt if AI-generated"
+    },
+    "vote_count": {
+      "type": "integer",
+      "default": 0,
+      "description": "Total votes received"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "produced",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Submission status"
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Featured in monthly spotlight"
+    }
+  },
+  "required": [
+    "title",
+    "designer_email",
+    "design_type",
+    "image_url",
+    "garment_type"
+  ]
+}

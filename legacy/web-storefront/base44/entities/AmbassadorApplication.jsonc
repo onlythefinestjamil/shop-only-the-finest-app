@@ -1,0 +1,66 @@
+{
+  "name": "AmbassadorApplication",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "instagram": {
+      "type": "string"
+    },
+    "tiktok": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "why_otf": {
+      "type": "string"
+    },
+    "reach": {
+      "type": "string",
+      "enum": [
+        "under_5k",
+        "5k_25k",
+        "25k_100k",
+        "100k_plus"
+      ]
+    },
+    "content_type": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "photos",
+          "videos",
+          "reels",
+          "styling",
+          "lifestyle"
+        ]
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Additional details about the ambassador application"
+    }
+  },
+  "required": [
+    "full_name",
+    "email",
+    "instagram",
+    "why_otf"
+  ]
+}

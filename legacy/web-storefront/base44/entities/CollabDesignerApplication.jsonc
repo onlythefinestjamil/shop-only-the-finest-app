@@ -1,0 +1,50 @@
+{
+  "name": "CollabDesignerApplication",
+  "type": "object",
+  "properties": {
+    "designer_name": {
+      "type": "string"
+    },
+    "designer_email": {
+      "type": "string"
+    },
+    "portfolio_url": {
+      "type": "string",
+      "description": "Link to portfolio/Instagram"
+    },
+    "approved_designs_count": {
+      "type": "integer",
+      "default": 0,
+      "description": "Number of designs already produced"
+    },
+    "design_focus": {
+      "type": "string"
+    },
+    "collaboration_interests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Interest areas (e.g., sustainable, avant-garde, etc.)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Additional details about the designer and collaboration"
+    }
+  },
+  "required": [
+    "designer_name",
+    "designer_email",
+    "portfolio_url"
+  ]
+}

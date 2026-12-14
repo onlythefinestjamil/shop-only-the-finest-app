@@ -1,0 +1,28 @@
+# values stay empty; this file documents names only.
+# Placeholder values only. Do not put production secrets in this file.
+VITE_BASE44_APP_ID=
+VITE_BASE44_APP_BASE_URL=
+VITE_BASE44_FUNCTIONS_VERSION=
+# Staging checkout verification. Leave empty to fail closed.
+VITE_STAGING_CHECKOUT_VERIFY_URL=
+VITE_GTM_ID=
+VITE_GA4_MEASUREMENT_ID=
+VITE_META_PIXEL_ID=
+VITE_ANALYTICS_DEBUG=false
+# Leave unset on staging so every page stays noindex. Set to true only for an approved production deploy.
+VITE_ALLOW_INDEXING=
+# Optional error report endpoint. Leave empty to log only. Do not put a DSN or secret here.
+VITE_ERROR_REPORT_URL=
+# Shared secret for scheduled Base44 jobs. Set the value in the Base44 console, not in git.
+# Send it as the x-otf-automation-secret header. x-base44-automation alone is ignored.
+OTF_AUTOMATION_SECRET=
+# Shopify API host. Leave unset to refuse every Shopify call. A *.myshopify.com host.
+# SHOPIFY_ALLOW_PRODUCTION=true is required before shoponlythefinest.myshopify.com is accepted.
+SHOPIFY_STORE_DOMAIN=
+SHOPIFY_ALLOW_PRODUCTION=
+SHOPIFY_STOREFRONT_API_TOKEN=
+# Admin token for undeployed order verification only. Set in Base44, not in git.
+SHOPIFY_ADMIN_ACCESS_TOKEN=
+# Same host rules for the browser checkout redirect. The storefront token stays on the server.
+VITE_SHOPIFY_STORE_DOMAIN=
+VITE_SHOPIFY_ALLOW_PRODUCTION=

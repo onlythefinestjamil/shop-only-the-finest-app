@@ -1,0 +1,23 @@
+{
+  "name": "DesignVote",
+  "type": "object",
+  "properties": {
+    "design_id": {
+      "type": "string",
+      "description": "Design submission ID"
+    },
+    "voter_email": {
+      "type": "string",
+      "description": "Voter email"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Notes about the design vote"
+    }
+  },
+  "required": [
+    "design_id",
+    "voter_email"
+  ]
+}

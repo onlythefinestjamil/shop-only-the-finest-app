@@ -22,7 +22,7 @@ The 1:50 PM pause note is closed. iOS and Android `expo export` both finished on
 | Catalog, cart, checkout handoff, Juke and Athos filters, favorites | Done in the app via the Storefront API when `EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN` is set. Otherwise the sample catalog shows and checkout uses the permalink. |
 | Live catalog edits | The app shows what the Only The Finest Headless channel publishes, then drops Juke and Athos. A new collection name gets a chip. No Shopify write. |
 | Auth and account deletion | Guest checkout. `SOCIAL_SIGN_IN` is `off`, so the app does not open `/auth`. Deletion of a website account is the mail request on Profile → Settings. The app does not call Base44 `User.delete`. |
-| Inner Circle IAP scaffold | Done in the app. Products and the Paid Applications Agreement are blocked on Jamil. |
+| Membership | Shared Stripe subscription with the website. US link-out. Store billing code remains and is off. |
 | Order history | Guest checkout does not keep an in-app order list. Carrier tracking stays off. |
 | Push | Off. No keys in the repo. |
 | Android Play SDK 36, back button, edge-to-edge insets | Done in the app. |
@@ -185,7 +185,7 @@ Matched titles:
 
 Flags live in `lib/launchFlags.ts`.
 
-1. **Membership is in-app purchase** (`MEMBERSHIP_CHECKOUT = 'iap'`). There is no web membership checkout. The app uses `expo-iap` 6.7.3 because it has an Expo config plugin, talks to StoreKit and Play Billing directly, and does not need a RevenueCat account or a public SDK key. `react-native-iap` 17 would also pull `react-native-nitro-modules`. It runs in a dev-client or store build, not Expo Go. Product ids in `lib/config.ts` are placeholders. A store receipt does not unlock a tier. The account-service spec is `docs/backend/membership-iap.md`.
+1. **Membership is the website's Stripe subscription** (`MEMBERSHIP_CHECKOUT = 'stripe'`). Expo web calls `createStripeCheckout` and `membershipAccount`. A US storefront opens that Checkout in the browser. `MEMBERSHIP_IAP` stays `off` so the app does not sell a second store subscription. The proposal for a return URL the app can open is `docs/backend/membership-stripe.md`. The old receipt spec remains `docs/backend/membership-iap.md` and is not the live path.
 2. **Shop OTF Admin catalog proxy (`https://otf-shopify-assistant.onrender.com`) is `leave-as-is`.** Jamil chose to leave that service as it is. The app still does not call it, and this branch does not authenticate it or shut it down. Risk: it remains a public Admin catalog (SKUs, inventory item ids, quantities, drafts, and archived products) for anyone who can reach that URL, until someone later locks it or removes it.
 
 ### Jamil's membership to-dos
@@ -197,6 +197,7 @@ Flags live in `lib/launchFlags.ts`.
 
 ## Log
 
+- Combine pass (Dec 13): the Expo app and a reference copy of the website's Base44 backend live in this repo. Membership follows the website's Stripe functions. Store billing stays off. The reference folder is not deployed. The live site is still `only-the-finest-app`.
 - Cross-repo pass (Dec 12): auth session under UIScene. Installed `expo-web-browser` 57.0.3 still reads `UIApplication.shared.keyWindow` in `WebAuthSession.swift` (`openAuthSessionAsync`) and `WebBrowserSession.swift` (Safari). `patches/expo-web-browser+57.0.3.patch` matches Juke commit `0ca3981` and presents from `SceneGeometry.keyWindow()`. `npm ci` applied `expo-web-browser@57.0.3` cleanly. After that: typecheck passed, lint passed with 0 warnings, `npm test` passed 55/55, `npx expo install --check` was up to date, `npx expo-doctor` was 21/21, and `npx expo export --platform ios` bundled 1626 modules. `npm audit` stayed 0 high, 0 critical, 8 moderate. The Swift change was not compiled here. The EAS image must use Xcode 27 to confirm the sheet presents.
 - Cross-repo pass (Dec 12): Xcode 27. Expo moved from `57.0.31` to `57.0.34`, with `expo-constants` `57.0.25`, `expo-linking` `57.0.14`, and `expo-router` `57.0.32` aligned by `npx expo install --fix`. `ios.enableSceneSupport` is on. `npx expo prebuild --platform ios --no-install --clean` produced `Info.plist` `UIApplicationSceneManifest` → `EXExpoAppSceneDelegate` and a scene-compatible `AppDelegate`. The generated `ios/` directory was deleted. The EAS image must use Xcode 27 to confirm launch. No EAS build was started.
 - Cross-repo pass (Dec 12): keyboard. Sign-in, register, verification, and password reset on Profile, the cart discount field, and shop search sit in a `KeyboardAvoidingView` (`padding` on iOS) with a scroll view (`keyboardShouldPersistTaps="handled"`), tap-outside dismiss, and return-key focus or submit. Email, password, and the code use the matching `textContentType` / `autoComplete` / `keyboardType` from `lib/textEntry.ts`. The catch-all “No account found? Try Register” is not in this branch; failures use `authErrorMessage`. Shop search stays on `FlashList` (a scroll view) so the grid is unchanged.

@@ -1,0 +1,30 @@
+{
+  "name": "WebhookReceipt",
+  "type": "object",
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": ["shopify", "stripe"],
+      "description": "Webhook provider"
+    },
+    "webhook_id": {
+      "type": "string",
+      "description": "Provider delivery id used for idempotency"
+    },
+    "order_id": {
+      "type": "string",
+      "description": "Optional order or event subject id"
+    },
+    "topic": {
+      "type": "string",
+      "description": "Webhook topic or Stripe event type"
+    }
+  },
+  "required": ["provider", "webhook_id"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

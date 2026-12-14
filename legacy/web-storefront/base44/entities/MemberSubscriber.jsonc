@@ -1,0 +1,137 @@
+{
+  "name": "MemberSubscriber",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "inner_circle",
+        "otf_member",
+        "certified_finest",
+        "legacy_dropbox",
+        "elite_vault"
+      ],
+      "default": "inner_circle"
+    },
+    "notify_drops": {
+      "type": "boolean",
+      "default": true
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Additional information about the member"
+    },
+    "member_user_id": {
+      "type": "string"
+    },
+    "membership_status": {
+      "type": "string",
+      "enum": [
+        "free",
+        "active"
+      ]
+    },
+    "membership_verified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "membership_valid_until": {
+      "type": "string"
+    },
+    "stripe_customer_id": {
+      "type": "string"
+    },
+    "stripe_subscription_id": {
+      "type": "string"
+    },
+    "shopify_customer_id": {
+      "type": "string"
+    },
+    "shopify_membership_tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "member_1499",
+        "member_25",
+        "member_50",
+        "elite_100"
+      ]
+    },
+    "shopify_sync_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "synced",
+        "blocked"
+      ]
+    },
+    "shopify_sync_error": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "shopify_synced_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "$and": [
+        {
+          "$or": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        },
+        {
+          "$or": [
+            {
+              "data.member_user_id": "{{user.id}}"
+            },
+            {
+              "data.email": "{{user.email}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

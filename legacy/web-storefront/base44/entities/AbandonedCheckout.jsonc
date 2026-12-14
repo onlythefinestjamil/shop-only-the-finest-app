@@ -1,0 +1,48 @@
+{
+  "name": "AbandonedCheckout",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Customer email"
+    },
+    "name": {
+      "type": "string",
+      "description": "Customer name"
+    },
+    "line_items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Cart items at time of checkout initiation"
+    },
+    "cart_total": {
+      "type": "number",
+      "description": "Total cart value"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "abandoned"
+      ],
+      "default": "pending",
+      "description": "pending = in checkout, completed = purchased, abandoned = triggered Klaviyo flow"
+    },
+    "klaviyo_triggered": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the Klaviyo abandoned cart flow has been triggered"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Notes about the abandoned checkout session"
+    }
+  },
+  "required": [
+    "email"
+  ]
+}

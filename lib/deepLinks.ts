@@ -28,10 +28,28 @@ export const STATIC_ROUTES = [
   '/legal',
   '/orders',
   '/viewer',
+  '/collections',
+  '/shipping-policy',
+  '/return-policy',
+  '/refund-policy',
+  '/privacy-policy',
+  '/terms-of-service',
 ] as const;
 
 /** https paths Apple and Play should claim. In-app-only screens stay on the custom scheme. */
-export const UNIVERSAL_PREFIXES = ['/auth', '/product', '/products', '/collections', '/cart'] as const;
+export const UNIVERSAL_PREFIXES = [
+  '/auth',
+  '/product',
+  '/products',
+  '/collections',
+  '/cart',
+  '/membership',
+  '/shipping-policy',
+  '/return-policy',
+  '/refund-policy',
+  '/privacy-policy',
+  '/terms-of-service',
+] as const;
 
 export function resolveDeepLink(raw: string, socialSignIn = socialSignInEnabled()): string | null {
   let url: URL;

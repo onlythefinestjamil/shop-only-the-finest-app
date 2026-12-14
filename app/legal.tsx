@@ -8,7 +8,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
-import { config } from '../lib/config';
 import { copy } from '../lib/copy';
 import { accountDeletionMailto } from '../lib/accountDeletion';
 import { Button } from '../components/Button';
@@ -17,10 +16,6 @@ export default function LegalScreen() {
   const theme = useTheme();
   const router = useRouter();
   const s = styles(theme);
-
-  const open = (url: string) => {
-    Linking.openURL(url).catch(() => Alert.alert(copy.legal.unableTitle, copy.legal.unableBody));
-  };
 
   const deleteAccount = () => {
     Linking.openURL(accountDeletionMailto()).catch(() => Alert.alert(copy.legal.unableTitle, copy.contact.mailFailed));
@@ -38,8 +33,11 @@ export default function LegalScreen() {
       <ScrollView contentContainerStyle={s.content}>
         <Text style={s.title}>{copy.legal.title}</Text>
         <Text style={s.body}>{copy.legal.body}</Text>
-        <Button label={copy.legal.privacy} icon="shield-checkmark" onPress={() => open(config.privacyPolicyUrl)} />
-        <Button label={copy.legal.terms} icon="document-text" variant="secondary" onPress={() => open(config.termsUrl)} style={{ marginTop: 10 }} />
+        <Button label={copy.legal.privacy} icon="shield-checkmark" onPress={() => router.push('/privacy-policy')} />
+        <Button label={copy.legal.terms} icon="document-text" variant="secondary" onPress={() => router.push('/terms-of-service')} style={{ marginTop: 10 }} />
+        <Button label="Shipping" icon="boat" variant="secondary" onPress={() => router.push('/shipping-policy')} style={{ marginTop: 10 }} />
+        <Button label="Returns" icon="return-down-back" variant="secondary" onPress={() => router.push('/return-policy')} style={{ marginTop: 10 }} />
+        <Button label="Refunds" icon="card" variant="secondary" onPress={() => router.push('/refund-policy')} style={{ marginTop: 10 }} />
 
         <Text style={s.section}>{copy.legal.deleteSection}</Text>
         <Text style={s.body}>{copy.legal.deleteBody}</Text>

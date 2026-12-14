@@ -40,6 +40,11 @@ export function sortProducts(products: ShopifyProduct[], sort: SortKey): Shopify
   return next;
 }
 
+/** Collection tiles for Juke The Movement and Athos merch stay off this shop. */
+export function isHiddenCollectionTile(handle: string, title: string): boolean {
+  return /juke|athos/i.test(`${handle} ${title}`);
+}
+
 /** Configured chips, plus any collection name the live catalog added. */
 export function collectionChips(products: ShopifyProduct[]): ShopCollection[] {
   const known = new Set(SHOP_COLLECTIONS.flatMap((item) => [item.handle, item.title.toLowerCase()]));
@@ -49,9 +54,10 @@ export function collectionChips(products: ShopifyProduct[]): ShopCollection[] {
     if (!title || known.has(title.toLowerCase())) continue;
     const handle = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
     if (!handle || known.has(handle) || extra.has(handle)) continue;
+    if (isHiddenCollectionTile(handle, title)) continue;
     extra.set(handle, { handle, title, match: [title.toLowerCase()] });
   }
-  return [...SHOP_COLLECTIONS, ...extra.values()];
+  return [...SHOP_COLLECTIONS, ...extra.values()].filter((item) => !isHiddenCollectionTile(item.handle, item.title));
 }
 
 /** Other products that share a collection or product type. */

@@ -1,6 +1,6 @@
 # Inner Circle receipt confirmation
 
-The app sells Inner Circle with in-app purchase (`expo-iap`). It does not sell membership on the web. Product ids are placeholders in `lib/config.ts`:
+Shared membership is the website's Stripe subscription. See `docs/backend/membership-stripe.md`. Store billing below is optional and off (`MEMBERSHIP_IAP`). It must not run until a server maps the receipt onto the same member row. Product ids are placeholders in `lib/config.ts`:
 
 - `com.onlythefinest.shop.membership.inner_circle`
 - `com.onlythefinest.shop.membership.member`

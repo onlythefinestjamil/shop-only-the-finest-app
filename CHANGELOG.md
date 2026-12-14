@@ -22,7 +22,7 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 - Account deletion is a mail request on Profile → Settings and under Privacy and terms. The app does not call Base44 `User.delete`.
 - CI runs gitleaks and `npm audit` at high or critical. Dependabot checks npm and GitHub Actions weekly.
 - Order history is a Customer Account API scaffold with placeholder shop and client ids. It does not call the network.
-- Inner Circle is in-app purchase only, with placeholder product ids. A store receipt does not unlock a tier. A store product that is not one of the five ids is ignored.
+- Membership is the website's Stripe subscription. Expo web calls the same functions. A US storefront opens Stripe Checkout in the browser. Store billing stays in the repo and does not run, so it cannot sell a second subscription.
 
 ### Shop screens
 

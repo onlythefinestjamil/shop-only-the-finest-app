@@ -1,0 +1,44 @@
+{
+  "name": "AffiliateOrder",
+  "type": "object",
+  "properties": {
+    "affiliate_id": {
+      "type": "string"
+    },
+    "ref_code": {
+      "type": "string"
+    },
+    "discount_code": {
+      "type": "string"
+    },
+    "shopify_order_id": {
+      "type": "string",
+      "description": "Shopify order ID for deduplication"
+    },
+    "order_amount": {
+      "type": "number"
+    },
+    "commission_amount": {
+      "type": "number"
+    },
+    "attribution": {
+      "type": "string",
+      "enum": [
+        "referral_link",
+        "discount_code",
+        "both"
+      ],
+      "default": "discount_code"
+    },
+    "paid": {
+      "type": "boolean",
+      "default": false
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "affiliate_id"
+  ]
+}

@@ -6,7 +6,7 @@ This build does not create an account. Shoppers browse and check out as guests. 
 
 1. Open Shop. The first launch shows a short welcome, then the catalog.
 2. Open a product, pick options, and add it to the cart.
-3. Checkout opens Shopify inside the app for physical goods. Inner Circle is an in-app subscription. The products are not in App Store Connect yet, so Subscribe stays disabled and nothing is charged.
+3. Checkout opens Shopify inside the app for physical goods. Membership is the same Stripe subscription as shoponlythefinest.com. On the US storefront the app links out to Stripe Checkout or to the website membership page. It does not charge a separate in-app subscription.
 4. Profile is Settings. Request account deletion is on that screen. The same request is under Privacy and terms.
 
 ## Sign-in
@@ -15,7 +15,16 @@ Social and Base44 sign-in stay behind `SOCIAL_SIGN_IN` in `lib/launchFlags.ts`, 
 
 ## Payments
 
-Physical products use the Shopify checkout WebView. That is the existing store checkout, not an in-app purchase. Inner Circle subscriptions use StoreKit once the product ids in `lib/config.ts` exist. Until then the app does not charge. Juke The Movement merch is not in this app.
+Physical products use the Shopify checkout WebView. That is the existing store checkout for physical goods, not an in-app purchase.
+
+Membership is a digital subscription shared with shoponlythefinest.com. The US storefront shows an external link to Stripe Checkout (or to the website membership page, which starts that same Checkout). Guideline 3.1.1(a) does not require an External Purchase Link entitlement for buttons and links on the United States storefront. The link is hidden when the storefront country is missing or is not US. No separate auto-renewable subscription is offered in this build, because a store subscription would not be the same Stripe membership. Jamil has not enrolled the Play external-content-links program from this repo. Juke The Movement merch is not in this app.
+
+## External membership link
+
+- Where: Membership.
+- US storefront: "Continue to Stripe" leaves the app for Stripe Checkout, or opens https://shoponlythefinest.com/membership when the app has no website session.
+- Other storefronts: the buttons stay disabled and the screen says checkout is limited to the US storefront.
+- The app does not unlock a tier from the return URL alone. Status comes from the website account.
 
 ## Account deletion
 

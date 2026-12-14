@@ -1,0 +1,228 @@
+# Excluded paths
+
+Source tree: `onlythefinestjamil/only-the-finest-app` at `621a6e2e87c074a8abc6ea91651e03a7c0523e11` (`fix/launch-2027`). Read-only copy. No secret values are recorded here.
+
+No file from the requested copy set was dropped for a secret. Stripe price references in the copied files are secret names (`STRIPE_PRICE_*`), not price id values. `.env.example` was saved as `ENV-NAMES.example` because its values are empty except `VITE_ANALYTICS_DEBUG=false`, a boolean placeholder.
+
+Skipped blobs: 220.
+
+- `.gitignore` — not in the requested copy set
+- `GODIVA_OTF_APP_STATUS.md` — business-private status note
+- `GODIVA_OTF_IMPLEMENTATION_BACKLOG.md` — business-private backlog
+- `OTF_APP_STATUS.md` — business-private status note
+- `OTF_STAGING_CHECKOUT_RETURN_CONTRACT.md` — business-private staging contract
+- `README.md` — not in the requested copy set
+- `components.json` — not in the requested copy set
+- `e2e/mockBackend.js` — e2e/ explicitly excluded
+- `e2e/routes.axe.spec.js` — e2e/ explicitly excluded
+- `e2e/smoke.spec.js` — e2e/ explicitly excluded
+- `eslint.config.js` — not in the requested copy set
+- `index.html` — not in the requested copy set
+- `jsconfig.json` — not in the requested copy set
+- `package-lock.json` — explicitly excluded package manifest
+- `package.json` — explicitly excluded package manifest
+- `playwright.config.js` — not in the requested copy set
+- `postcss.config.js` — not in the requested copy set
+- `public/apple-touch-icon.png` — public binary, not vendored
+- `public/icon-192.png` — public binary, not vendored
+- `public/icon-512.png` — public binary, not vendored
+- `public/manifest.json` — public/ not in the requested copy set
+- `public/otf-icon.svg` — public/ not in the requested copy set
+- `public/robots.txt` — public/ not in the requested copy set
+- `public/sitemap.xml` — public/ not in the requested copy set
+- `public/sw.js` — public/ not in the requested copy set
+- `scripts/bundle-budget.mjs` — not in the requested copy set
+- `src/App.jsx` — Vite UI is being ported separately, not vendored
+- `src/CRAWLABILITY_GEO_GUIDE.md` — Vite UI is being ported separately, not vendored
+- `src/DNS_HEADLESS_SHOPIFY_SETUP.md` — Vite UI is being ported separately, not vendored
+- `src/DNS_SPF_DMARC_SETUP.md` — Vite UI is being ported separately, not vendored
+- `src/GA4_SETUP_GUIDE.md` — Vite UI is being ported separately, not vendored
+- `src/META_PIXEL_SETUP.md` — Vite UI is being ported separately, not vendored
+- `src/MOBILE_PERFORMANCE_OPTIMIZATION.md` — Vite UI is being ported separately, not vendored
+- `src/PAGESPEED_OPTIMIZATION.md` — Vite UI is being ported separately, not vendored
+- `src/SHOPIFY_CUSTOM_DOMAIN_DNS_SETUP.md` — Vite UI is being ported separately, not vendored
+- `src/STATIC_CONTENT_AUDIT.md` — Vite UI is being ported separately, not vendored
+- `src/api/base44Client.js` — Vite UI is being ported separately, not vendored
+- `src/components/AdminGate.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/AnalyticsConsent.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/AuthLayout.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ErrorBoundary.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ProtectedRoute.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/UserNotRegisteredError.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/admin/SalesSummaryCards.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/admin/SalesTrendChart.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/admin/TopCustomersTable.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/admin/TopProductsTable.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/design/AIDesignTool.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/design/CollectionsDesigner.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/design/CustomMerchBuilder.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/design/DesignGallery.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/design/PrintOnDemandPreview.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/AffiliateDashboardCard.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/AmbassadorQuickStats.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/BambooTeaser.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/BrandStory.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/CartDrawer.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/CartUpsells.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/CatalogFilters.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/CheckoutTransition.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/CollectionHero.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/CollectionsGrid.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/ComingSoonDrops.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/DynamicProductGrid.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/FeaturedCollections.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/GlobalSearch.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/HomeCollectionsPreview.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/HomeLookbookPreview.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/HomeMembershipPreview.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/LegalLayout.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/LiveVisitorCounter.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/MarqueeBar.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/MembersDrops.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/NewsletterModal.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/OTFFooter.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/OTFHero.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/OTFNavbar.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/OptimizedImage.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/PromoSection.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/PromotionBanner.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/QuickViewModal.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/RecentlyViewed.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/RelatedProducts.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/ShopTheLook.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/SizeGuide.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/SizingGuideModal.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/SizingRecommendation.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/StaticCollectionsGrid.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/StockUrgency.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/StylingAssistant.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/Testimonials.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/TrustBar.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/WishlistButton.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/ActivePerksCard.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/AdminDashboardMetrics.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/ExclusiveDropCard.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/MembershipBadge.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/QuarterlyBoxCountdown.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/QuarterlyBoxTracker.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/ReferralWidget.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/SpendingHistory.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/StatsRow.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/otf/dashboard/TierProgressCard.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/accordion.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/alert-dialog.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/alert.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/aspect-ratio.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/avatar.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/badge.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/breadcrumb.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/button.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/calendar.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/card.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/carousel.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/chart.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/checkbox.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/collapsible.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/command.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/context-menu.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/dialog.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/drawer.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/dropdown-menu.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/form.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/hover-card.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/input-otp.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/input.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/label.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/menubar.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/navigation-menu.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/pagination.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/popover.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/progress.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/radio-group.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/resizable.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/scroll-area.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/select.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/separator.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/sheet.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/sidebar.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/skeleton.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/slider.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/sonner.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/switch.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/table.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/tabs.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/textarea.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/toast.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/toaster.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/toggle-group.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/toggle.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/tooltip.jsx` — Vite UI is being ported separately, not vendored
+- `src/components/ui/use-toast.jsx` — Vite UI is being ported separately, not vendored
+- `src/hooks/use-mobile.jsx` — Vite UI is being ported separately, not vendored
+- `src/hooks/useAffiliate.js` — Vite UI is being ported separately, not vendored
+- `src/hooks/useCart.jsx` — Vite UI is being ported separately, not vendored
+- `src/hooks/useCurrency.jsx` — Vite UI is being ported separately, not vendored
+- `src/hooks/useDialogBehavior.js` — Vite UI is being ported separately, not vendored
+- `src/hooks/usePageTitle.js` — Vite UI is being ported separately, not vendored
+- `src/hooks/usePageTracking.js` — Vite UI is being ported separately, not vendored
+- `src/hooks/useRecentlyViewed.js` — Vite UI is being ported separately, not vendored
+- `src/hooks/useSEO.js` — Vite UI is being ported separately, not vendored
+- `src/hooks/useVisitCounter.js` — Vite UI is being ported separately, not vendored
+- `src/hooks/useWishlist.js` — Vite UI is being ported separately, not vendored
+- `src/index.css` — Vite UI is being ported separately, not vendored
+- `src/lib/AuthContext.jsx` — Vite UI is being ported separately, not vendored
+- `src/lib/PageNotFound.jsx` — Vite UI is being ported separately, not vendored
+- `src/lib/affiliateUtils.js` — Vite UI is being ported separately, not vendored
+- `src/lib/analyticsConsent.js` — Vite UI is being ported separately, not vendored
+- `src/lib/app-params.js` — Vite UI is being ported separately, not vendored
+- `src/lib/checkoutVerification.js` — Vite UI is being ported separately, not vendored
+- `src/lib/designerSession.js` — Vite UI is being ported separately, not vendored
+- `src/lib/errorReport.js` — Vite UI is being ported separately, not vendored
+- `src/lib/formError.js` — Vite UI is being ported separately, not vendored
+- `src/lib/gtmGA4.js` — Vite UI is being ported separately, not vendored
+- `src/lib/memberLogin.js` — Vite UI is being ported separately, not vendored
+- `src/lib/metaPixel.js` — Vite UI is being ported separately, not vendored
+- `src/lib/query-client.js` — Vite UI is being ported separately, not vendored
+- `src/lib/routeMeta.js` — Vite UI is being ported separately, not vendored
+- `src/lib/shopifyService.js` — Vite UI is being ported separately, not vendored
+- `src/lib/shopifyVariants.js` — Vite UI is being ported separately, not vendored
+- `src/lib/utils.js` — Vite UI is being ported separately, not vendored
+- `src/main.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/AffiliateAdmin.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/AffiliateDashboard.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Ambassador.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/AmbassadorRedirect.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/AmbassadorStats.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Catalog.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Checkout.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/CollectionDetail.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Collections.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/DesignStudio.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Favorites.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Home.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/InnerCircle.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Lookbook.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/MemberProfile.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/MemberReferralDashboard.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/Membership.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/MyOrders.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/OAuthConsent.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/OrderConfirmed.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/OrderTracking.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/ProductDetail.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/ReferralAnalytics.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/SalesDashboard.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/AboutUs.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/ContactUs.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/FAQ.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/PrivacyPolicy.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/RefundPolicy.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/ReturnPolicy.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/ShippingPolicy.jsx` — Vite UI is being ported separately, not vendored
+- `src/pages/legal/TermsOfService.jsx` — Vite UI is being ported separately, not vendored
+- `src/types/globals.d.ts` — Vite UI is being ported separately, not vendored
+- `src/utils/index.ts` — Vite UI is being ported separately, not vendored
+- `tailwind.config.js` — not in the requested copy set
+- `tsconfig.e2e.json` — not in the requested copy set
+- `vite.config.js` — not in the requested copy set
+- `vitest.config.js` — not in the requested copy set

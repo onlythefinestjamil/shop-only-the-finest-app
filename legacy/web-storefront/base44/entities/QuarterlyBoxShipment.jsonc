@@ -1,0 +1,62 @@
+{
+  "name": "QuarterlyBoxShipment",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Member email (foreign key to MemberSubscriber)"
+    },
+    "box_quarter": {
+      "type": "string",
+      "description": "Quarter identifier, e.g., Q1-2026"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "preparing",
+        "shipped",
+        "in_transit",
+        "delivered"
+      ],
+      "default": "preparing",
+      "description": "Current shipment status"
+    },
+    "shipped_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the box was shipped"
+    },
+    "estimated_delivery": {
+      "type": "string",
+      "format": "date",
+      "description": "Estimated delivery date"
+    },
+    "tracking_number": {
+      "type": "string",
+      "description": "Carrier tracking number"
+    },
+    "carrier": {
+      "type": "string",
+      "enum": [
+        "UPS",
+        "FedEx",
+        "USPS"
+      ],
+      "description": "Shipping carrier"
+    },
+    "delivered_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the box was delivered"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Additional shipping notes"
+    }
+  },
+  "required": [
+    "email",
+    "box_quarter"
+  ]
+}
