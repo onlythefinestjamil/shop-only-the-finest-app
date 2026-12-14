@@ -12,8 +12,8 @@
       "bundleIdentifier": "com.onlythefinest.shop",
       "buildNumber": "1",
       "associatedDomains": [
-        "applinks:www.shoponlythefinest.com",
-        "applinks:shoponlythefinest.com"
+        "applinks:shoponlythefinest.com",
+        "applinks:www.shoponlythefinest.com"
       ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false

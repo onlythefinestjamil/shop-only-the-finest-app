@@ -1,10 +1,7 @@
 /**
- * App catalog and checkout go to the Shopify Storefront API for the
- * Only The Finest Headless channel. The website and its Base44 functions
- * are not called and are not changed.
- *
- * The public token is EXPO_PUBLIC_SHOPIFY_STOREFRONT_TOKEN, set in EAS.
- * It is never committed. A missing token falls back to the sample catalog.
+ * Catalog and checkout go through the website's Base44 functions.
+ * The Storefront token stays on that server. STOREFRONT_DIRECT is off,
+ * so this app does not call Shopify with its own token.
  */
 
 import {
@@ -16,6 +13,10 @@ import {
 } from './catalogMapping';
 import { SHOP_DOMAIN } from './config';
 import { cartPermalink, sanitizeDiscountCode, withDiscountQuery } from './discount';
+import { catalogRecords, collectionRecords, mergeCatalogRecords, productRecord, unwrapFunctionData } from './base44Catalog';
+import { getBase44Client } from './base44';
+import { adminCatalogProxyEnabled, directStorefrontEnabled } from './launchFlags';
+import { withRetry } from './retry';
 import {
   createStorefrontCheckoutUrl,
   fetchStorefrontCatalog,
@@ -25,7 +26,6 @@ import {
 } from './storefront';
 import { parseCheckoutUrl } from './externalParse';
 import rawSeedCatalog from './seedCatalog.json';
-import { adminCatalogProxyEnabled } from './launchFlags';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -184,13 +184,36 @@ export function filterCatalog(catalog: ShopifyProduct[], query?: string, collect
   return list;
 }
 
+function visibleProducts(records: Record<string, unknown>[]): ShopifyProduct[] {
+  return records
+    .map((record) => mapServerProduct(record))
+    .filter((product) => !isHiddenFromShop(product));
+}
+
 export async function fetchProducts(query?: string, collection?: string): Promise<ShopifyProduct[] | null> {
   if (adminCatalogProxyEnabled()) return null;
-  const token = storefrontToken();
-  if (!token) return null;
+  if (directStorefrontEnabled()) {
+    const token = storefrontToken();
+    if (!token) return null;
+    try {
+      const catalog = await fetchStorefrontCatalog(token);
+      const visible = catalog.filter((product) => !isHiddenFromShop(product));
+      return visible.length > 0 ? filterCatalog(visible, query, collection) : null;
+    } catch {
+      return null;
+    }
+  }
   try {
-    const catalog = await fetchStorefrontCatalog(token);
-    const visible = catalog.filter((product) => !isHiddenFromShop(product));
+    const client = getBase44Client();
+    const list = await withRetry(() => client.functions.invoke('getShopifyProducts', { query: query ?? '', first: 250 }));
+    let records = catalogRecords(list);
+    try {
+      const collections = await client.functions.invoke('getShopifyCollections', { first: 50 });
+      records = mergeCatalogRecords(records, collectionRecords(collections));
+    } catch {
+      // The thin product list still browses. Variants stay empty until collections respond.
+    }
+    const visible = visibleProducts(records);
     return visible.length > 0 ? filterCatalog(visible, query, collection) : null;
   } catch {
     return null;
@@ -198,18 +221,30 @@ export async function fetchProducts(query?: string, collection?: string): Promis
 }
 
 export async function fetchProductByHandle(handle: string): Promise<ShopifyProduct | null> {
-  const token = storefrontToken();
-  if (!token || isHiddenFromShop({ handle })) return null;
+  if (isHiddenFromShop({ handle })) return null;
+  if (directStorefrontEnabled()) {
+    const token = storefrontToken();
+    if (!token) return null;
+    try {
+      return await fetchStorefrontProductByHandle(handle, token);
+    } catch {
+      return null;
+    }
+  }
   try {
-    return await fetchStorefrontProductByHandle(handle, token);
+    const result = await getBase44Client().functions.invoke('getShopifyProductByHandle', { handle });
+    const record = productRecord(result);
+    if (!record) return null;
+    const product = mapServerProduct(record);
+    return isHiddenFromShop(product) ? null : product;
   } catch {
     return null;
   }
 }
 
 /**
- * Storefront cart checkout. The in-app browser opens checkoutUrl.
- * A missing token or a refused cart falls back to the storefront permalink.
+ * Checkout through the website's createCheckout function.
+ * A refused cart falls back to the storefront permalink.
  * The bare shop homepage is not reported as a checkout.
  */
 export async function createCheckoutUrl(
@@ -219,15 +254,33 @@ export async function createCheckoutUrl(
   const items = lineItems.filter((line) => line.variantId && line.quantity > 0);
   if (items.length === 0) return null;
   const code = discountCode ? sanitizeDiscountCode(discountCode) : null;
-  const token = storefrontToken();
-  if (token) {
-    try {
-      const checkoutUrl = await createStorefrontCheckoutUrl(items, code, token);
-      const url = parseCheckoutUrl({ checkoutUrl });
-      if (url) return withDiscountQuery(url, code);
-    } catch {
-      // fall through to the cart permalink
+  if (directStorefrontEnabled()) {
+    const token = storefrontToken();
+    if (token) {
+      try {
+        const checkoutUrl = await createStorefrontCheckoutUrl(items, code, token);
+        const url = parseCheckoutUrl({ checkoutUrl });
+        if (url) return withDiscountQuery(url, code);
+      } catch {
+        // fall through to the cart permalink
+      }
     }
+    return cartPermalink(items, code, SHOP_DOMAIN);
+  }
+  try {
+    const result = await withRetry(() => getBase44Client().functions.invoke('createCheckout', { lineItems: items }));
+    const url = parseCheckoutUrl(unwrapFunctionData(result));
+    if (url) {
+      // Live createCheckout ignores discountCode. A code is applied on the
+      // returned URL when that URL accepts it, and checkout still opens when it does not.
+      try {
+        return withDiscountQuery(url, code);
+      } catch {
+        return url;
+      }
+    }
+  } catch {
+    // The permalink still needs a numeric variant id. The Base44 cart is preferred.
   }
   return cartPermalink(items, code, SHOP_DOMAIN);
 }

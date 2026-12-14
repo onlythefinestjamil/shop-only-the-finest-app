@@ -29,6 +29,21 @@ export default function ProfileScreen() {
     Linking.openURL(accountDeletionMailto()).catch(() => Alert.alert(copy.legal.unableTitle, copy.contact.mailFailed));
   };
 
+  const deleteSignedIn = () => {
+    Alert.alert(copy.legal.deleteSection, copy.legal.deleteConfirm, [
+      { text: copy.legal.cancel, style: 'cancel' },
+      {
+        text: copy.profile.deleteRequest,
+        style: 'destructive',
+        onPress: () => {
+          auth.deleteAccount().catch((error: unknown) => {
+            Alert.alert(copy.legal.unableTitle, auth.error ?? (error instanceof Error ? error.message : copy.legal.unableBody));
+          });
+        },
+      },
+    ]);
+  };
+
   const handleLogout = async () => {
     await auth.logout();
   };
@@ -94,7 +109,7 @@ export default function ProfileScreen() {
               variant="secondary"
               onPress={() => theme.setMode(theme.mode === 'dark' ? 'light' : 'dark')}
             />
-            <Button label={copy.profile.deleteRequest} icon="mail" variant="secondary" onPress={requestDeletion} />
+            <Button label={copy.profile.deleteRequest} icon="trash" variant="secondary" onPress={deleteSignedIn} />
             <Button label={copy.profile.signOut} icon="log-out-outline" variant="ghost" onPress={handleLogout} />
           </View>
         </ScrollView>
@@ -105,11 +120,13 @@ export default function ProfileScreen() {
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 96, paddingHorizontal: 20 }}>
       <Text style={s.eyebrowCenter}>ONLY THE FINEST</Text>
-      <Text style={s.authTitle}>Shop as a guest</Text>
+      <Text style={s.authTitle}>Your account</Text>
       {catalog.error ? <Text style={[s.authSub, { color: theme.warning }]}>{catalog.error}</Text> : null}
+      {auth.error ? <Text style={[s.authSub, { color: theme.warning }]}>{auth.error}</Text> : null}
       <Text style={s.authSub}>
-        Browse and check out without an account. This app does not create a sign-in. Purchases happen in Shopify checkout.
+        Sign in with the same shoponlythefinest.com account. Checkout uses the website Base44 cart. Google, Apple, and Facebook buttons stay off.
       </Text>
+      <Button label={copy.profile.signIn} icon="log-in-outline" onPress={() => { auth.loginHosted().catch(() => {}); }} style={{ marginTop: 16 }} />
       <Text style={s.settingsLabel}>{copy.profile.settings}</Text>
       <Button
         label={theme.mode === 'dark' ? copy.profile.light : copy.profile.dark}

@@ -115,7 +115,23 @@ export function canonicalAppOrigin(appBaseUrl: string): string {
   return `${url.protocol}//${host}`;
 }
 
-/** Login URL for a later flag-on build. The return is the app scheme, not the website /auth page. */
+/**
+ * Same login URL the website SDK builds: `{appBaseUrl}/login?from_url=`.
+ * The return is https on /auth, not a custom scheme. Base44 rejects custom
+ * schemes as "Invalid redirect domain". `state` is on that return URL and
+ * must be echoed back; a missing or different state is refused.
+ */
+/** Apex serves the live association file. www redirects there, so the return stays on the apex. */
+export const HOSTED_AUTH_RETURN = 'https://shoponlythefinest.com/auth';
+
+export function buildHostedLoginUrl(appBaseUrl: string, state: string): string {
+  if (!/^[0-9a-f]{32}$/.test(state)) throw new Error('Sign-in needs a per-attempt state.');
+  const returnUrl = `${HOSTED_AUTH_RETURN}?state=${encodeURIComponent(state)}`;
+  const base = appBaseUrl.replace(/\/$/, '');
+  return `${base}/login?from_url=${encodeURIComponent(returnUrl)}`;
+}
+
+/** Provider login URL. The app does not open this while SOCIAL_SIGN_IN is off. */
 export function buildSocialLoginUrl(appBaseUrl: string, appId: string, provider: SocialProviderName, state: string): string {
   if (!/^[0-9a-f]{32}$/.test(state)) throw new Error('Social sign-in needs a per-attempt state.');
   const origin = canonicalAppOrigin(appBaseUrl);

@@ -1,6 +1,6 @@
 # Inner Circle receipt confirmation
 
-Shared membership is the website's Stripe subscription. See `docs/backend/membership-stripe.md`. Store billing below is optional and off (`MEMBERSHIP_IAP`). It must not run until a server maps the receipt onto the same member row. Product ids are placeholders in `lib/config.ts`:
+Shared membership is the website's Stripe subscription (`createStripeCheckout` and `membershipAccount`). `confirmMembershipReceipt` is not on the live Base44 app. `MEMBERSHIP_RECEIPT` is `off`, and the app does not call that function. Store billing below is optional and off (`MEMBERSHIP_IAP`). Product ids are placeholders in `lib/config.ts`:
 
 - `com.onlythefinest.shop.membership.inner_circle`
 - `com.onlythefinest.shop.membership.member`

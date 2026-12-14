@@ -142,7 +142,7 @@ export const copy = {
     deleteQ: 'Can I delete my account?',
     deleteA: 'Yes. Open Profile, then Settings, then Request account deletion. The same request is under Privacy and terms. This app does not create an account. The request goes to support by email.',
     shippingQ: 'Where are shipping and returns?',
-    shippingA: 'Shipping, returns, and refunds are in the app under Privacy and terms. Free shipping starts at the threshold shown in the cart.',
+    shippingA: 'Shipping, returns, and refunds are in the app under Privacy and terms. An approved refund goes back to the original payment method within 10 business days. Free shipping starts at the threshold shown in the cart.',
   },
   studio: {
     title: 'Design Studio',
@@ -151,11 +151,15 @@ export const copy = {
   },
   orders: {
     title: 'Order history',
-    body: 'Purchases still go through Shopify checkout. This list stays empty until order history is connected.',
+    body: 'These are the Shopify orders for this account.',
+    empty: 'No orders yet.',
+    signIn: 'Sign in to see orders for your shoponlythefinest.com account.',
+    unavailable: 'Order history is unavailable right now.',
+    failed: 'Orders could not be loaded. Try again in a moment.',
     tracking: 'Carrier tracking is not connected yet.',
-    detailTitle: 'Tracking is not connected',
-    detailBody: 'This order cannot be loaded yet. Checkout still works.',
-    customerAccount: 'Order history will read the Shopify Customer Account API. The shop id and client id are still placeholders, so this screen does not call the network.',
+    detailTitle: 'Order',
+    detailBody: 'This order is not in the list for this account.',
+    customerAccount: 'Order history reads the Shopify orders for the signed-in account.',
   },
   legal: {
     eyebrow: 'Legal',

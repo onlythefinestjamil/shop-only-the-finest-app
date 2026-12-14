@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import { FREE_SHIPPING_THRESHOLD } from '../lib/config';
+import { copy } from '../lib/copy';
 import { metaForPath } from '../lib/pageMeta';
 import { STORE_POLICIES } from '../lib/policies';
 import {
@@ -100,6 +101,13 @@ test('ported policies and web titles cover the storefront pages', () => {
   ]);
   const shipping = STORE_POLICIES[0].blocks.map((block) => block.text).join(' ');
   assert.match(shipping, new RegExp(String(FREE_SHIPPING_THRESHOLD)));
+  const refundText = STORE_POLICIES.filter((policy) => policy.path === '/return-policy' || policy.path === '/refund-policy')
+    .flatMap((policy) => policy.blocks.map((block) => block.text))
+    .join(' ');
+  assert.match(refundText, /within 10 business days/);
+  assert.equal(refundText.includes('5–7'), false);
+  assert.equal(refundText.includes('5-7'), false);
+  assert.match(copy.faq.shippingA, /10 business days/);
   assert.equal(shipping.toLowerCase().includes('juke'), false);
   assert.equal(metaForPath('/membership').title.includes('Membership'), true);
   assert.equal(metaForPath('/collections/essentials').title.includes('Collections'), true);
