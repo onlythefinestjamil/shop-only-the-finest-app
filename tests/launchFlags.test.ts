@@ -9,12 +9,16 @@ import {
   EXTERNAL_MEMBERSHIP_CHECKOUT,
   MEMBERSHIP_CHECKOUT,
   MEMBERSHIP_IAP,
+  MEMBERSHIP_RECEIPT,
   ORDER_TRACKING,
   PUSH_NOTIFICATIONS,
   SOCIAL_SIGN_IN,
+  STOREFRONT_DIRECT,
+  directStorefrontEnabled,
   adminCatalogProxyEnabled,
   favoritesSyncEnabled,
   membershipIapEnabled,
+  membershipReceiptEnabled,
   membershipPurchaseEnabled,
   orderTrackingReady,
   pushNotificationsEnabled,
@@ -37,6 +41,8 @@ function sourceFiles(dir: string): string[] {
 test('membership is the shared Stripe subscription and the catalog proxy stays unused', () => {
   assert.equal(MEMBERSHIP_CHECKOUT, 'stripe');
   assert.equal(MEMBERSHIP_IAP, 'off');
+  assert.equal(MEMBERSHIP_RECEIPT, 'off');
+  assert.equal(membershipReceiptEnabled(), false);
   assert.equal(EXTERNAL_MEMBERSHIP_CHECKOUT, 'us');
   assert.equal(membershipIapEnabled(), false);
   assert.equal(ADMIN_CATALOG_PROXY, 'leave-as-is');
@@ -48,6 +54,8 @@ test('membership is the shared Stripe subscription and the catalog proxy stays u
   assert.equal(favoritesSyncEnabled(), false);
   assert.equal(orderTrackingReady(), false);
   assert.equal(pushNotificationsEnabled(), false);
+  assert.equal(STOREFRONT_DIRECT, 'off');
+  assert.equal(directStorefrontEnabled(), false);
   assert.equal(SOCIAL_SIGN_IN, 'off');
   assert.equal(socialSignInEnabled({ EXPO_PUBLIC_SOCIAL_SIGN_IN: 'true' }), false);
   assert.equal(socialSignInEnvEnabled({}), false);

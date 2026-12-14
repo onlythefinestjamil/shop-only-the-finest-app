@@ -1,6 +1,6 @@
 # App Review notes
 
-This build does not create an account. Shoppers browse and check out as guests. There is no demo password in git.
+This build uses the same Base44 account as shoponlythefinest.com. There is no demo password in git.
 
 ## What the reviewer can do
 
@@ -11,7 +11,7 @@ This build does not create an account. Shoppers browse and check out as guests. 
 
 ## Sign-in
 
-Social and Base44 sign-in stay behind `SOCIAL_SIGN_IN` in `lib/launchFlags.ts`, which is `off`. The env name `EXPO_PUBLIC_SOCIAL_SIGN_IN` also stays unset. The guest launch does not show Google, Apple, Facebook, or email sign-in, and it does not open `/auth`.
+Profile → Sign In opens the website's Base44 hosted login (`/login?from_url=` an https `/auth` URL with a one-time state). Google, Apple, and Facebook buttons stay off because `SOCIAL_SIGN_IN` is `off` and the website source does not list those providers. A custom-scheme return is not used for this login: Base44 rejects it. The token is accepted only from the auth session result, not from a deep link.
 
 ## Payments
 
@@ -28,4 +28,4 @@ Membership is a digital subscription shared with shoponlythefinest.com. The US s
 
 ## Account deletion
 
-Path: Profile → Settings → Request account deletion. The same control is at Profile → Privacy and terms → Delete account → Request account deletion. It opens a mail request to support@shoponlythefinest.com with the subject "Delete my Only The Finest account". The app does not call Base44 User.delete. The app does not create the account, so a website account is deleted when support acts on that email.
+Signed in: Profile → Settings → Request account deletion. That calls entities.User.delete and clears the session only after the server accepts it. Do not tighten User delete access on the live Base44 app. Signed out: Profile and Privacy and terms email support@shoponlythefinest.com. The app does not call confirmMembershipReceipt.

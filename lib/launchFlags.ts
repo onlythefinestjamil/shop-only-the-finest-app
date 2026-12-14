@@ -10,6 +10,8 @@
 export const MEMBERSHIP_CHECKOUT = 'stripe' as const;
 /** Optional non-US store path. Off until a server maps a receipt onto the same member row. */
 export const MEMBERSHIP_IAP = 'off' as const;
+/** Live Base44 has no confirmMembershipReceipt. The app does not call it. */
+export const MEMBERSHIP_RECEIPT = 'off' as const;
 /**
  * Native external checkout is limited to a US storefront.
  * Expo web always uses Stripe, the same way the website does.
@@ -23,9 +25,14 @@ export const ORDER_TRACKING = 'scaffold' as const;
 /** Drop alerts stay off until Jamil adds APNs/FCM keys. No keys are committed. */
 export const PUSH_NOTIFICATIONS = 'off' as const;
 /**
- * Social and Base44 sign-in stay off for the guest launch.
- * Juke uses the same default: nothing opens until EXPO_PUBLIC_SOCIAL_SIGN_IN is exactly true.
- * This launch also requires the constant to be `on`, so an env var alone cannot open /auth.
+ * Direct Storefront calls from the app stay off. The website's Base44
+ * functions hold the Storefront token. The app calls those functions.
+ */
+export const STOREFRONT_DIRECT = 'off' as const;
+/**
+ * Accounts use the website's Base44 hosted login. Google, Apple, and
+ * Facebook buttons stay off: the website source does not list those
+ * providers, and Sign in with Apple is not in that repo.
  */
 export const SOCIAL_SIGN_IN = 'off' as const;
 export const SOCIAL_SIGN_IN_ENV = 'EXPO_PUBLIC_SOCIAL_SIGN_IN';
@@ -42,6 +49,18 @@ export function membershipPurchaseEnabled(): boolean {
 /** True only when store billing is explicitly on. The default does not sell a second subscription. */
 export function membershipIapEnabled(): boolean {
   const decision: string = MEMBERSHIP_IAP;
+  return decision === 'on';
+}
+
+/** True only if a later build should call confirmMembershipReceipt. That function is not on live. */
+export function membershipReceiptEnabled(): boolean {
+  const decision: string = MEMBERSHIP_RECEIPT;
+  return decision === 'on';
+}
+
+/** True only if a later build should call Shopify with a token in the app. */
+export function directStorefrontEnabled(): boolean {
+  const decision: string = STOREFRONT_DIRECT;
   return decision === 'on';
 }
 

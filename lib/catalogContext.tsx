@@ -1,12 +1,13 @@
 /**
  * Catalog context — shared product catalog for Shop + Product Detail screens.
- * Loads from the Shopify Storefront API for the Only The Finest Headless channel. When that is
+ * Loads from the website's Base44 catalog functions. When those are
  * unavailable the sample catalog is shown and labeled; it is not sold as live stock.
  */
 
 import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from 'react';
 import { copy } from './copy';
 import { prefetchProductImages } from './images';
+import { isAthosMerch } from './athosCatalog';
 import { isJukeMerch } from './jukeCatalog';
 import { fetchProducts, SEED_PRODUCTS, type ShopifyProduct } from './shopify';
 
@@ -66,7 +67,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     };
   }, [applyCatalog]);
 
-  const visible = useMemo(() => products.filter((product) => !isJukeMerch(product)), [products]);
+  const visible = useMemo(
+    () => products.filter((product) => !isJukeMerch(product) && !isAthosMerch(product)),
+    [products],
+  );
 
   const value = useMemo<CatalogContextValue>(
     () => ({
