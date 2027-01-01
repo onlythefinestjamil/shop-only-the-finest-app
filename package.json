@@ -63,23 +63,26 @@
     "decode-uri-component": "file:../../packages/decode-uri-component",
     "engine.io-client": {
       ".": "6.6.9",
-      "ws": "8.23.2"
+      "ws": "8.23.4"
     },
     "@expo/cli": {
-      "ws": "8.23.2"
+      "ws": "8.23.4"
     },
     "metro": {
-      "ws": "7.5.15"
+      "ws": "7.5.16"
     },
     "react-native": {
-      "ws": "7.5.15"
+      "ws": "7.5.16"
     },
     "@react-native/dev-middleware": {
-      "ws": "7.5.15"
+      "ws": "7.5.16"
     },
     "react-devtools-core": {
-      "ws": "7.5.15"
-    }
+      "ws": "7.5.16"
+    },
+    "js-yaml": "4.4.0",
+    "node-forge": "1.7.0",
+    "domutils": "4.2.0"
   },
   "devDependencies": {
     "@expo/ngrok": "^4.1.3",
