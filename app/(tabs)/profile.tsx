@@ -17,6 +17,7 @@ import { rememberGuestReturn } from '../../lib/guestReturn';
 import { copy } from '../../lib/copy';
 import { displayMembershipTier } from '../../lib/membershipCatalog';
 import { config } from '../../lib/config';
+import { SocialLinks } from '../../components/SocialLinks';
 
 export default function ProfileScreen() {
   const theme = useTheme();
@@ -108,6 +109,7 @@ export default function ProfileScreen() {
             />
             <Button label={copy.profile.deleteRequest} icon="trash" variant="secondary" onPress={deleteSignedIn} />
             <Button label={copy.profile.signOut} icon="log-out-outline" variant="ghost" onPress={handleLogout} />
+            <SocialLinks />
           </View>
         </ScrollView>
       </View>
@@ -142,6 +144,7 @@ export default function ProfileScreen() {
       />
       <Button label={copy.profile.privacy} icon="shield-checkmark" variant="secondary" onPress={() => router.push('/legal')} style={{ marginTop: 12 }} />
       <GuestPrompt message="Sign in before deleting an account. Browsing stays open without one." returnTo="/profile" />
+      <SocialLinks />
       <Text style={s.authFooter}>
         By continuing you agree to the Only The Finest{' '}
         <Text style={s.footerLink} onPress={() => Linking.openURL(config.termsUrl).catch(() => {})}>Terms</Text>

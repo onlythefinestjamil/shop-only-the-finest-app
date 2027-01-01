@@ -1,6 +1,6 @@
 # Only The Finest — Mobile App
 
-Premium streetwear shop for **Only The Finest** (shoponlythefinest.com).
+Premium streetwear shop for **Only The Finest** (shoponlythefinest.com). Instagram is [@shoponlythefinest](https://www.instagram.com/shoponlythefinest/). TikTok and YouTube stay off this app: there is no verified Shop OTF account on those networks.
 Expo SDK 57, React Native, and expo-router. The catalog uses the Shopify Storefront API. Membership uses the website's Stripe functions. `npm run web` builds the same app for the browser.
 
 The live website still runs from `only-the-finest-app`. `legacy/web-storefront/` is a reference copy of that repo's Base44 backend and is not deployed from here.

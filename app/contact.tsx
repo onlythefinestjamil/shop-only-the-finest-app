@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
 import { copy } from '../lib/copy';
 import { Button } from '../components/Button';
+import { SocialLinks } from '../components/SocialLinks';
 
 const SUPPORT_EMAIL = 'support@shoponlythefinest.com';
 
@@ -31,6 +32,7 @@ export default function ContactScreen() {
           onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => Alert.alert(copy.contact.email, copy.contact.mailFailed))}
         />
         <Text style={s.email}>{SUPPORT_EMAIL}</Text>
+        <SocialLinks />
       </ScrollView>
     </SafeAreaView>
   );

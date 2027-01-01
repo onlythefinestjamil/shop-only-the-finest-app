@@ -23,6 +23,7 @@ import { iosKeyboardBehavior, searchEntry } from '../../lib/textEntry';
 import { track } from '../../lib/analytics';
 import { hitSlopFor } from '../../lib/a11y';
 import { PageMeta } from '../../components/PageMeta';
+import { SocialLinks } from '../../components/SocialLinks';
 
 export default function ShopScreen() {
   const theme = useTheme();
@@ -217,6 +218,9 @@ export default function ShopScreen() {
           ))}
         </View>
 
+        <View style={{ paddingHorizontal: 20 }}>
+          <SocialLinks />
+        </View>
         <Text style={s.footer}>{copy.shop.footer}</Text>
           </>
         }
