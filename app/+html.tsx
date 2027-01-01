@@ -12,6 +12,7 @@ export default function Root({ children }: PropsWithChildren) {
         <title>Only The Finest | Premium Streetwear</title>
         <meta name="description" content="Premium streetwear from Only The Finest. Shop the catalog, collections, and membership." />
         <meta name="theme-color" content="#0a0a0a" />
+        <meta name="twitter:site" content="@shoponlythefinest" />
         <ScrollViewStyleReset />
       </head>
       <body>{children}</body>

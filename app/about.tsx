@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../lib/theme';
 import { copy } from '../lib/copy';
+import { SocialLinks } from '../components/SocialLinks';
 
 export default function AboutScreen() {
   const theme = useTheme();
@@ -23,6 +24,7 @@ export default function AboutScreen() {
         <Text style={s.title}>{copy.about.title}</Text>
         <Text style={s.body}>{copy.about.body}</Text>
         <Text style={s.body}>{copy.about.catalog}</Text>
+        <SocialLinks />
       </ScrollView>
     </SafeAreaView>
   );

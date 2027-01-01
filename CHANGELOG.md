@@ -26,6 +26,7 @@ Shop Only The Finest. The phone build that is already in the store is version 1.
 
 ### Shop screens
 
+- About, Contact, Profile, and the shop footer link to Instagram `@shoponlythefinest`. TikTok and YouTube are omitted because Shop OTF has no verified account there. Juke The Movement socials are not linked.
 - Welcome, light and dark themes, About, FAQ, Contact, Lookbook, and Design Studio are in the app. Design Studio shows a retry when the page fails, including an HTTP error.
 - Ambassador perks and FAQ are in the app. The application form and affiliate dashboard stay on the website.
 - Product pages show a size guide, related products, and recently viewed items. Out-of-stock options cannot be selected.

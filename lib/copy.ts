@@ -1,5 +1,7 @@
 /** English copy. Add new user-facing sentences here. */
 
+import { INSTAGRAM_AT } from './socialLinks';
+
 export const copy = {
   shop: {
     eyebrow: 'ONLY THE FINEST',
@@ -125,6 +127,10 @@ export const copy = {
     title: 'Crafted for the chosen',
     body: 'Only The Finest is a premium streetwear house. Drops are limited, the cuts are considered, and the point is to wear the culture instead of chasing it.',
     catalog: 'The shop in this app is the same catalog as shoponlythefinest.com. Membership is the same Stripe subscription as the website. Juke The Movement and Athos merch are not sold here.',
+  },
+  social: {
+    follow: 'Follow',
+    instagram: `Instagram ${INSTAGRAM_AT}`,
   },
   contact: {
     eyebrow: 'Contact',

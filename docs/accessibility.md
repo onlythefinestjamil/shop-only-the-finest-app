@@ -9,7 +9,7 @@ VoiceOver and TalkBack follow the visual order. Nothing uses a custom `accessibi
 | Screen | Order |
 |---|---|
 | Welcome | Eyebrow, title, body, drop-alert note, Enter the shop |
-| Shop | Title, search, clear search when shown, collection chips, sort, hero cards, product grid, discover tiles, cart button |
+| Shop | Title, search, clear search when shown, collection chips, sort, hero cards, product grid, discover tiles, Instagram, cart button |
 | Product | Back, collection title, favorite, share, cart, images, title, options, add to cart, buy now, related, recently viewed. A product card is one button. Quick View is not a separate stop. |
 | Cart | Title, offline or Juke notice, lines (image, title, decrease, quantity, increase, remove), subtotal, shipping note, discount, checkout, clear |
 | Sign-in return | Title, explanation, Go to Profile. The callback URL is not on this screen. |
@@ -17,7 +17,7 @@ VoiceOver and TalkBack follow the visual order. Nothing uses a custom `accessibi
 | Lookbook | Title, photos, then Design Studio, About, FAQ, Contact |
 | Favorites | Back, title, saved note, empty state or product grid |
 | Ambassador | Title, perks, FAQ, Apply on the website, Inner Circle, Membership, Affiliate |
-| Profile | Social buttons or the form, theme, sign out, delete, privacy |
+| Profile | Sign-in or account settings, theme, privacy, Instagram, sign out, delete |
 | Orders | Back, title, explanation, then order rows when the Customer Account ids are real |
 | Tabs | Shop, Lookbook, Cart, Ambassador, Profile, with selected state |
 
